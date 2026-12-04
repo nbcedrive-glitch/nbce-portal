@@ -653,24 +653,174 @@
             </div>
 
             <!-- WORKSPACE 3A: Course -->
-            <div id="ws-course-course" class="admin-ws-panel hidden overflow-x-auto">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                    <th class="py-2.5 px-3">Course Code</th>
-                    <th class="py-2.5 px-3">Course Name</th>
-                    <th class="py-2.5 px-3">Duration</th>
-                    <th class="py-2.5 px-3">Approval</th>
-                    <th class="py-2.5 px-3">Fees</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-ADCA</td><td class="py-2.5 px-3 font-semibold">ADCA</td><td class="py-2.5 px-3">1 Year</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹6,500</td></tr>
-                  <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-DCA</td><td class="py-2.5 px-3 font-semibold">DCA</td><td class="py-2.5 px-3">6 Months</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹4,200</td></tr>
-                  <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-TALLY</td><td class="py-2.5 px-3 font-semibold">Tally Prime &amp; GST</td><td class="py-2.5 px-3">3 Months</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹3,500</td></tr>
-                  <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-PYWEB</td><td class="py-2.5 px-3 font-semibold">Web &amp; Python</td><td class="py-2.5 px-3">6 Months</td><td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold">Under Review</span></td><td class="py-2.5 px-3 font-semibold">₹5,800</td></tr>
-                </tbody>
-              </table>
+            <div id="ws-course-course" class="admin-ws-panel hidden space-y-4">
+              <div class="flex justify-end no-print">
+                <button id="btnAddNewCourse" type="button" onclick="toggleAddNewCourseForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2">
+                  <i class="fa-solid fa-plus"></i> Add New Course
+                </button>
+              </div>
+
+              <!-- Add New Course Form (NBCE Dashboard Theme) -->
+              <div id="addNewCourseFormBox" class="hidden rounded-2xl bg-slate-50 border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-brand-900 text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-brand-gold">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-brand-gold text-brand-950 flex items-center justify-center text-sm font-bold">
+                      <i class="fa-solid fa-book-medical"></i>
+                    </span>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-brand-gold block">03. Course Section</span>
+                      <h4 class="font-display font-bold text-sm sm:text-base text-white">Add New Course</h4>
+                    </div>
+                  </div>
+                  <button type="button" onclick="closeAddNewCourseForm()" class="text-xs font-bold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg cursor-pointer transition">
+                    <i class="fa-solid fa-xmark mr-1"></i> Close
+                  </button>
+                </div>
+
+                <form id="addNewCourseForm" onsubmit="saveNewCourseForm(event)" class="p-5 space-y-4 text-xs text-slate-800">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ancCategorySelect" class="block font-bold text-brand-950 mb-1.5">Category</label>
+                      <select id="ancCategorySelect" onchange="syncCoursePointsFromCategory()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="1 Year Course">1 Year Course</option>
+                        <option value="6 Months Course">6 Months Course</option>
+                        <option value="3 Months Course">3 Months Course</option>
+                        <option value="Diploma Course">Diploma Course</option>
+                        <option value="Certificate Course">Certificate Course</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label for="ancTypeSelect" class="block font-bold text-brand-950 mb-1.5">Type</label>
+                      <select id="ancTypeSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-700 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">Select type</option>
+                        <option value="Diploma">Diploma</option>
+                        <option value="Certificate">Certificate</option>
+                        <option value="Vocational">Vocational</option>
+                        <option value="Lab Module">Lab Module</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="ancCourseNameInput" class="block font-bold text-brand-950 mb-1.5">Course name *</label>
+                    <input id="ancCourseNameInput" type="text" required placeholder="Full course title" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ancShortNameInput" class="block font-bold text-brand-950 mb-1.5">Short name</label>
+                      <input id="ancShortNameInput" type="text" placeholder="Leave blank to use course name" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div>
+                      <label for="ancCourseCodeInput" class="block font-bold text-brand-950 mb-1.5">Course code</label>
+                      <input id="ancCourseCodeInput" type="text" placeholder="e.g. ADA0900" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+                    <div>
+                      <label for="ancDurationSelect" class="block font-bold text-brand-950 mb-1.5">Duration</label>
+                      <select id="ancDurationSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="1 Year">1 Year</option>
+                        <option value="6 Months">6 Months</option>
+                        <option value="3 Months">3 Months</option>
+                        <option value="1 Month">1 Month</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label for="ancSemestersSelect" class="block font-bold text-brand-950 mb-1.5">Total semesters</label>
+                      <select id="ancSemestersSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                      </select>
+                      <p class="text-[11px] text-slate-500 mt-1">Semester slots are created automatically, queue subjects below.</p>
+                    </div>
+
+                    <div>
+                      <label for="ancTypingCertSelect" class="block font-bold text-brand-950 mb-1.5">Typing Certificate</label>
+                      <select id="ancTypingCertSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="No" selected>No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label for="ancStudentKitSelect" class="block font-bold text-brand-950 mb-1.5">Student kit</label>
+                      <select id="ancStudentKitSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="No" selected>No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ancEnrolmentModeSelect" class="block font-bold text-brand-950 mb-1.5">Enrolment mode</label>
+                      <select id="ancEnrolmentModeSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="Both" selected>Both</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Online">Online</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label for="ancPointsInput" class="block font-bold text-brand-950 mb-1.5">Points</label>
+                      <input id="ancPointsInput" type="number" min="0" step="1" placeholder="Leave blank to inherit from category" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="ancClassesInput" class="block font-bold text-brand-950 mb-1.5">Number of classes</label>
+                      <input id="ancClassesInput" type="number" min="0" step="1" placeholder="Default for new class batches" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div>
+                      <label for="ancFeesInput" class="block font-bold text-brand-950 mb-1.5">Fees</label>
+                      <input id="ancFeesInput" type="number" min="0" step="1" placeholder="0 (optional)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="ancDescriptionInput" class="block font-bold text-brand-950 mb-1.5">Course description</label>
+                    <textarea id="ancDescriptionInput" rows="3" placeholder="Overview of what this course covers" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeAddNewCourseForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">
+                      Cancel
+                    </button>
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-6 py-2 rounded-xl shadow-xs cursor-pointer">
+                      Save Course
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Course Code</th>
+                      <th class="py-3 px-3">Course Name</th>
+                      <th class="py-3 px-3">Duration</th>
+                      <th class="py-3 px-3">Approval</th>
+                      <th class="py-3 px-3">Fees</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminCoursesTableBody" class="divide-y divide-slate-100">
+                    <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-ADCA</td><td class="py-2.5 px-3 font-semibold">ADCA</td><td class="py-2.5 px-3">1 Year</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹6,500</td></tr>
+                    <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-DCA</td><td class="py-2.5 px-3 font-semibold">DCA</td><td class="py-2.5 px-3">6 Months</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹4,200</td></tr>
+                    <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-TALLY</td><td class="py-2.5 px-3 font-semibold">Tally Prime &amp; GST</td><td class="py-2.5 px-3">3 Months</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">Approved</span></td><td class="py-2.5 px-3 font-semibold">₹3,500</td></tr>
+                    <tr><td class="py-2.5 px-3 font-mono text-xs">CRS-PYWEB</td><td class="py-2.5 px-3 font-semibold">Web &amp; Python</td><td class="py-2.5 px-3">6 Months</td><td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold">Under Review</span></td><td class="py-2.5 px-3 font-semibold">₹5,800</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <!-- WORKSPACE 3B: Approval -->
@@ -692,90 +842,84 @@
               </div>
 
               <!-- Small Add / Edit Fees Form -->
-              <div id="courseFeesFormBox" style="display: none;" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+              <!-- Small Add Fees Form -->
+              <div id="courseFeesFormBox" class="hidden p-4 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
                 <div class="flex items-center justify-between">
                   <h4 id="courseFeesFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Fees</h4>
                   <button type="button" onclick="closeCourseFeesForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i> Close
+                    <i class="fa-solid fa-xmark"></i>
                   </button>
                 </div>
-                <form id="courseFeesForm" onsubmit="saveCourseFeesForm(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
+                <form id="courseFeesForm" onsubmit="saveCourseFeesForm(event)" class="space-y-3 text-xs">
                   <input id="cfEditIdInput" type="hidden" value="">
-
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">01. State *</label>
-                    <select id="cfStateSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                      <option value="">-- Select State --</option>
-                      <option value="All State">All State</option>
-                      <option value="Andhra Pradesh">Andhra Pradesh</option>
-                      <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                      <option value="Assam">Assam</option>
-                      <option value="Bihar">Bihar</option>
-                      <option value="Chhattisgarh">Chhattisgarh</option>
-                      <option value="Goa">Goa</option>
-                      <option value="Gujarat">Gujarat</option>
-                      <option value="Haryana">Haryana</option>
-                      <option value="Himachal Pradesh">Himachal Pradesh</option>
-                      <option value="Jharkhand">Jharkhand</option>
-                      <option value="Karnataka">Karnataka</option>
-                      <option value="Kerala">Kerala</option>
-                      <option value="Madhya Pradesh">Madhya Pradesh</option>
-                      <option value="Maharashtra">Maharashtra</option>
-                      <option value="Manipur">Manipur</option>
-                      <option value="Meghalaya">Meghalaya</option>
-                      <option value="Mizoram">Mizoram</option>
-                      <option value="Nagaland">Nagaland</option>
-                      <option value="Odisha">Odisha</option>
-                      <option value="Punjab">Punjab</option>
-                      <option value="Rajasthan">Rajasthan</option>
-                      <option value="Sikkim">Sikkim</option>
-                      <option value="Tamil Nadu">Tamil Nadu</option>
-                      <option value="Telangana">Telangana</option>
-                      <option value="Tripura">Tripura</option>
-                      <option value="Uttar Pradesh">Uttar Pradesh</option>
-                      <option value="Uttarakhand">Uttarakhand</option>
-                      <option value="West Bengal">West Bengal</option>
-                      <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
-                      <option value="Chandigarh">Chandigarh</option>
-                      <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
-                      <option value="Delhi">Delhi</option>
-                      <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                      <option value="Ladakh">Ladakh</option>
-                      <option value="Lakshadweep">Lakshadweep</option>
-                      <option value="Puducherry">Puducherry</option>
-                    </select>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">01. State *</label>
+                      <select id="cfStateSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">-- Select State --</option>
+                        <option value="All State">All State</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                        <option value="Assam">Assam</option>
+                        <option value="Bihar">Bihar</option>
+                        <option value="Chhattisgarh">Chhattisgarh</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Himachal Pradesh">Himachal Pradesh</option>
+                        <option value="Jharkhand">Jharkhand</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Manipur">Manipur</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Mizoram">Mizoram</option>
+                        <option value="Nagaland">Nagaland</option>
+                        <option value="Odisha">Odisha</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Sikkim">Sikkim</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Tripura">Tripura</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Uttarakhand">Uttarakhand</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                        <option value="Chandigarh">Chandigarh</option>
+                        <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                        <option value="Ladakh">Ladakh</option>
+                        <option value="Lakshadweep">Lakshadweep</option>
+                        <option value="Puducherry">Puducherry</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">02. Course Category *</label>
+                      <select id="cfCategorySelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">-- Select Category --</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">03. Course Name *</label>
+                      <select id="cfCourseSelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">-- Select Course --</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">04. Course Fees *</label>
+                      <input id="cfFeesInput" type="text" inputmode="decimal" required oninput="autoCalculateCoursePoint()" placeholder="Enter fees" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">05. Point (Auto)</label>
+                      <input id="cfPointInput" type="text" readonly placeholder="Auto" class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-lg font-mono font-bold text-brand-950 outline-none cursor-not-allowed">
+                    </div>
                   </div>
-
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">02. Course Category *</label>
-                    <select id="cfCategorySelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                      <option value="">-- Select Course Category --</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">03. Course Name *</label>
-                    <select id="cfCourseSelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                      <option value="">-- Select Course Name --</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">04. Course Fees *</label>
-                    <input id="cfFeesInput" type="text" inputmode="decimal" required oninput="autoCalculateCoursePoint()" placeholder="Enter Course Fees" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
-                  </div>
-
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">05. Point (Automatic)</label>
-                    <input id="cfPointInput" type="text" readonly placeholder="Auto Point" class="w-full px-3.5 py-2 bg-slate-100 border border-slate-300 rounded-xl font-mono font-bold text-brand-950 outline-none cursor-not-allowed">
-                  </div>
-
-                  <div class="sm:col-span-2 lg:col-span-5 flex items-center justify-end gap-2 pt-1">
-                    <button id="cfSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-6 py-2 rounded-xl cursor-pointer">
+                  <div class="flex justify-end">
+                    <button id="cfSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-6 py-2 rounded-lg cursor-pointer">
                       Submit
-                    </button>
-                    <button type="button" onclick="closeCourseFeesForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">
-                      Cancel
                     </button>
                   </div>
                 </form>
@@ -6837,6 +6981,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function saveCourseCategoriesToStorage() {
       localStorage.setItem('nbce_course_categories', JSON.stringify(courseCategories));
       renderCourseCategoryTable();
+    }
 
     // =========================================================================
     // 03. COURSE SECTION -> FEES (APPROVED COURSES ONLY + AUTO POINT + TABLE)
@@ -6847,6 +6992,160 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       { code: 'CRS-TALLY', name: 'Tally Prime & GST', duration: '3 Months', approval: 'Approved', baseFee: 3500 },
       { code: 'CRS-PYWEB', name: 'Web & Python', duration: '6 Months', approval: 'Under Review', baseFee: 5800 }
     ];
+
+    let adminCoursesList = safeParseStorage('nbce_admin_courses_list', null);
+    if (!Array.isArray(adminCoursesList)) {
+      adminCoursesList = masterCoursesCatalog.map((c, idx) => ({
+        id: idx + 1,
+        code: c.code,
+        name: c.name,
+        shortName: c.name,
+        category: idx === 0 ? '1 Year Course' : '6 Months Course',
+        type: idx === 0 ? 'Diploma' : 'Certificate',
+        duration: c.duration,
+        semesters: idx === 0 ? 2 : 1,
+        typingCertificate: 'No',
+        studentKit: 'No',
+        enrolmentMode: 'Both',
+        points: idx === 0 ? 100 : 80,
+        classesCount: 60,
+        fees: c.baseFee,
+        approval: c.approval,
+        description: ''
+      }));
+      localStorage.setItem('nbce_admin_courses_list', JSON.stringify(adminCoursesList));
+    }
+
+    function syncMasterCatalogFromCourses() {
+      masterCoursesCatalog.length = 0;
+      (adminCoursesList || []).forEach(c => {
+        masterCoursesCatalog.push({
+          code: c.code,
+          name: c.name,
+          duration: c.duration,
+          approval: c.approval || 'Approved',
+          baseFee: Number(c.fees || 0)
+        });
+      });
+    }
+
+    function renderAdminCoursesTable() {
+      const tbody = document.getElementById('adminCoursesTableBody');
+      if (!tbody) return;
+      const list = Array.isArray(adminCoursesList) ? adminCoursesList : [];
+      tbody.innerHTML = list.map(c => {
+        const isApproved = String(c.approval || 'Approved').toLowerCase() === 'approved';
+        const badgeCls = isApproved
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-amber-100 text-amber-800';
+        const feeNum = Number(c.fees || 0);
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-mono text-xs">${c.code}</td>
+            <td class="py-2.5 px-3 font-semibold">${c.name}</td>
+            <td class="py-2.5 px-3">${c.duration}</td>
+            <td class="py-2.5 px-3"><span class="${badgeCls} text-xs px-2 py-0.5 rounded-full font-bold">${c.approval || 'Approved'}</span></td>
+            <td class="py-2.5 px-3 font-semibold">₹${feeNum.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleAddNewCourseForm() {
+      const ws = document.getElementById('ws-course-course');
+      if (ws) {
+        ws.classList.remove('hidden');
+        ws.style.display = 'block';
+      }
+      const box = document.getElementById('addNewCourseFormBox');
+      if (!box) return;
+      const isOpen = !box.classList.contains('hidden') && box.style.display !== 'none';
+      if (isOpen) {
+        closeAddNewCourseForm();
+        return;
+      }
+      document.getElementById('addNewCourseForm')?.reset?.();
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('ancCourseNameInput')?.focus();
+    }
+
+    function closeAddNewCourseForm() {
+      const box = document.getElementById('addNewCourseFormBox');
+      if (!box) return;
+      box.classList.add('hidden');
+      box.style.display = 'none';
+      document.getElementById('addNewCourseForm')?.reset?.();
+    }
+
+    function syncCoursePointsFromCategory() {
+      const catVal = (document.getElementById('ancCategorySelect')?.value || '').trim().toLowerCase();
+      const ptsInput = document.getElementById('ancPointsInput');
+      if (!ptsInput || ptsInput.value.trim() !== '') return;
+      const matched = (Array.isArray(courseCategories) ? courseCategories : []).find(
+        c => String(c.name || '').toLowerCase().includes(catVal.split(' ')[0])
+      );
+      if (matched && matched.point !== undefined) {
+        ptsInput.placeholder = `Category default: ${matched.point} pts`;
+      }
+    }
+
+    function saveNewCourseForm(e) {
+      e.preventDefault();
+      const category = document.getElementById('ancCategorySelect')?.value || '1 Year Course';
+      const type = document.getElementById('ancTypeSelect')?.value || 'Diploma';
+      const fullName = (document.getElementById('ancCourseNameInput')?.value || '').trim();
+      if (!fullName) return;
+
+      const shortName = (document.getElementById('ancShortNameInput')?.value || '').trim() || fullName;
+      const rawCode = (document.getElementById('ancCourseCodeInput')?.value || '').trim().toUpperCase();
+      const autoCode = 'CRS-' + shortName.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 8);
+      const code = rawCode || autoCode;
+      const duration = document.getElementById('ancDurationSelect')?.value || '1 Year';
+      const semesters = parseInt(document.getElementById('ancSemestersSelect')?.value || '2', 10) || 2;
+      const typingCertificate = document.getElementById('ancTypingCertSelect')?.value || 'No';
+      const studentKit = document.getElementById('ancStudentKitSelect')?.value || 'No';
+      const enrolmentMode = document.getElementById('ancEnrolmentModeSelect')?.value || 'Both';
+      const rawPoints = document.getElementById('ancPointsInput')?.value;
+      const points = rawPoints !== '' && rawPoints !== undefined ? parseInt(rawPoints, 10) : 0;
+      const rawClasses = document.getElementById('ancClassesInput')?.value;
+      const classesCount = rawClasses !== '' && rawClasses !== undefined ? parseInt(rawClasses, 10) : 0;
+      const rawFees = document.getElementById('ancFeesInput')?.value;
+      const fees = rawFees !== '' && rawFees !== undefined ? (parseFloat(rawFees) || 0) : 0;
+      const description = (document.getElementById('ancDescriptionInput')?.value || '').trim();
+
+      adminCoursesList.push({
+        id: Date.now(),
+        code,
+        name: fullName,
+        shortName,
+        category,
+        type,
+        duration,
+        semesters,
+        typingCertificate,
+        studentKit,
+        enrolmentMode,
+        points,
+        classesCount,
+        fees,
+        approval: 'Approved',
+        description
+      });
+
+      localStorage.setItem('nbce_admin_courses_list', JSON.stringify(adminCoursesList));
+      syncMasterCatalogFromCourses();
+      renderAdminCoursesTable();
+      if (typeof populateCourseFeesDropdowns === 'function') {
+        populateCourseFeesDropdowns('', '');
+      }
+      closeAddNewCourseForm();
+    }
+
+    syncMasterCatalogFromCourses();
+    renderAdminCoursesTable();
+
 
     let courseFeesList = safeParseStorage('nbce_course_fees_list', null);
     if (!Array.isArray(courseFeesList)) {
@@ -6878,8 +7177,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
 
       if (crsSel) {
-        // Strictly include ONLY courses whose approval is 'Approved'
-        const approvedOnly = masterCoursesCatalog.filter(
+        const approvedOnly = (Array.isArray(masterCoursesCatalog) ? masterCoursesCatalog : []).filter(
           item => String(item.approval || '').trim().toLowerCase() === 'approved'
         );
         crsSel.innerHTML = `<option value="">-- Select Approved Course --</option>` + approvedOnly.map(item =>
@@ -6911,18 +7209,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
     }
 
-
-    document.addEventListener('click', function(ev) {
-      const btn = ev.target.closest('#btnAddCourseFees, [data-action="add-course-fees"]');
-      if (btn) {
-        ev.preventDefault();
-        if (typeof toggleAddCourseFeesForm === 'function') {
-          toggleAddCourseFeesForm();
-        }
-      }
-    });
-
-    function toggleAddCourseFeesForm() {
+    function openCourseFeesForm(editItem = null) {
       const panel = document.getElementById('ws-course-fees');
       if (panel) {
         panel.classList.remove('hidden');
@@ -6930,6 +7217,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
       const box = document.getElementById('courseFeesFormBox');
       if (!box) return;
+
       const editEl = document.getElementById('cfEditIdInput');
       const titleEl = document.getElementById('courseFeesFormTitle');
       const subBtn = document.getElementById('cfSubmitBtn');
@@ -6937,32 +7225,40 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const feeInp = document.getElementById('cfFeesInput');
       const ptInp = document.getElementById('cfPointInput');
 
-      if (editEl) editEl.value = '';
-      if (titleEl) titleEl.textContent = 'Add Course Fees';
-      if (subBtn) subBtn.textContent = 'Submit';
-      if (stSel) stSel.value = '';
-      if (feeInp) feeInp.value = '';
-      if (ptInp) ptInp.value = '';
-
-      if (typeof populateCourseFeesDropdowns === 'function') {
+      if (editItem) {
+        if (editEl) editEl.value = String(editItem.id);
+        if (titleEl) titleEl.textContent = 'Edit Course Fees';
+        if (subBtn) subBtn.textContent = 'Update';
+        if (stSel) stSel.value = editItem.state || 'All State';
+        populateCourseFeesDropdowns(editItem.category || '', editItem.courseName || '');
+        if (feeInp) feeInp.value = String(editItem.fees ?? 0);
+        if (ptInp) ptInp.value = String(editItem.point ?? 0);
+      } else {
+        if (editEl) editEl.value = '';
+        if (titleEl) titleEl.textContent = 'Add Course Fees';
+        if (subBtn) subBtn.textContent = 'Submit';
+        if (stSel) stSel.value = '';
         populateCourseFeesDropdowns('', '');
+        if (feeInp) feeInp.value = '';
+        if (ptInp) ptInp.value = '';
       }
+
       box.classList.remove('hidden');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       if (stSel) stSel.focus();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const addFeesBtn = document.getElementById('btnAddCourseFees');
-      if (addFeesBtn && !addFeesBtn.dataset.boundAddFees) {
-        addFeesBtn.dataset.boundAddFees = '1';
-        addFeesBtn.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          toggleAddCourseFeesForm();
-        });
+    function toggleAddCourseFeesForm() {
+      const box = document.getElementById('courseFeesFormBox');
+      if (!box) return;
+      const isCurrentlyOpen = !box.classList.contains('hidden') && box.style.display !== 'none';
+      if (isCurrentlyOpen && !document.getElementById('cfEditIdInput')?.value) {
+        closeCourseFeesForm();
+        return;
       }
-    });
+      openCourseFeesForm(null);
+    }
 
     function closeCourseFeesForm() {
       const box = document.getElementById('courseFeesFormBox');
@@ -6970,21 +7266,22 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         box.classList.add('hidden');
         box.style.display = 'none';
       }
-      document.getElementById('cfEditIdInput').value = '';
+      const editEl = document.getElementById('cfEditIdInput');
+      if (editEl) editEl.value = '';
       document.getElementById('courseFeesForm')?.reset?.();
     }
 
     function saveCourseFeesForm(e) {
       e.preventDefault();
-      const editId = document.getElementById('cfEditIdInput').value;
-      const stateVal = (document.getElementById('cfStateSelect').value || '').trim();
-      const categoryVal = (document.getElementById('cfCategorySelect').value || '').trim();
+      const editId = document.getElementById('cfEditIdInput')?.value || '';
+      const stateVal = (document.getElementById('cfStateSelect')?.value || '').trim();
+      const categoryVal = (document.getElementById('cfCategorySelect')?.value || '').trim();
       const crsSel = document.getElementById('cfCourseSelect');
       const courseName = (crsSel?.value || '').trim();
-      const selectedCrsOpt = crsSel?.options[crsSel.selectedIndex];
+      const selectedCrsOpt = crsSel?.options?.[crsSel.selectedIndex];
       const courseCode = (selectedCrsOpt?.getAttribute('data-code') || ('CRS-' + courseName.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 8)));
 
-      const isApprovedCourse = masterCoursesCatalog.some(
+      const isApprovedCourse = (Array.isArray(masterCoursesCatalog) ? masterCoursesCatalog : []).some(
         c => c.name === courseName && String(c.approval).toLowerCase() === 'approved'
       );
       if (!stateVal || !categoryVal || !courseName || !isApprovedCourse) {
@@ -6992,11 +7289,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         return;
       }
 
-      const rawFees = parseFloat(String(document.getElementById('cfFeesInput').value || '0').replace(/[^0-9.]/g, ''));
+      const rawFees = parseFloat(String(document.getElementById('cfFeesInput')?.value || '0').replace(/[^0-9.]/g, ''));
       if (isNaN(rawFees) || rawFees < 0) return;
 
       autoCalculateCoursePoint();
-      const pointVal = parseInt(document.getElementById('cfPointInput').value || '0', 10) || 0;
+      const pointVal = parseInt(document.getElementById('cfPointInput')?.value || '0', 10) || 0;
 
       if (editId) {
         courseFeesList = courseFeesList.map(item =>
@@ -7023,16 +7320,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function editCourseFeeItem(feeId) {
       const item = courseFeesList.find(x => String(x.id) === String(feeId));
       if (!item) return;
-      const box = document.getElementById('courseFeesFormBox');
-      box.classList.remove('hidden');
-      box.style.display = 'block';
-      document.getElementById('cfEditIdInput').value = String(item.id);
-      document.getElementById('courseFeesFormTitle').textContent = 'Edit Course Fees';
-      document.getElementById('cfSubmitBtn').textContent = 'Update';
-      document.getElementById('cfStateSelect').value = item.state || 'All State';
-      populateCourseFeesDropdowns(item.category || '', item.courseName || '');
-      document.getElementById('cfFeesInput').value = String(item.fees ?? 0);
-      document.getElementById('cfPointInput').value = String(item.point ?? 0);
+      openCourseFeesForm(item);
     }
 
     function deleteCourseFeeItem(feeId) {
@@ -7065,9 +7353,16 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       `).join('') : '<tr><td colspan="7" class="py-5 px-3 text-slate-500 text-xs text-center">No course fees added yet. Click "Add Fees" to create one.</td></tr>';
     }
 
-    renderCourseFeesTable();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof populateCourseFeesDropdowns === 'function') {
+        populateCourseFeesDropdowns('', '');
+      }
+      if (typeof renderCourseFeesTable === 'function') {
+        renderCourseFeesTable();
+      }
+    });
 
-    }
+    renderCourseFeesTable();
 
     function toggleAddCourseCategoryForm() {
       const box = document.getElementById('courseCategoryFormBox');
