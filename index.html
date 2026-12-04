@@ -275,6 +275,12 @@
 
             <nav class="p-3 space-y-2 text-sm">
 
+              <!-- 00. Admin Dashboard (1st Option) -->
+              <button type="button" onclick="openAdminWorkspace('admin-dashboard', this)" class="admin-side-link w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center gap-2.5 transition cursor-pointer">
+                <i class="fa-solid fa-gauge-high text-brand-gold w-4 text-center"></i>
+                <span>Dashboard</span>
+              </button>
+
               <!-- 01. Study Centre Section -->
               <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
                 <button type="button" onclick="toggleAdminAccordion('acc-study-centre')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
@@ -340,6 +346,9 @@
                 <div id="acc-course" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
                   <button type="button" onclick="openAdminWorkspace('course-course', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-book w-3.5"></i> Course
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('course-category', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-folder-plus w-3.5"></i> Course Category
                   </button>
                   <button type="button" onclick="openAdminWorkspace('course-approval', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-check-double w-3.5"></i> Approval
@@ -428,6 +437,50 @@
                 <i class="fa-solid fa-hourglass-half text-amber-600"></i>
                 <span>Countdown:</span>
                 <span id="countdownTimerText" class="font-mono">Loading...</span>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 00: Admin Overview Dashboard -->
+            <div id="ws-admin-dashboard" class="admin-ws-panel hidden space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <p class="text-xs text-slate-500 font-semibold">Total Study Centres</p>
+                  <p id="admDashTotalCentres" class="text-2xl font-bold text-brand-950 mt-1">0</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Authorized NBCE Centres</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <p class="text-xs text-emerald-700 font-semibold">Approved Students</p>
+                  <p id="admDashApprovedStudents" class="text-2xl font-bold text-emerald-800 mt-1">0</p>
+                  <p class="text-[11px] text-emerald-700 mt-1">Registered &amp; Active</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                  <p class="text-xs text-amber-800 font-semibold">Pending Applications</p>
+                  <p id="admDashPendingFranchise" class="text-2xl font-bold text-amber-900 mt-1">0</p>
+                  <p class="text-[11px] text-amber-700 mt-1">Franchise &amp; Student Review</p>
+                </div>
+                <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+                  <p class="text-xs text-sky-800 font-semibold">Pending Payment Requests</p>
+                  <p id="admDashPendingPayments" class="text-2xl font-bold text-sky-900 mt-1">0</p>
+                  <p class="text-[11px] text-sky-700 mt-1">Account Panel Approvals</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div>
+                  <p class="font-bold text-brand-950 text-sm">Quick Navigation</p>
+                  <p class="text-slate-600 mt-0.5">Jump directly to Study Centres, Students, Courses, Franchise Applications, or Account Panel.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="openAdminWorkspace('centre-our-franchise', null)" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                    Our Franchise
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('student-all-application', null)" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                    Students
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-pending-request', null)" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                    Account Panel
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -627,18 +680,183 @@
             </div>
 
             <!-- WORKSPACE 3C: Fees -->
-            <div id="ws-course-fees" class="admin-ws-panel hidden grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="text-xs text-slate-500">ADCA Fee</p><p class="text-xl font-bold text-brand-950 mt-1">₹6,500</p></div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="text-xs text-slate-500">DCA Fee</p><p class="text-xl font-bold text-brand-950 mt-1">₹4,200</p></div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="text-xs text-slate-500">Tally Prime &amp; GST</p><p class="text-xl font-bold text-brand-950 mt-1">₹3,500</p></div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="text-xs text-slate-500">Web &amp; Python</p><p class="text-xl font-bold text-brand-950 mt-1">₹5,800</p></div>
+            <div id="ws-course-fees" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Course Fees &amp; Points</p>
+                  <p class="text-xs text-slate-500">Click Add Fees to set state-wise or all-state fees for approved courses.</p>
+                </div>
+                <button id="btnAddCourseFees" type="button" onclick="toggleAddCourseFeesForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-plus"></i> Add Fees
+                </button>
+              </div>
+
+              <!-- Small Add / Edit Fees Form -->
+              <div id="courseFeesFormBox" style="display: none;" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 id="courseFeesFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Fees</h4>
+                  <button type="button" onclick="closeCourseFeesForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i> Close
+                  </button>
+                </div>
+                <form id="courseFeesForm" onsubmit="saveCourseFeesForm(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
+                  <input id="cfEditIdInput" type="hidden" value="">
+
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">01. State *</label>
+                    <select id="cfStateSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="">-- Select State --</option>
+                      <option value="All State">All State</option>
+                      <option value="Andhra Pradesh">Andhra Pradesh</option>
+                      <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                      <option value="Assam">Assam</option>
+                      <option value="Bihar">Bihar</option>
+                      <option value="Chhattisgarh">Chhattisgarh</option>
+                      <option value="Goa">Goa</option>
+                      <option value="Gujarat">Gujarat</option>
+                      <option value="Haryana">Haryana</option>
+                      <option value="Himachal Pradesh">Himachal Pradesh</option>
+                      <option value="Jharkhand">Jharkhand</option>
+                      <option value="Karnataka">Karnataka</option>
+                      <option value="Kerala">Kerala</option>
+                      <option value="Madhya Pradesh">Madhya Pradesh</option>
+                      <option value="Maharashtra">Maharashtra</option>
+                      <option value="Manipur">Manipur</option>
+                      <option value="Meghalaya">Meghalaya</option>
+                      <option value="Mizoram">Mizoram</option>
+                      <option value="Nagaland">Nagaland</option>
+                      <option value="Odisha">Odisha</option>
+                      <option value="Punjab">Punjab</option>
+                      <option value="Rajasthan">Rajasthan</option>
+                      <option value="Sikkim">Sikkim</option>
+                      <option value="Tamil Nadu">Tamil Nadu</option>
+                      <option value="Telangana">Telangana</option>
+                      <option value="Tripura">Tripura</option>
+                      <option value="Uttar Pradesh">Uttar Pradesh</option>
+                      <option value="Uttarakhand">Uttarakhand</option>
+                      <option value="West Bengal">West Bengal</option>
+                      <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                      <option value="Chandigarh">Chandigarh</option>
+                      <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                      <option value="Delhi">Delhi</option>
+                      <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                      <option value="Ladakh">Ladakh</option>
+                      <option value="Lakshadweep">Lakshadweep</option>
+                      <option value="Puducherry">Puducherry</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">02. Course Category *</label>
+                    <select id="cfCategorySelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="">-- Select Course Category --</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">03. Course Name *</label>
+                    <select id="cfCourseSelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="">-- Select Course Name --</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">04. Course Fees *</label>
+                    <input id="cfFeesInput" type="text" inputmode="decimal" required oninput="autoCalculateCoursePoint()" placeholder="Enter Course Fees" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">05. Point (Automatic)</label>
+                    <input id="cfPointInput" type="text" readonly placeholder="Auto Point" class="w-full px-3.5 py-2 bg-slate-100 border border-slate-300 rounded-xl font-mono font-bold text-brand-950 outline-none cursor-not-allowed">
+                  </div>
+
+                  <div class="sm:col-span-2 lg:col-span-5 flex items-center justify-end gap-2 pt-1">
+                    <button id="cfSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-6 py-2 rounded-xl cursor-pointer">
+                      Submit
+                    </button>
+                    <button type="button" onclick="closeCourseFeesForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Course Fees Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3 w-16">Sl No.</th>
+                      <th class="py-3 px-3">State</th>
+                      <th class="py-3 px-3">Course Code</th>
+                      <th class="py-3 px-3">Course Name</th>
+                      <th class="py-3 px-3">Fees</th>
+                      <th class="py-3 px-3">Point</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="courseFeesTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
             </div>
 
-            <!-- WORKSPACE 3D: Category -->
-            <div id="ws-course-category" class="admin-ws-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="font-bold text-brand-950">Computer Applications</p><p class="text-xs text-slate-500 mt-1">ADCA, DCA, Office Automation</p></div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="font-bold text-brand-950">Accounting &amp; Taxation</p><p class="text-xs text-slate-500 mt-1">Tally Prime, GST &amp; Payroll</p></div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><p class="font-bold text-brand-950">Software &amp; Coding</p><p class="text-xs text-slate-500 mt-1">Web Development &amp; Python</p></div>
+            <!-- WORKSPACE 3D: Course Category -->
+            <div id="ws-course-category" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Course Category Management</p>
+                  <p class="text-xs text-slate-500">Click Add Category to create a category with points, toggle status, or edit/delete.</p>
+                </div>
+                <button type="button" onclick="toggleAddCourseCategoryForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-plus"></i> Add Category
+                </button>
+              </div>
+
+              <!-- Add / Edit Course Category Form -->
+              <div id="courseCategoryFormBox" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 id="courseCategoryFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Category</h4>
+                  <button type="button" onclick="closeCourseCategoryForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i> Close
+                  </button>
+                </div>
+                <form id="courseCategoryForm" onsubmit="saveCourseCategoryForm(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+                  <input id="ccEditIdInput" type="hidden" value="">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Category Name *</label>
+                    <input id="ccNameInput" type="text" required placeholder="e.g. Diploma in Computer" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Point *</label>
+                    <input id="ccPointInput" type="number" min="0" step="1" required placeholder="e.g. 100" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="ccSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer">
+                      Submit
+                    </button>
+                    <button type="button" onclick="closeCourseCategoryForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Course Category Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3 w-16">Sl No.</th>
+                      <th class="py-3 px-3">Category Name</th>
+                      <th class="py-3 px-3">Point</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3">Create Date</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="courseCategoryTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
             </div>
 
             <!-- WORKSPACE 3E: Subject -->
@@ -1193,7 +1411,7 @@
 
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead>
+                  <thead id="cpCategoryStudentTableHead">
                     <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
                       <th class="py-3 px-3">Application No</th>
                       <th class="py-3 px-3">Student Name</th>
@@ -2565,8 +2783,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Applied Student • New Admission</span>
-          <h3 class="font-display font-extrabold text-lg text-slate-900">Student Application Form</h3>
+          <span id="stModalBadgeLabel" class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Applied Student • New Admission</span>
+          <h3 id="stModalHeadingLabel" class="font-display font-extrabold text-lg text-slate-900">Student Application Form</h3>
         </div>
         <button type="button" onclick="closeStudentApplicationModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
@@ -2754,7 +2972,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           <button type="button" onclick="closeStudentApplicationModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">
             Cancel
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+          <button type="submit" id="stModalSubmitBtn" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm transition cursor-pointer">
             Create student
           </button>
         </div>
@@ -3094,6 +3312,17 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
   <script>
     const SUPABASE_URL = 'https://msnzmcpxvvtkxodxxcec.supabase.co';
+
+    function safeParseStorage(key, fallbackVal) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null || raw === undefined || raw === '') return fallbackVal;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallbackVal;
+      }
+    }
+
     const SUPABASE_KEY = 'sb_publishable_BqA6u0D_l2XotfQnu-CZ5w_-WZclyKF';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -3188,6 +3417,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     let countdownDeadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).getTime();
 
     const workspaceMeta = {
+      'admin-dashboard': ['Admin Overview', 'Dashboard'],
       'centre-our-franchise': ['01. Study Centre Section', 'Our Franchise'],
       'centre-franchise-notice': ['01. Study Centre Section', 'Franchise Notice'],
       'centre-countdown': ['01. Study Centre Section', 'Countdown'],
@@ -3236,43 +3466,92 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       updateFranchiseNotificationBadges(cachedFranchises.length);
     }
 
+
+    function syncAdminOverviewDashboardCards() {
+      const approvedCentres = (cachedFranchises || []).filter(f => f.status === 'Approved').length;
+      const pendingFranchise = (cachedFranchises || []).filter(f => (f.status || 'Pending') === 'Pending').length;
+      const approvedStudents = (cachedStudents || []).filter(s => ['registered', 'certified', 'approved'].includes((s.status || '').toLowerCase())).length;
+      const pendingPayments = (typeof accountTransactions !== 'undefined' ? accountTransactions : []).filter(t => t.status === 'Pending').length;
+
+      if (document.getElementById('admDashTotalCentres')) {
+        document.getElementById('admDashTotalCentres').textContent = String(approvedCentres);
+      }
+      if (document.getElementById('admDashApprovedStudents')) {
+        document.getElementById('admDashApprovedStudents').textContent = String(approvedStudents);
+      }
+      if (document.getElementById('admDashPendingFranchise')) {
+        document.getElementById('admDashPendingFranchise').textContent = String(pendingFranchise);
+      }
+      if (document.getElementById('admDashPendingPayments')) {
+        document.getElementById('admDashPendingPayments').textContent = String(pendingPayments);
+      }
+    }
+
     function openAdminWorkspace(key, btnEl) {
-      document.querySelectorAll('.admin-side-link').forEach(b => {
-        b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
-        b.classList.add('text-slate-300', 'font-medium');
-      });
-      if (btnEl) {
-        btnEl.classList.remove('text-slate-300', 'font-medium');
-        btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
-      }
-
-      if (key === 'franchise-application' || key === 'franchise-enquiry') {
-        markFranchiseNotificationsRead();
-        if (!cachedFranchises.length && localFranchiseRecords.length) {
-          cachedFranchises = getMergedFranchises([]);
+      try {
+        document.querySelectorAll('.admin-side-link').forEach(b => {
+          b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
+          b.classList.add('text-slate-300', 'font-medium');
+        });
+        if (btnEl) {
+          btnEl.classList.remove('text-slate-300', 'font-medium');
+          btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
         }
-        renderFranchiseApplicationTable();
-        renderFranchiseEnquiryList();
-      }
-      if (key === 'centre-our-franchise') {
-        if (!cachedFranchises.length && localFranchiseRecords.length) {
-          cachedFranchises = getMergedFranchises([]);
+
+        const meta = workspaceMeta[key] || ['Admin Panel', key];
+        const bcEl = document.getElementById('adminWorkspaceBreadcrumb');
+        const hdEl = document.getElementById('adminWorkspaceHeading');
+        if (bcEl) bcEl.textContent = meta[0];
+        if (hdEl) hdEl.textContent = meta[1];
+
+        document.querySelectorAll('.admin-ws-panel').forEach(p => {
+          p.classList.add('hidden');
+          p.style.display = 'none';
+        });
+
+        if (key.startsWith('student-') && key !== 'student-hall-ticket') {
+          currentStudentFilterTab = key.replace('student-', '');
+          const stPanel = document.getElementById('ws-student-list');
+          if (stPanel) {
+            stPanel.classList.remove('hidden');
+            stPanel.style.display = 'block';
+          }
+          if (typeof renderAdminStudentStatusTable === 'function') renderAdminStudentStatusTable();
+          return;
         }
-        renderOurFranchiseTable();
-      }
-      const meta = workspaceMeta[key] || ['Admin Panel', key];
-      document.getElementById('adminWorkspaceBreadcrumb').textContent = meta[0];
-      document.getElementById('adminWorkspaceHeading').textContent = meta[1];
 
-      document.querySelectorAll('.admin-ws-panel').forEach(p => p.classList.add('hidden'));
-
-      if (key.startsWith('student-') && key !== 'student-hall-ticket') {
-        currentStudentFilterTab = key.replace('student-', '');
-        document.getElementById('ws-student-list').classList.remove('hidden');
-        renderAdminStudentStatusTable();
-      } else {
         const target = document.getElementById(`ws-${key}`);
-        if (target) target.classList.remove('hidden');
+        if (target) {
+          target.classList.remove('hidden');
+          target.style.display = 'block';
+        }
+
+        if (key === 'franchise-application' || key === 'franchise-enquiry') {
+          markFranchiseNotificationsRead();
+          if (!cachedFranchises.length && localFranchiseRecords.length) {
+            cachedFranchises = getMergedFranchises([]);
+          }
+          renderFranchiseApplicationTable();
+          renderFranchiseEnquiryList();
+        }
+        if (key === 'centre-our-franchise') {
+          if (!cachedFranchises.length && localFranchiseRecords.length) {
+            cachedFranchises = getMergedFranchises([]);
+          }
+          renderOurFranchiseTable();
+        }
+        if (key === 'course-fees') {
+          if (typeof populateCourseFeesDropdowns === 'function') populateCourseFeesDropdowns('', '');
+          if (typeof renderCourseFeesTable === 'function') renderCourseFeesTable();
+        }
+        if (key === 'admin-dashboard') {
+          syncAdminOverviewDashboardCards();
+        }
+                if (key === 'course-category') {
+          if (typeof renderCourseCategoryTable === 'function') renderCourseCategoryTable();
+        }
+      } catch (err) {
+        console.error('openAdminWorkspace error:', err);
       }
     }
 
@@ -3670,7 +3949,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     }
 
     let cachedFranchises = [];
-    let localFranchiseRecords = JSON.parse(localStorage.getItem('nbce_local_franchises') || '[]');
+    let localFranchiseRecords = safeParseStorage('nbce_local_franchises', []);
 
     function getMergedFranchises(dbRows) {
       const remote = Array.isArray(dbRows) ? dbRows : [];
@@ -3999,7 +4278,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('viewApplicationModal').classList.add('hidden');
     }
 
-    let localFranchiseOverrides = JSON.parse(localStorage.getItem('nbce_franchise_overrides') || '{}');
+    let localFranchiseOverrides = safeParseStorage('nbce_franchise_overrides', {});
 
     function saveFranchiseOverrides() {
       localStorage.setItem('nbce_franchise_overrides', JSON.stringify(localFranchiseOverrides));
@@ -4235,7 +4514,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       renderCentreCategoryStudentTable();
     }
 
-    let localCentreStudents = JSON.parse(localStorage.getItem('nbce_local_students') || '[]');
+    let localCentreStudents = safeParseStorage('nbce_local_students', []);
 
     function generate6DigitAppNo() {
       return String(Math.floor(100000 + Math.random() * 900000));
@@ -4478,18 +4757,34 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     async function syncStudentStatusLive(appNo, nextStatus) {
       const targetKey = String(appNo);
+      const isRegistering = ['registered', 'certified', 'approved'].includes(String(nextStatus || '').toLowerCase());
+      const activeCentreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const enrichStudentOnSync = (sObj) => {
+        const updated = { ...sObj, status: nextStatus };
+        if (!updated.centre_code) updated.centre_code = activeCentreCode;
+        if (isRegistering) {
+          ensureStudentRegistrationNo(updated);
+          ensureStudentExamPassword(updated);
+          if (!updated.admission_date) updated.admission_date = todayIso;
+          if (!updated.approved_date) updated.approved_date = todayIso;
+        }
+        return updated;
+      };
+
       let foundInLocal = false;
       localCentreStudents = localCentreStudents.map(s => {
         if (String(s.app_no || s.reg_no) === targetKey) {
           foundInLocal = true;
-          return { ...s, status: nextStatus };
+          return enrichStudentOnSync(s);
         }
         return s;
       });
       if (!foundInLocal) {
         const fromCache = cachedStudents.find(s => String(s.app_no || s.reg_no) === targetKey);
         if (fromCache) {
-          localCentreStudents.unshift({ ...fromCache, app_no: targetKey, reg_no: targetKey, status: nextStatus });
+          localCentreStudents.unshift(enrichStudentOnSync({ ...fromCache, app_no: targetKey, reg_no: targetKey }));
         }
       }
       localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
@@ -4531,7 +4826,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     // Cross-tab & same-page real-time listeners so Centre & Admin stay live all the time
     if (nbceStudentBroadcast) {
       nbceStudentBroadcast.onmessage = () => {
-        localCentreStudents = JSON.parse(localStorage.getItem('nbce_local_students') || '[]');
+        localCentreStudents = safeParseStorage('nbce_local_students', []);
         applyLiveStudentViewsImmediately();
       };
     }
@@ -4560,8 +4855,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function openRegistrationCertification(appNo) {
       const st = cachedStudents.find(s => String(s.app_no || s.reg_no) === String(appNo));
       if (!st) return;
+      const finalRegNo = ensureStudentRegistrationNo(st);
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert(`Registration Certification ready for ${st.name} (${appNo})`);
+        alert(`Registration Certification ready for ${st.name} (Reg No: ${finalRegNo})`);
         return;
       }
       const { jsPDF } = window.jspdf;
@@ -4579,16 +4875,45 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(11);
       doc.setFont('helvetica', 'normal');
-      doc.text(`This is to certify that ${st.name} (Application / Reg. No: ${appNo})`, 20, 50);
-      doc.text(`is officially registered under Study Centre ${st.centre_code || 'NBCE0001'}`, 20, 60);
-      doc.text(`for the course: ${st.course} (${st.study_mode || 'Offline'} Mode).`, 20, 70);
-      doc.text(`Status: Registered`, 20, 84);
-      doc.save(`Registration_Certificate_${appNo}.pdf`);
+      doc.text(`This is to certify that ${st.name}`, 20, 50);
+      doc.text(`Registration No: ${finalRegNo}  |  Application No: ${appNo}`, 20, 60);
+      doc.text(`is officially registered under Study Centre ${st.centre_code || 'NBCE0001'}`, 20, 70);
+      doc.text(`for the course: ${st.course} (${st.study_mode || 'Offline'} Mode).`, 20, 80);
+      doc.text(`Status: Registered`, 20, 94);
+      doc.save(`Registration_Certificate_${finalRegNo}.pdf`);
     }
 
     function renderCentreCategoryStudentTable() {
       const tbody = document.getElementById('cpCategoryStudentTable');
+      const thead = document.getElementById('cpCategoryStudentTableHead');
       if (!tbody) return;
+
+      const showRegCol = ['registered', 'exam-complete', 'certified'].includes(activeCentreStudentCategory);
+      if (thead) {
+        thead.innerHTML = showRegCol
+          ? `
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+              <th class="py-3 px-3">Application No</th>
+              <th class="py-3 px-3">Registration No</th>
+              <th class="py-3 px-3">Student Name</th>
+              <th class="py-3 px-3">Course</th>
+              <th class="py-3 px-3">Contact</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3 no-print">Action &amp; Tools</th>
+            </tr>
+          `
+          : `
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+              <th class="py-3 px-3">Application No</th>
+              <th class="py-3 px-3">Student Name</th>
+              <th class="py-3 px-3">Course</th>
+              <th class="py-3 px-3">Contact</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3 no-print">Action &amp; Tools</th>
+            </tr>
+          `;
+      }
+
       const filtered = cachedStudents.filter(s => {
         const st = (s.status || 'Applied').toLowerCase();
         if (st === 'rejected') return false;
@@ -4600,9 +4925,28 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         return true;
       });
 
-      tbody.innerHTML = filtered.length ? filtered.map(s => {
+      let didBackfillReg = false;
+      const activeCentreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+
+      const rowsHtml = filtered.map(s => {
         const appNo = s.app_no || s.reg_no;
         const stLabel = s.status || 'Applied';
+        let regNoCellHtml = '';
+
+        if (showRegCol) {
+          const prevReg = s.registration_no;
+          if (!s.centre_code) s.centre_code = activeCentreCode;
+          const generatedReg = ensureStudentRegistrationNo(s);
+          if (generatedReg !== prevReg) {
+            didBackfillReg = true;
+            localCentreStudents = localCentreStudents.map(item =>
+              String(item.app_no || item.reg_no) === String(appNo)
+                ? { ...item, centre_code: s.centre_code, registration_no: generatedReg }
+                : item
+            );
+          }
+          regNoCellHtml = `<td class="py-2.5 px-3 font-mono font-bold text-xs text-emerald-700 whitespace-nowrap">${generatedReg}</td>`;
+        }
 
         let statusActionHtml = `<span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">${stLabel}</span>`;
         if (activeCentreStudentCategory === 'applied') {
@@ -4623,11 +4967,15 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono font-bold text-xs text-brand-950">${appNo}</td>
+            ${regNoCellHtml}
             <td class="py-2.5 px-3 font-medium text-slate-900">${s.name}</td>
             <td class="py-2.5 px-3">${s.course}</td>
             <td class="py-2.5 px-3 font-mono text-xs">${s.mobile || '-'}</td>
             <td class="py-2.5 px-3">${statusActionHtml}</td>
             <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1">
+              <button type="button" onclick="openCentreEditStudentModal('${appNo}')" title="Edit All Student Details" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2 py-1 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
               <button type="button" onclick="openStudentViewModal('${appNo}', 'print')" title="Print Application" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs px-2 py-1 rounded-lg border border-slate-300 cursor-pointer">
                 <i class="fa-solid fa-print"></i>
               </button>
@@ -4637,7 +4985,16 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
             </td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="6" class="py-5 px-3 text-slate-500 text-xs text-center">No students found in this category.</td></tr>';
+      }).join('');
+
+      if (didBackfillReg) {
+        localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
+      }
+
+      const colSpan = showRegCol ? 7 : 6;
+      tbody.innerHTML = filtered.length
+        ? rowsHtml
+        : `<tr><td colspan="${colSpan}" class="py-5 px-3 text-slate-500 text-xs text-center">No students found in this category.</td></tr>`;
     }
 
     function toggleAddStudentSearchBox() {
@@ -4664,6 +5021,71 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     let isExistingStudentReapplyMode = false;
     let reapplyBaseStudentRecord = null;
+    let isCentreEditStudentMode = false;
+    let editingCentreStudentAppNo = null;
+
+    function openCentreEditStudentModal(appNo) {
+      const st = (cachedStudents || []).find(s => String(s.app_no || s.reg_no) === String(appNo));
+      if (!st) return;
+
+      isExistingStudentReapplyMode = false;
+      reapplyBaseStudentRecord = null;
+      isCentreEditStudentMode = true;
+      editingCentreStudentAppNo = String(st.app_no || st.reg_no);
+
+      setFixedStudentModalFields(false);
+
+      const badgeEl = document.getElementById('stModalBadgeLabel');
+      const headEl = document.getElementById('stModalHeadingLabel');
+      const subBtn = document.getElementById('stModalSubmitBtn');
+      if (badgeEl) badgeEl.textContent = `Edit Student • App No: ${editingCentreStudentAppNo}`;
+      if (headEl) headEl.textContent = 'Edit Student Application Form';
+      if (subBtn) subBtn.textContent = 'Save Changes';
+
+      const modal = document.getElementById('studentApplicationModal');
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+
+      const centreNameInput = document.getElementById('stFixedCentreNameInput');
+      if (centreNameInput) {
+        centreNameInput.value = st.centre_name || getActiveCentreFixedName();
+      }
+
+      document.getElementById('stCourseCategory').value = st.course_category || '1 Year Course';
+      document.getElementById('stCourseName').value = st.course || '';
+      document.getElementById('stStudyMode').value = st.study_mode || 'Offline';
+      document.getElementById('stFullName').value = st.name || '';
+      document.getElementById('stFatherName').value = st.father_name || '';
+      document.getElementById('stMotherName').value = st.mother_name || '';
+      document.getElementById('stDOB').value = st.dob || '';
+      updateLiveStudentAge();
+      document.getElementById('stReligion').value = st.religion || '';
+      document.getElementById('stGender').value = st.gender || '';
+      document.getElementById('stMaritalStatus').value = st.marital_status || '';
+      document.getElementById('stCategory').value = st.category || '';
+      document.getElementById('stQualificationInput').value = st.qualification || '';
+      document.getElementById('stMobile').value = st.mobile || '';
+      document.getElementById('stWhatsapp').value = st.whatsapp || '';
+      document.getElementById('stEnquirySource').value = st.enquiry_source || 'Walk-in';
+      document.getElementById('stIdCardType').value = st.id_card_type || '';
+      document.getElementById('stIdCardNumber').value = st.id_card_number || '';
+      document.getElementById('stPostalAddress').value = st.address || '';
+      document.getElementById('stPinCode').value = st.pin_code || '';
+
+      currentPickedPhotoDataUrl = st.photo_url || '';
+      const imgEl = document.getElementById('stPhotoPreviewImg');
+      const editPhotoBtn = document.getElementById('stEditPhotoBtn');
+      if (imgEl) {
+        if (st.photo_url) {
+          imgEl.src = st.photo_url;
+          imgEl.classList.remove('hidden');
+        } else {
+          imgEl.src = '';
+          imgEl.classList.add('hidden');
+        }
+      }
+      if (editPhotoBtn) editPhotoBtn.classList.remove('hidden');
+    }
 
     function setFixedStudentModalFields(locked) {
       const fixedIds = [
@@ -4831,7 +5253,16 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function openStudentApplicationModal(prefillWhatsapp = '') {
       isExistingStudentReapplyMode = false;
       reapplyBaseStudentRecord = null;
+      isCentreEditStudentMode = false;
+      editingCentreStudentAppNo = null;
       setFixedStudentModalFields(false);
+
+      const badgeEl = document.getElementById('stModalBadgeLabel');
+      const headEl = document.getElementById('stModalHeadingLabel');
+      const subBtn = document.getElementById('stModalSubmitBtn');
+      if (badgeEl) badgeEl.textContent = 'Applied Student • New Admission';
+      if (headEl) headEl.textContent = 'Student Application Form';
+      if (subBtn) subBtn.textContent = 'Create student';
 
       const editPhotoBtn = document.getElementById('stEditPhotoBtn');
       if (editPhotoBtn) editPhotoBtn.classList.add('hidden');
@@ -4855,7 +5286,15 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function closeStudentApplicationModal() {
       isExistingStudentReapplyMode = false;
       reapplyBaseStudentRecord = null;
+      isCentreEditStudentMode = false;
+      editingCentreStudentAppNo = null;
       setFixedStudentModalFields(false);
+      const badgeEl = document.getElementById('stModalBadgeLabel');
+      const headEl = document.getElementById('stModalHeadingLabel');
+      const subBtn = document.getElementById('stModalSubmitBtn');
+      if (badgeEl) badgeEl.textContent = 'Applied Student • New Admission';
+      if (headEl) headEl.textContent = 'Student Application Form';
+      if (subBtn) subBtn.textContent = 'Create student';
       document.getElementById('studentApplicationModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
     }
@@ -4902,6 +5341,81 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const photoFile = document.getElementById('stPhotoFile')?.files?.[0] || null;
 
       if (!name || !whatsapp) return;
+
+      if (isCentreEditStudentMode && editingCentreStudentAppNo) {
+        const targetAppNo = String(editingCentreStudentAppNo);
+        const existingRec = (cachedStudents || []).find(s => String(s.app_no || s.reg_no) === targetAppNo) || {};
+        const updatedPhotoUrl = photoFile
+          ? await uploadStudentPhotoToSupabase(targetAppNo, photoFile)
+          : (currentPickedPhotoDataUrl || existingRec.photo_url || '');
+        const centreCode = existingRec.centre_code || document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+        const centreName = document.getElementById('stFixedCentreNameInput')?.value?.trim() || existingRec.centre_name || getActiveCentreFixedName();
+
+        const editedStudentObj = {
+          ...existingRec,
+          app_no: targetAppNo,
+          reg_no: targetAppNo,
+          name,
+          course_category: courseCategory,
+          course,
+          study_mode: studyMode,
+          mobile: mobile || whatsapp,
+          whatsapp,
+          father_name: fatherName,
+          mother_name: motherName,
+          dob,
+          age,
+          religion,
+          gender,
+          marital_status: maritalStatus,
+          category,
+          qualification,
+          enquiry_source: enquirySource,
+          id_card_type: idCardType,
+          id_card_number: idCardNumber,
+          address,
+          pin_code: pinCode,
+          photo_url: updatedPhotoUrl,
+          centre_code: centreCode,
+          centre_name: centreName
+        };
+
+        let foundLocal = false;
+        localCentreStudents = localCentreStudents.map(s => {
+          if (String(s.app_no || s.reg_no) === targetAppNo) {
+            foundLocal = true;
+            return editedStudentObj;
+          }
+          return s;
+        });
+        if (!foundLocal) {
+          localCentreStudents.unshift(editedStudentObj);
+        }
+        localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
+
+        try {
+          await db.from('students').update({
+            name,
+            course,
+            status: editedStudentObj.status || 'Applied'
+          }).eq('reg_no', targetAppNo);
+        } catch (err) {
+          console.warn('Supabase centre student edit sync note:', err);
+        }
+
+        if (nbceStudentBroadcast) {
+          nbceStudentBroadcast.postMessage({ type: 'STUDENT_EDITED', appNo: targetAppNo, ts: Date.now() });
+        }
+
+        currentPickedPhotoDataUrl = '';
+        const prevImg = document.getElementById('stPhotoPreviewImg');
+        if (prevImg) { prevImg.src = ''; prevImg.classList.add('hidden'); }
+        e.target.reset();
+        closeStudentApplicationModal();
+        applyLiveStudentViewsImmediately();
+        alert(`Student details updated for Application No: ${targetAppNo}`);
+        return;
+      }
 
       const isReapply = Boolean(isExistingStudentReapplyMode && reapplyBaseStudentRecord);
       const app_no = generate6DigitAppNo();
@@ -5951,7 +6465,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     // =========================================================================
     // ACCOUNT PANEL (ADMIN) & ACCOUNT SECTION (FRANCHISE / CENTRE) LIVE SYNC
     // =========================================================================
-    let accountTransactions = JSON.parse(localStorage.getItem('nbce_account_transactions') || '[]');
+    let accountTransactions = safeParseStorage('nbce_account_transactions', []);
     const nbceAccountBroadcast = (typeof BroadcastChannel !== 'undefined')
       ? new BroadcastChannel('nbce_account_sync')
       : null;
@@ -5966,7 +6480,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     if (nbceAccountBroadcast) {
       nbceAccountBroadcast.onmessage = () => {
-        accountTransactions = JSON.parse(localStorage.getItem('nbce_account_transactions') || '[]');
+        accountTransactions = safeParseStorage('nbce_account_transactions', []);
         renderAllAccountViews();
       };
     }
@@ -6305,6 +6819,363 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     renderAllAccountViews();
 
+
+
+    // =========================================================================
+    // 03. COURSE SECTION -> COURSE CATEGORY CRUD & STATUS TOGGLE
+    // =========================================================================
+    let courseCategories = safeParseStorage('nbce_course_categories', null);
+    if (!Array.isArray(courseCategories)) {
+      courseCategories = [
+        { id: 1, name: 'Computer Applications', point: 100, status: 'Active', createDate: '2026-01-15' },
+        { id: 2, name: 'Accounting & Taxation', point: 80, status: 'Active', createDate: '2026-02-10' },
+        { id: 3, name: 'Software & Coding', point: 120, status: 'Active', createDate: '2026-03-05' }
+      ];
+      localStorage.setItem('nbce_course_categories', JSON.stringify(courseCategories));
+    }
+
+    function saveCourseCategoriesToStorage() {
+      localStorage.setItem('nbce_course_categories', JSON.stringify(courseCategories));
+      renderCourseCategoryTable();
+
+    // =========================================================================
+    // 03. COURSE SECTION -> FEES (APPROVED COURSES ONLY + AUTO POINT + TABLE)
+    // =========================================================================
+    const masterCoursesCatalog = [
+      { code: 'CRS-ADCA', name: 'ADCA', duration: '1 Year', approval: 'Approved', baseFee: 6500 },
+      { code: 'CRS-DCA', name: 'DCA', duration: '6 Months', approval: 'Approved', baseFee: 4200 },
+      { code: 'CRS-TALLY', name: 'Tally Prime & GST', duration: '3 Months', approval: 'Approved', baseFee: 3500 },
+      { code: 'CRS-PYWEB', name: 'Web & Python', duration: '6 Months', approval: 'Under Review', baseFee: 5800 }
+    ];
+
+    let courseFeesList = safeParseStorage('nbce_course_fees_list', null);
+    if (!Array.isArray(courseFeesList)) {
+      courseFeesList = [
+        { id: 1, state: 'All State', courseCode: 'CRS-ADCA', courseName: 'ADCA', category: 'Computer Applications', fees: 6500, point: 100 },
+        { id: 2, state: 'West Bengal', courseCode: 'CRS-DCA', courseName: 'DCA', category: 'Computer Applications', fees: 4200, point: 100 },
+        { id: 3, state: 'All State', courseCode: 'CRS-TALLY', courseName: 'Tally Prime & GST', category: 'Accounting & Taxation', fees: 3500, point: 80 }
+      ];
+      localStorage.setItem('nbce_course_fees_list', JSON.stringify(courseFeesList));
+    }
+
+    function saveCourseFeesToStorage() {
+      localStorage.setItem('nbce_course_fees_list', JSON.stringify(courseFeesList));
+      renderCourseFeesTable();
+    }
+
+    function populateCourseFeesDropdowns(selectedCategory = '', selectedCourseName = '') {
+      const catSel = document.getElementById('cfCategorySelect');
+      const crsSel = document.getElementById('cfCourseSelect');
+
+      if (catSel) {
+        const activeCats = (Array.isArray(courseCategories) ? courseCategories : []).filter(
+          c => (c.status || 'Active') === 'Active'
+        );
+        const catOptions = activeCats.length ? activeCats : (Array.isArray(courseCategories) ? courseCategories : []);
+        catSel.innerHTML = `<option value="">-- Select Category --</option>` + catOptions.map(c =>
+          `<option value="${c.name}" data-point="${c.point ?? 0}" ${c.name === selectedCategory ? 'selected' : ''}>${c.name}</option>`
+        ).join('');
+      }
+
+      if (crsSel) {
+        // Strictly include ONLY courses whose approval is 'Approved'
+        const approvedOnly = masterCoursesCatalog.filter(
+          item => String(item.approval || '').trim().toLowerCase() === 'approved'
+        );
+        crsSel.innerHTML = `<option value="">-- Select Approved Course --</option>` + approvedOnly.map(item =>
+          `<option value="${item.name}" data-code="${item.code}" data-fee="${item.baseFee}" ${item.name === selectedCourseName ? 'selected' : ''}>${item.name} (${item.code})</option>`
+        ).join('');
+      }
+    }
+
+    function autoCalculateCoursePoint() {
+      const catSel = document.getElementById('cfCategorySelect');
+      const pointInput = document.getElementById('cfPointInput');
+      if (!pointInput) return;
+
+      const catVal = (catSel?.value || '').trim();
+      const selectedCatOpt = catSel?.options[catSel.selectedIndex];
+      const optPoint = selectedCatOpt ? parseInt(selectedCatOpt.getAttribute('data-point') || '', 10) : NaN;
+
+      const matchedCatObj = (Array.isArray(courseCategories) ? courseCategories : []).find(
+        c => String(c.name || '').trim().toLowerCase() === catVal.toLowerCase()
+      );
+      const savedCatPoint = matchedCatObj ? parseInt(matchedCatObj.point ?? '0', 10) : NaN;
+
+      if (!isNaN(savedCatPoint)) {
+        pointInput.value = String(savedCatPoint);
+      } else if (!isNaN(optPoint)) {
+        pointInput.value = String(optPoint);
+      } else {
+        pointInput.value = '';
+      }
+    }
+
+
+    document.addEventListener('click', function(ev) {
+      const btn = ev.target.closest('#btnAddCourseFees, [data-action="add-course-fees"]');
+      if (btn) {
+        ev.preventDefault();
+        if (typeof toggleAddCourseFeesForm === 'function') {
+          toggleAddCourseFeesForm();
+        }
+      }
+    });
+
+    function toggleAddCourseFeesForm() {
+      const panel = document.getElementById('ws-course-fees');
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.style.display = 'block';
+      }
+      const box = document.getElementById('courseFeesFormBox');
+      if (!box) return;
+      const editEl = document.getElementById('cfEditIdInput');
+      const titleEl = document.getElementById('courseFeesFormTitle');
+      const subBtn = document.getElementById('cfSubmitBtn');
+      const stSel = document.getElementById('cfStateSelect');
+      const feeInp = document.getElementById('cfFeesInput');
+      const ptInp = document.getElementById('cfPointInput');
+
+      if (editEl) editEl.value = '';
+      if (titleEl) titleEl.textContent = 'Add Course Fees';
+      if (subBtn) subBtn.textContent = 'Submit';
+      if (stSel) stSel.value = '';
+      if (feeInp) feeInp.value = '';
+      if (ptInp) ptInp.value = '';
+
+      if (typeof populateCourseFeesDropdowns === 'function') {
+        populateCourseFeesDropdowns('', '');
+      }
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (stSel) stSel.focus();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const addFeesBtn = document.getElementById('btnAddCourseFees');
+      if (addFeesBtn && !addFeesBtn.dataset.boundAddFees) {
+        addFeesBtn.dataset.boundAddFees = '1';
+        addFeesBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          toggleAddCourseFeesForm();
+        });
+      }
+    });
+
+    function closeCourseFeesForm() {
+      const box = document.getElementById('courseFeesFormBox');
+      if (box) {
+        box.classList.add('hidden');
+        box.style.display = 'none';
+      }
+      document.getElementById('cfEditIdInput').value = '';
+      document.getElementById('courseFeesForm')?.reset?.();
+    }
+
+    function saveCourseFeesForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('cfEditIdInput').value;
+      const stateVal = (document.getElementById('cfStateSelect').value || '').trim();
+      const categoryVal = (document.getElementById('cfCategorySelect').value || '').trim();
+      const crsSel = document.getElementById('cfCourseSelect');
+      const courseName = (crsSel?.value || '').trim();
+      const selectedCrsOpt = crsSel?.options[crsSel.selectedIndex];
+      const courseCode = (selectedCrsOpt?.getAttribute('data-code') || ('CRS-' + courseName.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 8)));
+
+      const isApprovedCourse = masterCoursesCatalog.some(
+        c => c.name === courseName && String(c.approval).toLowerCase() === 'approved'
+      );
+      if (!stateVal || !categoryVal || !courseName || !isApprovedCourse) {
+        alert('Please select a valid State, Category, and an Approved Course.');
+        return;
+      }
+
+      const rawFees = parseFloat(String(document.getElementById('cfFeesInput').value || '0').replace(/[^0-9.]/g, ''));
+      if (isNaN(rawFees) || rawFees < 0) return;
+
+      autoCalculateCoursePoint();
+      const pointVal = parseInt(document.getElementById('cfPointInput').value || '0', 10) || 0;
+
+      if (editId) {
+        courseFeesList = courseFeesList.map(item =>
+          String(item.id) === String(editId)
+            ? { ...item, state: stateVal, category: categoryVal, courseCode, courseName, fees: rawFees, point: pointVal }
+            : item
+        );
+      } else {
+        courseFeesList.push({
+          id: Date.now(),
+          state: stateVal,
+          category: categoryVal,
+          courseCode,
+          courseName,
+          fees: rawFees,
+          point: pointVal
+        });
+      }
+
+      saveCourseFeesToStorage();
+      closeCourseFeesForm();
+    }
+
+    function editCourseFeeItem(feeId) {
+      const item = courseFeesList.find(x => String(x.id) === String(feeId));
+      if (!item) return;
+      const box = document.getElementById('courseFeesFormBox');
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      document.getElementById('cfEditIdInput').value = String(item.id);
+      document.getElementById('courseFeesFormTitle').textContent = 'Edit Course Fees';
+      document.getElementById('cfSubmitBtn').textContent = 'Update';
+      document.getElementById('cfStateSelect').value = item.state || 'All State';
+      populateCourseFeesDropdowns(item.category || '', item.courseName || '');
+      document.getElementById('cfFeesInput').value = String(item.fees ?? 0);
+      document.getElementById('cfPointInput').value = String(item.point ?? 0);
+    }
+
+    function deleteCourseFeeItem(feeId) {
+      askAdminConfirm('Are you sure you want to delete this course fee entry?', () => {
+        courseFeesList = courseFeesList.filter(x => String(x.id) !== String(feeId));
+        saveCourseFeesToStorage();
+      });
+    }
+
+    function renderCourseFeesTable() {
+      const tbody = document.getElementById('courseFeesTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = courseFeesList.length ? courseFeesList.map((item, idx) => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${item.state}</td>
+          <td class="py-2.5 px-3 font-mono text-xs font-bold text-brand-950">${item.courseCode}</td>
+          <td class="py-2.5 px-3 font-semibold text-brand-950">${item.courseName}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">₹${Number(item.fees || 0).toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${item.point ?? 0}</td>
+          <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="editCourseFeeItem('${item.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+            </button>
+            <button type="button" onclick="deleteCourseFeeItem('${item.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+              <i class="fa-solid fa-trash mr-1"></i>Delete
+            </button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="py-5 px-3 text-slate-500 text-xs text-center">No course fees added yet. Click "Add Fees" to create one.</td></tr>';
+    }
+
+    renderCourseFeesTable();
+
+    }
+
+    function toggleAddCourseCategoryForm() {
+      const box = document.getElementById('courseCategoryFormBox');
+      if (!box) return;
+      document.getElementById('ccEditIdInput').value = '';
+      document.getElementById('courseCategoryFormTitle').textContent = 'Add Course Category';
+      document.getElementById('ccSubmitBtn').textContent = 'Submit';
+      document.getElementById('ccNameInput').value = '';
+      document.getElementById('ccPointInput').value = '';
+      box.classList.remove('hidden');
+      document.getElementById('ccNameInput')?.focus();
+    }
+
+    function closeCourseCategoryForm() {
+      const box = document.getElementById('courseCategoryFormBox');
+      if (box) box.classList.add('hidden');
+      document.getElementById('ccEditIdInput').value = '';
+      document.getElementById('ccNameInput').value = '';
+      document.getElementById('ccPointInput').value = '';
+    }
+
+    function saveCourseCategoryForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('ccEditIdInput').value;
+      const name = (document.getElementById('ccNameInput').value || '').trim();
+      const point = parseInt(document.getElementById('ccPointInput').value, 10);
+      if (!name || isNaN(point)) return;
+
+      if (editId) {
+        courseCategories = courseCategories.map(c =>
+          String(c.id) === String(editId) ? { ...c, name, point } : c
+        );
+      } else {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        courseCategories.push({
+          id: Date.now(),
+          name,
+          point,
+          status: 'Active',
+          createDate: todayStr
+        });
+      }
+
+      saveCourseCategoriesToStorage();
+      closeCourseCategoryForm();
+    }
+
+    function toggleCourseCategoryStatus(catId) {
+      courseCategories = courseCategories.map(c => {
+        if (String(c.id) !== String(catId)) return c;
+        const nextStatus = (c.status === 'Active') ? 'Inactive' : 'Active';
+        return { ...c, status: nextStatus };
+      });
+      saveCourseCategoriesToStorage();
+    }
+
+    function editCourseCategory(catId) {
+      const item = courseCategories.find(c => String(c.id) === String(catId));
+      if (!item) return;
+      document.getElementById('courseCategoryFormBox').classList.remove('hidden');
+      document.getElementById('ccEditIdInput').value = String(item.id);
+      document.getElementById('courseCategoryFormTitle').textContent = 'Edit Course Category';
+      document.getElementById('ccSubmitBtn').textContent = 'Update';
+      document.getElementById('ccNameInput').value = item.name || '';
+      document.getElementById('ccPointInput').value = item.point ?? 0;
+      document.getElementById('ccNameInput')?.focus();
+    }
+
+    function deleteCourseCategory(catId) {
+      askAdminConfirm('Are you sure you want to delete this course category?', () => {
+        courseCategories = courseCategories.filter(c => String(c.id) !== String(catId));
+        saveCourseCategoriesToStorage();
+      });
+    }
+
+    function renderCourseCategoryTable() {
+      const tbody = document.getElementById('courseCategoryTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = courseCategories.length ? courseCategories.map((c, idx) => {
+        const isActive = (c.status || 'Active') === 'Active';
+        const statusBtnClass = isActive
+          ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300'
+          : 'bg-red-100 hover:bg-red-200 text-red-800 border border-red-300';
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-brand-950">${c.name}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${c.point}</td>
+            <td class="py-2.5 px-3">
+              <button type="button" onclick="toggleCourseCategoryStatus('${c.id}')" title="Click to toggle Active / Inactive" class="text-xs font-bold px-3 py-1 rounded-full cursor-pointer transition ${statusBtnClass}">
+                ${isActive ? 'Active' : 'Inactive'}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${c.createDate || '-'}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="editCourseCategory('${c.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+              </button>
+              <button type="button" onclick="deleteCourseCategory('${c.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-trash mr-1"></i>Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="py-5 px-3 text-slate-500 text-xs text-center">No course categories found. Click "Add Category" to create one.</td></tr>';
+    }
+
+    renderCourseCategoryTable();
 
     (async () => {
       const { data } = await db.from('notices').select('*').order('id', { ascending: false }).limit(1);
