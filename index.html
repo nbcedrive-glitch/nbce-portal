@@ -383,6 +383,36 @@
                 </div>
               </div>
 
+              <!-- 05. Account Panel -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleAdminAccordion('acc-account')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-wallet text-amber-400 w-4 text-center"></i>
+                    <span>05. Account Panel</span>
+                  </span>
+                  <i id="icon-acc-account" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="acc-account" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('account-pending-request', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-clock w-3.5 text-amber-400"></i> Pending Request</span>
+                    <span id="sideCntAccPending" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-approved-request', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check w-3.5 text-emerald-400"></i> Approved Request</span>
+                    <span id="sideCntAccApproved" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-deposit-balance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-circle-plus w-3.5 text-sky-400"></i> Deposit Balance
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-refund-balance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left w-3.5 text-purple-400"></i> Refund Balance
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-deduct-balance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-circle-minus w-3.5 text-red-400"></i> Deduct Balance
+                  </button>
+                </div>
+              </div>
+
             </nav>
           </aside>
 
@@ -722,6 +752,162 @@
               </div>
             </div>
 
+
+            <!-- WORKSPACE 5A: Account Panel - Pending Request -->
+            <div id="ws-account-pending-request" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-amber-700 font-semibold block">Pending Payment Requests</span><strong id="statAccPendingCnt" class="text-xl text-amber-900">0</strong></div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 font-semibold block">Approved Requests</span><strong id="statAccApprovedCnt" class="text-xl text-emerald-900">0</strong></div>
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200"><span class="text-sky-700 font-semibold block">Total Approved Deposit</span><strong id="statAccTotalDeposit" class="text-xl text-sky-900">₹0.00</strong></div>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Bank &amp; Mode</th>
+                      <th class="py-2.5 px-3">Deposit A/C Name</th>
+                      <th class="py-2.5 px-3">Txn No.</th>
+                      <th class="py-2.5 px-3">Amount (₹)</th>
+                      <th class="py-2.5 px-3">Purpose / Narration</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccPendingTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5B: Account Panel - Approved Request -->
+            <div id="ws-account-approved-request" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Deposit Date</th>
+                      <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Bank &amp; Mode</th>
+                      <th class="py-2.5 px-3">Deposit A/C Name</th>
+                      <th class="py-2.5 px-3">Txn No.</th>
+                      <th class="py-2.5 px-3">Amount (₹)</th>
+                      <th class="py-2.5 px-3">Narration / Reason</th>
+                      <th class="py-2.5 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccApprovedTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5C: Account Panel - Deposit Balance (With Direct Deposit + Edit Option) -->
+            <div id="ws-account-deposit-balance" class="admin-ws-panel hidden space-y-4 text-sm">
+              <form onsubmit="submitAdminManualAccountEntry(event, 'Deposit')" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Centre Code *</label>
+                  <input id="admDepCentreCode" type="text" required placeholder="e.g. NBCE0001" class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Deposit Amount (₹) *</label>
+                  <input id="admDepAmount" type="number" min="1" step="0.01" required placeholder="e.g. 5000" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Narration / Purpose *</label>
+                  <input id="admDepNarration" type="text" required placeholder="e.g. Wallet Top-up Deposit" class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+                </div>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold py-2 px-4 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Deposit
+                </button>
+              </form>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Mode / Txn</th>
+                      <th class="py-2.5 px-3">Deposit A/C Name</th>
+                      <th class="py-2.5 px-3">Amount (₹)</th>
+                      <th class="py-2.5 px-3">Deposit Narration</th>
+                      <th class="py-2.5 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccDepositTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5D: Account Panel - Refund Balance -->
+            <div id="ws-account-refund-balance" class="admin-ws-panel hidden space-y-4 text-sm">
+              <form onsubmit="submitAdminManualAccountEntry(event, 'Refund')" class="p-4 rounded-xl bg-purple-50/60 border border-purple-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Centre Code *</label>
+                  <input id="admRefCentreCode" type="text" required placeholder="e.g. NBCE0001" class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Refund Amount (₹) *</label>
+                  <input id="admRefAmount" type="number" min="1" step="0.01" required placeholder="e.g. 1000" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Refund Narration / Reason *</label>
+                  <input id="admRefNarration" type="text" required placeholder="e.g. Fee Adjustment Refund" class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+                </div>
+                <button type="submit" class="bg-purple-700 hover:bg-purple-800 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Credit Refund
+                </button>
+              </form>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Refund Amount (₹)</th>
+                      <th class="py-2.5 px-3">Narration</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccRefundTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5E: Account Panel - Deduct Balance -->
+            <div id="ws-account-deduct-balance" class="admin-ws-panel hidden space-y-4 text-sm">
+              <form onsubmit="submitAdminManualAccountEntry(event, 'Deduct')" class="p-4 rounded-xl bg-red-50/60 border border-red-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Centre Code *</label>
+                  <input id="admDedCentreCode" type="text" required placeholder="e.g. NBCE0001" class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Deduct Amount (₹) *</label>
+                  <input id="admDedAmount" type="number" min="1" step="0.01" required placeholder="e.g. 500" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Deduct Narration / Reason *</label>
+                  <input id="admDedNarration" type="text" required placeholder="e.g. Registration / Service Charge" class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+                </div>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-minus mr-1"></i> Deduct Balance
+                </button>
+              </form>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Deducted Amount (₹)</th>
+                      <th class="py-2.5 px-3">Narration</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccDeductTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -849,6 +1035,25 @@
                 </div>
               </div>
 
+              <!-- ACCOUNT SECTION -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleCpSubmenu('cp-sec-account', this)" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-building-columns text-brand-gold w-4 text-center"></i>
+                    <span>ACCOUNT SECTION</span>
+                  </span>
+                  <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform rotate-180"></i>
+                </button>
+                <div id="cp-sec-account" class="px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openCentreAccountSection('payment-request', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-money-bill-transfer w-4 text-center text-brand-gold"></i> Payment Request
+                  </button>
+                  <button type="button" onclick="openCentreAccountSection('account-statement', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-emerald-400"></i> Account Statement
+                  </button>
+                </div>
+              </div>
+
               <!-- FINANCE & STORE SECTION -->
               <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
                 <button type="button" onclick="toggleCpSubmenu('cp-sec-finance', this)" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
@@ -925,10 +1130,10 @@
             </div>
 
             <!-- 5 COLORFUL KPI CARDS (Matching Admin Pastel/Tinted Card Style) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="cpKpiCardsRow" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+              <div onclick="openCentreAccountSection('account-statement', null)" title="Click to view Account Statement" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-brand-400 transition">
                 <p class="text-[11px] font-semibold text-slate-600">Main Balance</p>
-                <p class="text-xl font-bold text-brand-950 mt-1">Rs. 0</p>
+                <p id="cpMainBalanceAmount" class="text-xl font-bold text-brand-950 mt-1">Rs. 0</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">View transactions</p>
               </div>
               <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
@@ -1005,6 +1210,99 @@
 
             <!-- DYNAMIC VIEW FOR OTHER SIDEBAR ITEMS -->
             <div id="cp-view-generic" class="cp-workspace-panel hidden space-y-3 text-sm text-slate-700"></div>
+
+            <!-- CENTRE ACCOUNT SECTION: Payment Request + Account Statement & Deposit Narration -->
+            <div id="cp-view-account" class="cp-workspace-panel hidden space-y-6 text-sm text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-sm text-brand-950">Account Overview</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Click New Payment Request to open the payment form and track deposit status.</p>
+                </div>
+                <button type="button" onclick="toggleCentrePaymentRequestForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-plus-circle"></i> New Payment Request
+                </button>
+              </div>
+
+              <!-- Payment Request Form (Opens on clicking Payment Request button) -->
+              <div id="cpAccountPaymentRequestBox" style="display: none;" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div>
+                    <h4 class="font-display font-bold text-base text-brand-950">Submit Payment Request</h4>
+                    <p class="text-xs text-slate-500">Submit your deposit details for Admin verification and Main Balance credit.</p>
+                  </div>
+                  <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">Centre Account</span>
+                </div>
+
+                <form id="cpPaymentRequestForm" onsubmit="submitCentrePaymentRequest(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Bank Name *</label>
+                    <input id="cpPayBankName" type="text" required placeholder="e.g. State Bank of India / HDFC" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Mode of Payment *</label>
+                    <select id="cpPayMode" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="">-- Select Mode --</option>
+                      <option value="UPI">UPI</option>
+                      <option value="Cash">Cash</option>
+                      <option value="PhonePe">Phone Pe</option>
+                      <option value="GPay">G Pay</option>
+                      <option value="Amazon Pay">Amazon Pay</option>
+                      <option value="Paytm / Pay">Pay</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Deposit A/C Name *</label>
+                    <input id="cpPayDepositAcName" type="text" required placeholder="Enter Deposit Account Holder Name" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Transaction Number *</label>
+                    <input id="cpPayTxnNumber" type="text" required placeholder="Enter UTR / Transaction ID" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Deposit Date *</label>
+                    <input id="cpPayDepositDate" type="date" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Amount (₹) *</label>
+                    <input id="cpPayAmount" type="number" min="1" step="0.01" required placeholder="e.g. 5000" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block font-bold text-slate-700 mb-1">Purpose / Reason *</label>
+                    <input id="cpPayPurpose" type="text" required placeholder="Enter purpose or deposit narration..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                      <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Payment Request
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Centre Account Statement & Deposit Narration History -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-bold text-base text-brand-950">Account Statement &amp; Deposit Narration</h4>
+                  <span class="text-xs text-slate-500">Live synced with Head Office Admin</span>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                        <th class="py-2.5 px-3">Date</th>
+                        <th class="py-2.5 px-3">Type</th>
+                        <th class="py-2.5 px-3">Bank &amp; Mode</th>
+                        <th class="py-2.5 px-3">Deposit A/C Name</th>
+                        <th class="py-2.5 px-3">Txn No.</th>
+                        <th class="py-2.5 px-3">Amount (₹)</th>
+                        <th class="py-2.5 px-3">Deposit / Account Narration</th>
+                        <th class="py-2.5 px-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cpAccountStatementTableBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -2690,6 +2988,57 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     </div>
   </div>
 
+  <!-- ADMIN EDIT DEPOSIT ENTRY MODAL -->
+  <div id="adminEditDepositModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+        <h3 class="font-display font-extrabold text-base text-brand-950">Edit Deposit Record</h3>
+        <button type="button" onclick="closeAdminEditDepositModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveAdminEditedDeposit(event)" class="space-y-3 text-xs text-slate-800">
+        <input id="editDepTxnId" type="hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Bank Name</label>
+            <input id="editDepBankInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mode of Payment</label>
+            <input id="editDepModeInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Deposit A/C Name</label>
+            <input id="editDepAcNameInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Transaction Number</label>
+            <input id="editDepTxnNoInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Deposit Date</label>
+            <input id="editDepDateInput" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Amount (₹)</label>
+            <input id="editDepAmountInput" type="number" min="1" step="0.01" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Deposit Narration / Purpose</label>
+          <input id="editDepPurposeInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeAdminEditDepositModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-900 text-brand-gold font-bold cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- WARNING CONFIRMATION DIALOG (Yes / No) -->
   <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
@@ -2855,7 +3204,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       'course-types': ['03. Course Section', 'Types'],
       'franchise-application': ['04. Franchise', 'Franchise Application'],
       'franchise-enquiry': ['04. Franchise', 'Franchise Enquery'],
-      'franchise-discount-code': ['04. Franchise', 'Discount Code']
+      'franchise-discount-code': ['04. Franchise', 'Discount Code'],
+      'account-pending-request': ['05. Account Panel', 'Pending Request'],
+      'account-approved-request': ['05. Account Panel', 'Approved Request'],
+      'account-deposit-balance': ['05. Account Panel', 'Deposit Balance'],
+      'account-refund-balance': ['05. Account Panel', 'Refund Balance'],
+      'account-deduct-balance': ['05. Account Panel', 'Deduct Balance']
     };
 
     function toggleAdminAccordion(accId) {
@@ -3864,8 +4218,20 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
 
 
-      document.querySelectorAll('.cp-workspace-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('cp-view-students-category').classList.remove('hidden');
+      const kpiRowCat = document.getElementById('cpKpiCardsRow');
+      if (kpiRowCat) {
+        kpiRowCat.classList.remove('hidden');
+        kpiRowCat.style.display = '';
+      }
+      document.querySelectorAll('.cp-workspace-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      });
+      const catView = document.getElementById('cp-view-students-category');
+      if (catView) {
+        catView.classList.remove('hidden');
+        catView.style.display = '';
+      }
       renderCentreCategoryStudentTable();
     }
 
@@ -4654,13 +5020,24 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const labelText = btnEl ? btnEl.textContent.trim() : viewKey.replace('-', ' ').toUpperCase();
       document.getElementById('cpActiveHeading').textContent = labelText;
 
+      const kpiRow = document.getElementById('cpKpiCardsRow');
+      if (kpiRow) {
+        kpiRow.classList.remove('hidden');
+        kpiRow.style.display = '';
+      }
+
+      document.querySelectorAll('.cp-workspace-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      });
       if (viewKey === 'dashboard') {
-        document.getElementById('cp-view-generic').classList.add('hidden');
-        document.getElementById('cp-view-dashboard').classList.remove('hidden');
+        const dv = document.getElementById('cp-view-dashboard');
+        dv.classList.remove('hidden');
+        dv.style.display = '';
       } else {
-        document.getElementById('cp-view-dashboard').classList.add('hidden');
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
+        gen.style.display = '';
         gen.innerHTML = `
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
             <p class="font-bold text-slate-900">${labelText} Module</p>
@@ -5571,6 +5948,364 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       e.target.reset();
     }
 
+    // =========================================================================
+    // ACCOUNT PANEL (ADMIN) & ACCOUNT SECTION (FRANCHISE / CENTRE) LIVE SYNC
+    // =========================================================================
+    let accountTransactions = JSON.parse(localStorage.getItem('nbce_account_transactions') || '[]');
+    const nbceAccountBroadcast = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('nbce_account_sync')
+      : null;
+
+    function saveAccountTransactions() {
+      localStorage.setItem('nbce_account_transactions', JSON.stringify(accountTransactions));
+      if (nbceAccountBroadcast) {
+        nbceAccountBroadcast.postMessage({ type: 'ACCOUNT_UPDATED', ts: Date.now() });
+      }
+      renderAllAccountViews();
+    }
+
+    if (nbceAccountBroadcast) {
+      nbceAccountBroadcast.onmessage = () => {
+        accountTransactions = JSON.parse(localStorage.getItem('nbce_account_transactions') || '[]');
+        renderAllAccountViews();
+      };
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'nbce_account_transactions') {
+        accountTransactions = JSON.parse(ev.newValue || '[]');
+        renderAllAccountViews();
+      }
+    });
+
+    function toggleCentrePaymentRequestForm() {
+      const reqBox = document.getElementById('cpAccountPaymentRequestBox');
+      if (!reqBox) return;
+      const isHidden = reqBox.classList.contains('hidden') || reqBox.style.display === 'none';
+      if (isHidden) {
+        reqBox.classList.remove('hidden');
+        reqBox.style.display = 'block';
+        document.getElementById('cpPayBankName')?.focus();
+      } else {
+        reqBox.classList.add('hidden');
+        reqBox.style.display = 'none';
+      }
+    }
+
+    function openCentreAccountSection(subTab, btnEl) {
+      document.querySelectorAll('.cp-nav-item').forEach(b => {
+        b.classList.remove('bg-white/10', 'text-white', 'font-bold');
+        b.classList.add('text-slate-300', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('text-slate-300', 'font-medium');
+        btnEl.classList.add('bg-white/10', 'text-white', 'font-bold');
+      }
+      document.getElementById('cpActiveHeading').textContent =
+        subTab === 'account-statement' ? 'Account Statement' : 'Account Details';
+
+      const kpiRow = document.getElementById('cpKpiCardsRow');
+      if (kpiRow) {
+        kpiRow.classList.add('hidden');
+        kpiRow.style.display = 'none';
+      }
+
+      document.querySelectorAll('.cp-workspace-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      });
+      const accView = document.getElementById('cp-view-account');
+      if (accView) {
+        accView.classList.remove('hidden');
+        accView.style.display = 'block';
+      }
+
+      const reqBox = document.getElementById('cpAccountPaymentRequestBox');
+      if (reqBox) {
+        // Starts hidden until user clicks the Payment Request button on the right
+        reqBox.classList.add('hidden');
+        reqBox.style.display = 'none';
+      }
+      renderAllAccountViews();
+    }
+
+    function submitCentrePaymentRequest(e) {
+      e.preventDefault();
+      const centreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+      const centreName = getActiveCentreFixedName();
+      const bankName = (document.getElementById('cpPayBankName').value || '').trim();
+      const mode = document.getElementById('cpPayMode').value || 'UPI';
+      const depositAcName = (document.getElementById('cpPayDepositAcName').value || '').trim();
+      const txnNumber = (document.getElementById('cpPayTxnNumber').value || '').trim();
+      const depositDate = document.getElementById('cpPayDepositDate').value || new Date().toISOString().slice(0, 10);
+      const amount = parseFloat(document.getElementById('cpPayAmount').value) || 0;
+      const purpose = (document.getElementById('cpPayPurpose').value || '').trim();
+
+      if (!bankName || !depositAcName || !txnNumber || amount <= 0) return;
+
+      const entry = {
+        id: 'TXN_' + Date.now(),
+        type: 'Deposit',
+        centreCode,
+        centreName,
+        bankName,
+        mode,
+        depositAcName,
+        txnNumber,
+        depositDate,
+        amount,
+        purpose,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      accountTransactions.unshift(entry);
+      saveAccountTransactions();
+      e.target.reset();
+      alert(`Payment Request Submitted!\nTxn No: ${txnNumber}\nAmount: ${formatINR(amount)}\nStatus: Pending Admin Approval`);
+    }
+
+    function approveAdminPaymentRequest(txnId) {
+      askAdminConfirm('Are you sure you want to approve this payment request and credit the centre Main Balance?', () => {
+        accountTransactions = accountTransactions.map(t =>
+          t.id === txnId ? { ...t, status: 'Approved', approvedAt: new Date().toISOString() } : t
+        );
+        saveAccountTransactions();
+      });
+    }
+
+    function openAdminEditDepositModal(txnId) {
+      const item = accountTransactions.find(t => t.id === txnId);
+      if (!item) return;
+      document.getElementById('editDepTxnId').value = item.id;
+      document.getElementById('editDepBankInput').value = item.bankName || '';
+      document.getElementById('editDepModeInput').value = item.mode || '';
+      document.getElementById('editDepAcNameInput').value = item.depositAcName || '';
+      document.getElementById('editDepTxnNoInput').value = item.txnNumber || '';
+      document.getElementById('editDepDateInput').value = item.depositDate || '';
+      document.getElementById('editDepAmountInput').value = item.amount || 0;
+      document.getElementById('editDepPurposeInput').value = item.purpose || '';
+      document.getElementById('adminEditDepositModal').classList.remove('hidden');
+    }
+
+    function closeAdminEditDepositModal() {
+      document.getElementById('adminEditDepositModal').classList.add('hidden');
+    }
+
+    function saveAdminEditedDeposit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editDepTxnId').value;
+      const bankName = (document.getElementById('editDepBankInput').value || '').trim();
+      const mode = (document.getElementById('editDepModeInput').value || '').trim();
+      const depositAcName = (document.getElementById('editDepAcNameInput').value || '').trim();
+      const txnNumber = (document.getElementById('editDepTxnNoInput').value || '').trim();
+      const depositDate = document.getElementById('editDepDateInput').value || '';
+      const amount = parseFloat(document.getElementById('editDepAmountInput').value) || 0;
+      const purpose = (document.getElementById('editDepPurposeInput').value || '').trim();
+
+      accountTransactions = accountTransactions.map(t =>
+        t.id === id
+          ? { ...t, bankName, mode, depositAcName, txnNumber, depositDate, amount, purpose }
+          : t
+      );
+      saveAccountTransactions();
+      closeAdminEditDepositModal();
+    }
+
+    function submitAdminManualAccountEntry(e, entryType) {
+      e.preventDefault();
+      let codeVal = '', amtVal = 0, narrVal = '';
+      if (entryType === 'Deposit') {
+        codeVal = (document.getElementById('admDepCentreCode').value || '').trim().toUpperCase();
+        amtVal = parseFloat(document.getElementById('admDepAmount').value) || 0;
+        narrVal = (document.getElementById('admDepNarration').value || '').trim();
+      } else if (entryType === 'Refund') {
+        codeVal = (document.getElementById('admRefCentreCode').value || '').trim().toUpperCase();
+        amtVal = parseFloat(document.getElementById('admRefAmount').value) || 0;
+        narrVal = (document.getElementById('admRefNarration').value || '').trim();
+      } else if (entryType === 'Deduct') {
+        codeVal = (document.getElementById('admDedCentreCode').value || '').trim().toUpperCase();
+        amtVal = parseFloat(document.getElementById('admDedAmount').value) || 0;
+        narrVal = (document.getElementById('admDedNarration').value || '').trim();
+      }
+      if (!codeVal || amtVal <= 0 || !narrVal) return;
+
+      const cInfo = findCentreInfoForStudent(codeVal);
+      const entry = {
+        id: 'TXN_' + Date.now(),
+        type: entryType,
+        centreCode: codeVal,
+        centreName: cInfo.centreName,
+        bankName: 'Head Office Adjustment',
+        mode: entryType,
+        depositAcName: 'NBCE Admin',
+        txnNumber: 'ADM-' + Math.floor(100000 + Math.random() * 900000),
+        depositDate: new Date().toISOString().slice(0, 10),
+        amount: amtVal,
+        purpose: narrVal,
+        status: 'Approved',
+        createdAt: new Date().toISOString()
+      };
+
+      accountTransactions.unshift(entry);
+      saveAccountTransactions();
+      e.target.reset();
+    }
+
+    function calculateCentreMainBalance(centreCodeStr) {
+      const codeNorm = String(centreCodeStr || 'NBCE0001').trim().toUpperCase();
+      let bal = 0;
+      (accountTransactions || []).forEach(t => {
+        if (String(t.centreCode || '').trim().toUpperCase() !== codeNorm) return;
+        if (t.status !== 'Approved') return;
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'Deposit' || t.type === 'Refund') bal += amt;
+        else if (t.type === 'Deduct') bal -= amt;
+      });
+      return bal;
+    }
+
+    function renderAllAccountViews() {
+      const pendingReqs = accountTransactions.filter(t => t.status === 'Pending');
+      const approvedDeposits = accountTransactions.filter(t => t.status === 'Approved' && t.type === 'Deposit');
+      const refundRows = accountTransactions.filter(t => t.type === 'Refund');
+      const deductRows = accountTransactions.filter(t => t.type === 'Deduct');
+
+      if (document.getElementById('sideCntAccPending')) {
+        document.getElementById('sideCntAccPending').textContent = String(pendingReqs.length);
+      }
+      if (document.getElementById('sideCntAccApproved')) {
+        document.getElementById('sideCntAccApproved').textContent = String(approvedDeposits.length);
+      }
+      if (document.getElementById('statAccPendingCnt')) {
+        document.getElementById('statAccPendingCnt').textContent = String(pendingReqs.length);
+        document.getElementById('statAccApprovedCnt').textContent = String(approvedDeposits.length);
+        const totalDepAmt = approvedDeposits.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+        document.getElementById('statAccTotalDeposit').textContent = formatINR(totalDepAmt);
+      }
+
+      // Admin Pending Request Table
+      const pendTbody = document.getElementById('adminAccPendingTableBody');
+      if (pendTbody) {
+        pendTbody.innerHTML = pendingReqs.length ? pendingReqs.map(t => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+            <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3">${t.bankName} • <strong>${t.mode}</strong></td>
+            <td class="py-2.5 px-3">${t.depositAcName}</td>
+            <td class="py-2.5 px-3 font-mono font-bold">${t.txnNumber}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3">${t.purpose}</td>
+            <td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Pending</span></td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1">
+              <button type="button" onclick="approveAdminPaymentRequest('${t.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold cursor-pointer">Approve</button>
+              <button type="button" onclick="openAdminEditDepositModal('${t.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-pen-to-square"></i></button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="9" class="py-4 px-3 text-slate-500 text-center">No pending payment requests.</td></tr>';
+      }
+
+      // Admin Approved Request Table
+      const appTbody = document.getElementById('adminAccApprovedTableBody');
+      if (appTbody) {
+        appTbody.innerHTML = approvedDeposits.length ? approvedDeposits.map(t => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+            <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3">${t.bankName} • <strong>${t.mode}</strong></td>
+            <td class="py-2.5 px-3">${t.depositAcName}</td>
+            <td class="py-2.5 px-3 font-mono font-bold">${t.txnNumber}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3">${t.purpose}</td>
+            <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Approved</span></td>
+          </tr>
+        `).join('') : '<tr><td colspan="8" class="py-4 px-3 text-slate-500 text-center">No approved payment requests yet.</td></tr>';
+      }
+
+      // Admin Deposit Balance Table (With Edit Option)
+      const depTbody = document.getElementById('adminAccDepositTableBody');
+      if (depTbody) {
+        depTbody.innerHTML = approvedDeposits.length ? approvedDeposits.map(t => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+            <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3">${t.mode} • <span class="font-mono">${t.txnNumber}</span></td>
+            <td class="py-2.5 px-3">${t.depositAcName}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">+ ${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3">${t.purpose}</td>
+            <td class="py-2.5 px-3 no-print">
+              <button type="button" onclick="openAdminEditDepositModal('${t.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" class="py-4 px-3 text-slate-500 text-center">No deposit records yet.</td></tr>';
+      }
+
+      // Admin Refund Balance Table
+      const refTbody = document.getElementById('adminAccRefundTableBody');
+      if (refTbody) {
+        refTbody.innerHTML = refundRows.length ? refundRows.map(t => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+            <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-purple-700">+ ${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3">${t.purpose}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="py-4 px-3 text-slate-500 text-center">No refund records yet.</td></tr>';
+      }
+
+      // Admin Deduct Balance Table
+      const dedTbody = document.getElementById('adminAccDeductTableBody');
+      if (dedTbody) {
+        dedTbody.innerHTML = deductRows.length ? deductRows.map(t => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+            <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-red-700">- ${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3">${t.purpose}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="py-4 px-3 text-slate-500 text-center">No deduction records yet.</td></tr>';
+      }
+
+      // Centre Main Balance & Account Statement / Deposit Narration Table
+      const activeCentreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+      const mainBal = calculateCentreMainBalance(activeCentreCode);
+      const mainBalEl = document.getElementById('cpMainBalanceAmount');
+      if (mainBalEl) {
+        mainBalEl.textContent = 'Rs. ' + mainBal.toLocaleString('en-IN');
+      }
+
+      const cpStmtBody = document.getElementById('cpAccountStatementTableBody');
+      if (cpStmtBody) {
+        const myRows = accountTransactions.filter(
+          t => String(t.centreCode || '').trim().toUpperCase() === activeCentreCode.toUpperCase()
+        );
+        cpStmtBody.innerHTML = myRows.length ? myRows.map(t => {
+          const isApproved = t.status === 'Approved';
+          const statusBadge = isApproved
+            ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Approved</span>'
+            : '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Pending</span>';
+          const amtPrefix = t.type === 'Deduct' ? '-' : '+';
+          const amtColor = t.type === 'Deduct' ? 'text-red-700' : 'text-emerald-700';
+
+          return `
+            <tr>
+              <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
+              <td class="py-2.5 px-3 font-bold">${t.type}</td>
+              <td class="py-2.5 px-3">${t.bankName} • <strong>${t.mode}</strong></td>
+              <td class="py-2.5 px-3">${t.depositAcName}</td>
+              <td class="py-2.5 px-3 font-mono font-bold">${t.txnNumber}</td>
+              <td class="py-2.5 px-3 font-mono font-bold ${amtColor}">${amtPrefix} ${formatINR(t.amount)}</td>
+              <td class="py-2.5 px-3 font-medium text-slate-900">${t.purpose}</td>
+              <td class="py-2.5 px-3">${statusBadge}</td>
+            </tr>
+          `;
+        }).join('') : '<tr><td colspan="8" class="py-4 px-3 text-slate-500 text-center">No transactions or deposit narrations found for this centre.</td></tr>';
+      }
+    }
+
+    renderAllAccountViews();
+
+
     (async () => {
       const { data } = await db.from('notices').select('*').order('id', { ascending: false }).limit(1);
       if (data && data.length) {
@@ -5583,6 +6318,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       if (localCentreStudents.length && !cachedStudents.length) {
         cachedStudents = getMergedStudents([]);
       }
+
       const cId = params.get('centreId');
       if (cId) {
         await loadCentrePanelById(cId);
