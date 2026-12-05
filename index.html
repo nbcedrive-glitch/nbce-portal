@@ -165,12 +165,12 @@
           </div>
           <a href="#contact" class="hover:text-brand-900 transition">Contact Us</a>
 
-          <div class="relative group">
-            <button type="button" onclick="toggleDesktopLogin()" class="border-2 border-brand-gold text-brand-950 hover:bg-brand-gold hover:text-brand-950 font-bold px-4 py-2 rounded-md transition flex items-center gap-1.5 cursor-pointer">
+          <div id="desktopLoginWrapper" class="relative">
+            <button type="button" onclick="toggleDesktopLogin(event)" class="border-2 border-brand-gold text-brand-950 hover:bg-brand-gold hover:text-brand-950 font-bold px-4 py-2 rounded-md transition flex items-center gap-1.5 cursor-pointer">
               <span>Login</span>
               <i class="fa-solid fa-chevron-down text-[10px]"></i>
             </button>
-            <div id="desktopLoginMenu" class="hidden group-hover:block absolute right-0 mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
+            <div id="desktopLoginMenu" class="hidden absolute right-0 mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
               <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Portal Login</div>
               <button type="button" onclick="openLoginModal('admin')" class="w-full text-left px-4 py-2.5 text-sm text-slate-800 hover:bg-slate-100 flex items-center gap-3">
                 <i class="fa-solid fa-key text-brand-900 w-4"></i> Admin Login
@@ -636,18 +636,65 @@
             </div>
 
             <!-- WORKSPACE 1E: Download -->
-            <div id="ws-centre-download" class="admin-ws-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
-                <div><p class="font-bold text-brand-950">Authorization Letter</p><p class="text-xs text-slate-500">Centre certificate format</p></div>
-                <button type="button" onclick="downloadAdminDoc('NBCE_Centre_Authorization_Format.txt', 'NATIONAL BOARD OF COMPUTER EDUCATION\nStudy Centre Authorization Certificate Format')" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download</button>
+            <div id="ws-centre-download" class="admin-ws-panel hidden space-y-5 text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Study Centre Downloadable Documents</p>
+                  <p class="text-xs text-slate-500">Manage official formats and upload custom PDF documents for centres.</p>
+                </div>
+                <button type="button" onclick="toggleAdminAddDownloadFileForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-plus"></i> Add New File
+                </button>
               </div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
-                <div><p class="font-bold text-brand-950">Franchise Agreement</p><p class="text-xs text-slate-500">Affiliation terms &amp; norms</p></div>
-                <button type="button" onclick="downloadAdminDoc('NBCE_Franchise_Guidelines.txt', 'NATIONAL BOARD OF COMPUTER EDUCATION\nStudy Centre Affiliation & Franchise Norms')" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download</button>
+
+              <!-- Add New File Form (Documents Name, Upload PDF, Upload) -->
+              <div id="adminAddDownloadFileBox" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-bold text-sm text-brand-950">Add New File</h4>
+                  <button type="button" onclick="closeAdminAddDownloadFileForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i> Close
+                  </button>
+                </div>
+                <form id="adminAddDownloadFileForm" onsubmit="saveAdminDownloadPdfFile(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+                  <div>
+                    <label for="adminDlDocNameInput" class="block font-bold text-slate-700 mb-1">Documents Name *</label>
+                    <input id="adminDlDocNameInput" type="text" required placeholder="e.g. Centre Prospectus PDF" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="adminDlPdfFileInput" class="block font-bold text-slate-700 mb-1">Upload PDF *</label>
+                    <input id="adminDlPdfFileInput" type="file" accept="application/pdf,.pdf" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-900 file:text-brand-gold hover:file:bg-brand-800">
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+                      <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload
+                    </button>
+                    <button type="button" onclick="closeAdminAddDownloadFileForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
               </div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
-                <div><p class="font-bold text-brand-950">Notice Circular Sheet</p><p class="text-xs text-slate-500">Latest centre circular</p></div>
-                <button type="button" onclick="downloadAdminDoc('NBCE_Latest_Notices.txt', document.getElementById('topNoticeText').textContent)" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download</button>
+
+              <!-- Default Download Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                  <div><p class="font-bold text-brand-950">Authorization Letter</p><p class="text-xs text-slate-500">Centre certificate format</p></div>
+                  <button type="button" onclick="downloadAdminDoc('NBCE_Centre_Authorization_Format.txt', 'NATIONAL BOARD OF COMPUTER EDUCATION\nStudy Centre Authorization Certificate Format')" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Download</button>
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                  <div><p class="font-bold text-brand-950">Franchise Agreement</p><p class="text-xs text-slate-500">Affiliation terms &amp; norms</p></div>
+                  <button type="button" onclick="downloadAdminDoc('NBCE_Franchise_Guidelines.txt', 'NATIONAL BOARD OF COMPUTER EDUCATION\nStudy Centre Affiliation & Franchise Norms')" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Download</button>
+                </div>
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                  <div><p class="font-bold text-brand-950">Notice Circular Sheet</p><p class="text-xs text-slate-500">Latest centre circular</p></div>
+                  <button type="button" onclick="downloadAdminDoc('NBCE_Latest_Notices.txt', document.getElementById('topNoticeText').textContent)" class="bg-brand-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Download</button>
+                </div>
+              </div>
+
+              <!-- Uploaded PDFs List (View & Delete options) -->
+              <div class="space-y-2.5">
+                <h4 class="font-display font-bold text-sm text-brand-950">Uploaded PDF Documents</h4>
+                <div id="adminUploadedDownloadsList" class="space-y-2.5"></div>
               </div>
             </div>
 
@@ -3966,11 +4013,26 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('mobileMenu').classList.toggle('hidden');
     }
 
-    function toggleDesktopLogin() {
-      document.getElementById('desktopLoginMenu').classList.toggle('hidden');
+    function closeDesktopLoginMenu() {
+      const menu = document.getElementById('desktopLoginMenu');
+      if (menu) menu.classList.add('hidden');
     }
 
+    function toggleDesktopLogin(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById('desktopLoginMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const wrap = document.getElementById('desktopLoginWrapper');
+      if (wrap && !wrap.contains(ev.target)) {
+        closeDesktopLoginMenu();
+      }
+    });
+
     function openLoginModal(role) {
+      closeDesktopLoginMenu();
       const meta = roleMeta[role] || roleMeta.student;
       document.getElementById('loginRoleInput').value = role;
       document.getElementById('modalRoleTag').textContent = meta.label;
@@ -4042,6 +4104,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         renderTeacherDashboardView(matchedTch);
       }
 
+      closeDesktopLoginMenu();
       closeLoginModal();
       document.getElementById('activeDashboardSection').classList.remove('hidden');
       if (document.getElementById('publicHomepageWrapper')) {
@@ -4185,6 +4248,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
         const target = document.getElementById(`ws-${key}`);
         if (target) {
+          if (key === 'centre-download') renderAdminUploadedDownloadsList();
           target.classList.remove('hidden');
           target.style.display = 'block';
         }
@@ -4618,6 +4682,160 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     setInterval(tickCountdown, 1000);
     tickCountdown();
+
+        let adminUploadedDownloadFiles = safeParseStorage('nbce_admin_download_pdfs', []);
+
+    function toggleAdminAddDownloadFileForm() {
+      const box = document.getElementById('adminAddDownloadFileBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('adminDlDocNameInput')?.focus();
+      }
+    }
+
+    function closeAdminAddDownloadFileForm() {
+      const box = document.getElementById('adminAddDownloadFileBox');
+      const form = document.getElementById('adminAddDownloadFileForm');
+      if (box) box.classList.add('hidden');
+      if (form) form.reset();
+    }
+
+    function readFileAsDataUrl(fileObj) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(fileObj);
+      });
+    }
+
+    async function saveAdminDownloadPdfFile(e) {
+      e.preventDefault();
+      const docName = (document.getElementById('adminDlDocNameInput')?.value || '').trim();
+      const fileInput = document.getElementById('adminDlPdfFileInput');
+      const fileObj = fileInput?.files?.[0];
+      if (!docName || !fileObj) return;
+
+      const isPdf = fileObj.type === 'application/pdf' || fileObj.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        alert('Please select a valid PDF file (.pdf).');
+        return;
+      }
+
+      let dataUrl = '';
+      try {
+        dataUrl = await readFileAsDataUrl(fileObj);
+      } catch (err) {
+        console.warn('File read error:', err);
+      }
+
+      const newItem = {
+        id: 'DL_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        docName,
+        fileName: fileObj.name,
+        sizeKb: Math.max(1, Math.round(fileObj.size / 1024)),
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        dataUrl
+      };
+
+      adminUploadedDownloadFiles.unshift(newItem);
+      try {
+        localStorage.setItem('nbce_admin_download_pdfs', JSON.stringify(adminUploadedDownloadFiles));
+      } catch (quotaErr) {
+        adminUploadedDownloadFiles[0].dataUrl = '';
+        try {
+          localStorage.setItem('nbce_admin_download_pdfs', JSON.stringify(adminUploadedDownloadFiles));
+        } catch (e2) {}
+      }
+
+      closeAdminAddDownloadFileForm();
+      renderAdminUploadedDownloadsList();
+    }
+
+    function dataUrlToBlobUrl(dataUrlStr) {
+      try {
+        if (!dataUrlStr || !dataUrlStr.startsWith('data:')) return '';
+        const parts = dataUrlStr.split(',');
+        if (parts.length < 2) return '';
+        const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'application/pdf';
+        const byteStr = atob(parts[1]);
+        const len = byteStr.length;
+        const u8 = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          u8[i] = byteStr.charCodeAt(i);
+        }
+        const blob = new Blob([u8], { type: mimeType });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function viewAdminDownloadPdf(fileId) {
+      const item = (adminUploadedDownloadFiles || []).find(f => String(f.id) === String(fileId));
+      if (!item) return;
+
+      const blobUrl = item.dataUrl ? dataUrlToBlobUrl(item.dataUrl) : '';
+      const pdfSrc = blobUrl || item.dataUrl || '';
+
+      if (pdfSrc) {
+        const win = window.open(pdfSrc, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = pdfSrc;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.click();
+        }
+        if (blobUrl) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        }
+        return;
+      }
+
+      alert(`Document Name: ${item.docName}\nFile: ${item.fileName} (${item.sizeKb} KB)\nUploaded: ${item.uploadedAt}`);
+    }
+
+    function deleteAdminDownloadPdf(fileId) {
+      askAdminConfirm('Are you sure you want to delete this uploaded document?', () => {
+        adminUploadedDownloadFiles = (adminUploadedDownloadFiles || []).filter(f => String(f.id) !== String(fileId));
+        localStorage.setItem('nbce_admin_download_pdfs', JSON.stringify(adminUploadedDownloadFiles));
+        renderAdminUploadedDownloadsList();
+      });
+    }
+
+    function renderAdminUploadedDownloadsList() {
+      const box = document.getElementById('adminUploadedDownloadsList');
+      if (!box) return;
+      if (!adminUploadedDownloadFiles || !adminUploadedDownloadFiles.length) {
+        box.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-xs text-slate-500 text-center">No uploaded PDF files yet. Click "Add New File" above to upload.</div>`;
+        return;
+      }
+
+      box.innerHTML = adminUploadedDownloadFiles.map(item => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <div>
+              <p class="font-bold text-sm text-brand-950">${escapeProfileAttr(item.docName)}</p>
+              <p class="text-xs text-slate-500">${escapeProfileAttr(item.fileName)} • ${item.sizeKb} KB • ${escapeProfileAttr(item.uploadedAt)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <button type="button" onclick="viewAdminDownloadPdf('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-eye"></i> View
+            </button>
+            <button type="button" onclick="deleteAdminDownloadPdf('${item.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
 
     function downloadAdminDoc(filename, content) {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
