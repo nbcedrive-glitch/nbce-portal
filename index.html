@@ -177,6 +177,12 @@
               <button type="button" onclick="openLoginModal('student')" class="w-full text-left px-4 py-2.5 text-sm text-slate-800 hover:bg-blue-50 flex items-center gap-3">
                 <i class="fa-solid fa-graduation-cap text-blue-700 w-4"></i> Student Login
               </button>
+              <button type="button" onclick="openLoginModal('employee')" class="w-full text-left px-4 py-2.5 text-sm text-slate-800 hover:bg-indigo-50 flex items-center gap-3">
+                <i class="fa-solid fa-user-tie text-indigo-700 w-4"></i> Employee Login
+              </button>
+              <button type="button" onclick="openLoginModal('teacher')" class="w-full text-left px-4 py-2.5 text-sm text-slate-800 hover:bg-teal-50 flex items-center gap-3">
+                <i class="fa-solid fa-chalkboard-teacher text-teal-700 w-4"></i> Teacher Login
+              </button>
             </div>
           </div>
         </nav>
@@ -230,6 +236,12 @@
           </button>
           <button type="button" onclick="openLoginModal('student'); toggleMobileMenu();" class="py-2 px-3 rounded-lg bg-blue-700 text-white font-semibold text-left flex items-center gap-2">
             <i class="fa-solid fa-graduation-cap"></i> Student Login
+          </button>
+          <button type="button" onclick="openLoginModal('employee'); toggleMobileMenu();" class="py-2 px-3 rounded-lg bg-indigo-700 text-white font-semibold text-left flex items-center gap-2">
+            <i class="fa-solid fa-user-tie"></i> Employee Login
+          </button>
+          <button type="button" onclick="openLoginModal('teacher'); toggleMobileMenu();" class="py-2 px-3 rounded-lg bg-teal-700 text-white font-semibold text-left flex items-center gap-2">
+            <i class="fa-solid fa-chalkboard-teacher"></i> Teacher Login
           </button>
         </div>
       </div>
@@ -421,6 +433,32 @@
                   </button>
                   <button type="button" onclick="openAdminWorkspace('account-deduct-balance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-circle-minus w-3.5 text-red-400"></i> Deduct Balance
+                  </button>
+                </div>
+              </div>
+
+              <!-- 06. Employee Section -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleAdminAccordion('acc-employee')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-users-gear text-indigo-400 w-4 text-center"></i>
+                    <span>Employee</span>
+                  </span>
+                  <i id="icon-acc-employee" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="acc-employee" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('employee-add', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus w-3.5 text-emerald-400"></i> Add New Employee
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-view', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card w-3.5 text-sky-400"></i> View Employee</span>
+                    <span id="sideCntEmployees" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-performance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-chart-line w-3.5 text-amber-400"></i> Performance
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-action', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-shield w-3.5 text-rose-400"></i> Employee Action
                   </button>
                 </div>
               </div>
@@ -1320,18 +1358,31 @@
 
             <!-- WORKSPACE 5D: Account Panel - Refund Balance -->
             <div id="ws-account-refund-balance" class="admin-ws-panel hidden space-y-4 text-sm">
-              <form onsubmit="submitAdminManualAccountEntry(event, 'Refund')" class="p-4 rounded-xl bg-purple-50/60 border border-purple-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end text-xs">
+              <form onsubmit="submitAdminManualAccountEntry(event, 'Refund')" class="p-4 rounded-xl bg-purple-50/60 border border-purple-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">Centre Code *</label>
-                  <input id="admRefCentreCode" type="text" required placeholder="e.g. NBCE0001" class="w-full px-3 py-2 border border-slate-300 rounded-lg uppercase font-mono outline-none">
+                  <label class="block font-bold text-slate-700 mb-1">Centre Name *</label>
+                  <select id="admRefCentreSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                    <option value="">-- Select Centre --</option>
+                  </select>
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">Refund Amount (₹) *</label>
-                  <input id="admRefAmount" type="number" min="1" step="0.01" required placeholder="e.g. 1000" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+                  <input id="admRefAmount" type="number" min="1" step="0.01" required placeholder="e.g. 1000" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Accounts *</label>
+                  <select id="admRefAccountType" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                    <option value="Main" selected>Main</option>
+                    <option value="SRB">SRB</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Refund Date *</label>
+                  <input id="admRefDate" type="date" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none">
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">Refund Narration / Reason *</label>
-                  <input id="admRefNarration" type="text" required placeholder="e.g. Fee Adjustment Refund" class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+                  <input id="admRefNarration" type="text" required placeholder="e.g. Fee Adjustment Refund" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none">
                 </div>
                 <button type="submit" class="bg-purple-700 hover:bg-purple-800 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
                   <i class="fa-solid fa-rotate-left mr-1"></i> Credit Refund
@@ -1344,8 +1395,10 @@
                     <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
                       <th class="py-2.5 px-3">Date</th>
                       <th class="py-2.5 px-3">Centre</th>
+                      <th class="py-2.5 px-3">Accounts</th>
                       <th class="py-2.5 px-3">Refund Amount (₹)</th>
                       <th class="py-2.5 px-3">Narration</th>
+                      <th class="py-2.5 px-3 no-print">Action</th>
                     </tr>
                   </thead>
                   <tbody id="adminAccRefundTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1384,6 +1437,168 @@
                     </tr>
                   </thead>
                   <tbody id="adminAccDeductTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 6A: Employee - Add New Employee (Profile + Module Permissions C/R/U/D) -->
+            <div id="ws-employee-add" class="admin-ws-panel hidden space-y-6 text-xs text-slate-800">
+              <form id="addNewEmployeeForm" onsubmit="saveNewEmployeeAccount(event)" class="space-y-6">
+                <!-- Profile Card -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xs">
+                  <div class="pb-3 border-b border-slate-100">
+                    <h4 class="font-display font-bold text-base text-slate-900">Profile</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Contact details and account identifiers</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="empNameInput" class="block font-bold text-slate-800 mb-1.5">Name *</label>
+                      <input id="empNameInput" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                      <label for="empEmailInput" class="block font-bold text-slate-800 mb-1.5">Email *</label>
+                      <input id="empEmailInput" type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="empPhoneInput" class="block font-bold text-slate-800 mb-1.5">Phone</label>
+                      <input id="empPhoneInput" type="tel" placeholder="Phone number (optional)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                      <label for="empIdInput" class="block font-bold text-slate-800 mb-1.5">Employee ID</label>
+                      <input id="empIdInput" type="text" placeholder="Auto-generated if empty" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="empDesignationSelect" class="block font-bold text-slate-800 mb-1.5">Designation</label>
+                      <select id="empDesignationSelect" onchange="applyEmployeeRolePreset()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-700 outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">Select role...</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Coordinator">Coordinator</option>
+                        <option value="Accountant">Accountant</option>
+                        <option value="Academic Executive">Academic Executive</option>
+                        <option value="Support Executive">Support Executive</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="empPasswordInput" class="block font-bold text-slate-800 mb-1.5">Password</label>
+                      <input id="empPasswordInput" type="text" placeholder="Leave blank to auto-generate" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Module Permissions Card -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4 shadow-2xs">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                      <h4 class="font-display font-bold text-base text-slate-900">Module permissions</h4>
+                      <p class="text-xs text-slate-500 mt-0.5">Selecting a designation with a matching role preset auto-fills these — edit freely.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="toggleAllEmployeePermissions(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">Select All</button>
+                      <button type="button" onclick="toggleAllEmployeePermissions(false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">Clear All</button>
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 text-xs font-bold">
+                          <th class="py-3 px-4">Module</th>
+                          <th class="py-3 px-3 text-center w-14">C</th>
+                          <th class="py-3 px-3 text-center w-14">R</th>
+                          <th class="py-3 px-3 text-center w-14">U</th>
+                          <th class="py-3 px-3 text-center w-14">D</th>
+                        </tr>
+                      </thead>
+                      <tbody id="empModulePermissionsBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <p id="empSaveFeedback" class="text-xs font-bold text-emerald-700"></p>
+                  <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-user-plus mr-1.5"></i> Create Employee Login
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- WORKSPACE 6B: Employee - View Employee -->
+            <div id="ws-employee-view" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Employee Directory &amp; Login Credentials</p>
+                  <p class="text-xs text-slate-500">All created employee accounts and assigned module permissions.</p>
+                </div>
+                <input id="employeeSearchInput" type="text" onkeyup="renderEmployeeDirectoryTable()" placeholder="Search employee ID, name or role..." class="px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64">
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Sl No.</th>
+                      <th class="py-3 px-3">Employee ID</th>
+                      <th class="py-3 px-3">Name</th>
+                      <th class="py-3 px-3">Designation</th>
+                      <th class="py-3 px-3">Password</th>
+                      <th class="py-3 px-3">Permissions</th>
+                      <th class="py-3 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeeDirectoryTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 6C: Employee - Performance -->
+            <div id="ws-employee-performance" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-brand-950 text-xs sm:text-sm">Employee Performance &amp; Task Rating</p>
+                <p class="text-xs text-slate-500 mt-0.5">Update performance score (%) and remarks for each employee.</p>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Employee ID</th>
+                      <th class="py-3 px-3">Name</th>
+                      <th class="py-3 px-3">Designation</th>
+                      <th class="py-3 px-3">Score (%)</th>
+                      <th class="py-3 px-3">Rating</th>
+                      <th class="py-3 px-3 no-print">Update Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeePerformanceTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 6D: Employee - Employee Action -->
+            <div id="ws-employee-action" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-brand-950 text-xs sm:text-sm">Employee Account Actions</p>
+                <p class="text-xs text-slate-500 mt-0.5">Activate, suspend, or remove employee login accounts.</p>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Employee ID</th>
+                      <th class="py-3 px-3">Name</th>
+                      <th class="py-3 px-3">Designation</th>
+                      <th class="py-3 px-3">Current Status</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeeActionTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
             </div>
@@ -1616,9 +1831,9 @@
                 <p id="cpMainBalanceAmount" class="text-xl font-bold text-brand-950 mt-1">Rs. 0</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">View transactions</p>
               </div>
-              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div onclick="openCentreAccountSection('account-statement', null)" title="Click to view SRB transactions" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer hover:border-amber-400 transition">
                 <p class="text-[11px] font-semibold text-amber-800">SRB Balance</p>
-                <p class="text-xl font-bold text-amber-900 mt-1">Rs. 0</p>
+                <p id="cpSrbBalanceAmount" class="text-xl font-bold text-amber-900 mt-1">Rs. 0</p>
                 <p class="text-[11px] text-amber-700 mt-0.5">For registrations only</p>
               </div>
               <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
@@ -1870,6 +2085,71 @@
                 <button type="button" onclick="alert('Student ID & Syllabus downloaded!')" class="bg-brand-700 hover:bg-brand-800 text-white py-2 px-4 rounded-lg text-xs font-semibold w-fit">
                   <i class="fa-solid fa-id-card mr-1"></i> Download ID Card
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. EMPLOYEE DASHBOARD -->
+      <div id="employeeDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3 text-sm">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div class="w-12 h-12 rounded-xl bg-indigo-900 text-brand-gold flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div>
+                <h3 id="empDashName" class="font-bold text-base text-brand-950">NBCE Executive</h3>
+                <p id="empDashId" class="text-xs font-mono text-slate-500">EMP001</p>
+                <span id="empDashRole" class="inline-block mt-1 text-[11px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">Coordinator</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Email:</span><strong id="empDashEmail">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Phone:</span><strong id="empDashPhone">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Performance Score:</span><strong id="empDashScore" class="text-emerald-700">90%</strong></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-sm">
+            <h3 class="font-bold text-base text-brand-950">Assigned Module Permissions (C / R / U / D)</h3>
+            <div id="empDashPermissionsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. TEACHER DASHBOARD -->
+      <div id="teacherDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3 text-sm">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div class="w-12 h-12 rounded-xl bg-teal-900 text-brand-gold flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-chalkboard-teacher"></i>
+              </div>
+              <div>
+                <h3 id="tchDashName" class="font-bold text-base text-brand-950">Centre Faculty</h3>
+                <p id="tchDashId" class="text-xs font-mono text-slate-500">TCH001</p>
+                <span id="tchDashCentre" class="inline-block mt-1 text-[11px] font-bold bg-teal-100 text-teal-900 px-2 py-0.5 rounded-full">NBCE0001</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Subject / Course:</span><strong id="tchDashSubject">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Phone:</span><strong id="tchDashPhone">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong class="text-emerald-700">Active Teacher</strong></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-sm">
+            <h3 class="font-bold text-base text-brand-950">Teacher Classroom &amp; Batch Workspace</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-brand-950">Daily Class &amp; Lab Schedule</p>
+                <p class="text-slate-600 mt-1">Conduct theory &amp; practical sessions for assigned centre batches.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-brand-950">Student Attendance &amp; Evaluation</p>
+                <p class="text-slate-600 mt-1">Track student batch progress and internal lab evaluations.</p>
               </div>
             </div>
           </div>
@@ -3519,6 +3799,48 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     </div>
   </div>
 
+  <!-- ADMIN EDIT REFUND ENTRY MODAL -->
+  <div id="adminEditRefundModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+        <h3 class="font-display font-extrabold text-base text-brand-950">Edit Refund Record</h3>
+        <button type="button" onclick="closeAdminEditRefundModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveAdminEditedRefund(event)" class="space-y-3 text-xs text-slate-800">
+        <input id="editRefTxnId" type="hidden">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Centre Name *</label>
+          <select id="editRefCentreSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Accounts *</label>
+            <select id="editRefAccountType" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+              <option value="Main">Main</option>
+              <option value="SRB">SRB</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Refund Date *</label>
+            <input id="editRefDateInput" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Refund Amount (₹) *</label>
+            <input id="editRefAmountInput" type="number" min="1" step="0.01" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Refund Narration / Reason *</label>
+          <input id="editRefPurposeInput" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeAdminEditRefundModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- WARNING CONFIRMATION DIALOG (Yes / No) -->
   <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
@@ -3616,6 +3938,20 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         subtitle: 'Student ID: NBCE2026101 — Admit Card, Attendance & Profile',
         defaultId: 'NBCE2026101',
         badgeClass: 'bg-blue-700 text-white'
+      },
+      employee: {
+        label: 'Employee Login',
+        title: 'NBCE Employee Dashboard',
+        subtitle: 'Employee Portal — Assigned Modules, Tasks & Performance',
+        defaultId: '',
+        badgeClass: 'bg-indigo-700 text-white'
+      },
+      teacher: {
+        label: 'Teacher Login',
+        title: 'Study Centre Teacher Dashboard',
+        subtitle: 'Teacher Portal — Classes, Batches & Student Progress',
+        defaultId: '',
+        badgeClass: 'bg-teal-700 text-white'
       }
     };
 
@@ -3633,7 +3969,18 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('modalRoleTag').textContent = meta.label;
       document.getElementById('modalRoleTag').className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${meta.badgeClass}`;
       document.getElementById('modalTitle').textContent = meta.label;
-      document.getElementById('loginUserId').value = meta.defaultId;
+      if (role === 'employee') {
+        const firstEmp = (nbceEmployeesList || [])[0];
+        document.getElementById('loginUserId').value = firstEmp ? firstEmp.empId : '';
+        document.getElementById('loginPassword').value = firstEmp ? firstEmp.password : '';
+      } else if (role === 'teacher') {
+        const firstTch = (centreTeachersList || [])[0];
+        document.getElementById('loginUserId').value = firstTch ? firstTch.teacherId : '';
+        document.getElementById('loginPassword').value = firstTch ? firstTch.password : '';
+      } else {
+        document.getElementById('loginUserId').value = meta.defaultId;
+        document.getElementById('loginPassword').value = '123456';
+      }
       document.getElementById('loginModal').classList.remove('hidden');
     }
 
@@ -3644,7 +3991,49 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     async function handleRoleLogin(e) {
       e.preventDefault();
       const role = document.getElementById('loginRoleInput').value;
+      const enteredId = (document.getElementById('loginUserId')?.value || '').trim();
+      const enteredPass = (document.getElementById('loginPassword')?.value || '').trim();
       const meta = roleMeta[role] || roleMeta.student;
+
+      if (role === 'employee') {
+        const matchedEmp = (nbceEmployeesList || []).find(
+          emp => String(emp.empId).toLowerCase() === enteredId.toLowerCase() ||
+                 String(emp.email || '').toLowerCase() === enteredId.toLowerCase()
+        );
+        if (!matchedEmp) {
+          alert('Employee ID / Email not found! Please create an Employee from Admin -> Employee -> Add New Employee.');
+          return;
+        }
+        if (enteredPass && matchedEmp.password && enteredPass !== matchedEmp.password) {
+          alert('Invalid Employee Password!');
+          return;
+        }
+        if ((matchedEmp.status || 'Active') !== 'Active') {
+          alert('This Employee account is currently Inactive!');
+          return;
+        }
+        renderEmployeeDashboardView(matchedEmp);
+      }
+
+      if (role === 'teacher') {
+        const matchedTch = (centreTeachersList || []).find(
+          tch => String(tch.teacherId).toLowerCase() === enteredId.toLowerCase() ||
+                 String(tch.email || '').toLowerCase() === enteredId.toLowerCase()
+        );
+        if (!matchedTch) {
+          alert('Teacher ID / Email not found! Please create a Teacher login from Centre Panel -> Faculty.');
+          return;
+        }
+        if (enteredPass && matchedTch.password && enteredPass !== matchedTch.password) {
+          alert('Invalid Teacher Password!');
+          return;
+        }
+        if ((matchedTch.status || 'Active') !== 'Active') {
+          alert('This Teacher account is currently Inactive!');
+          return;
+        }
+        renderTeacherDashboardView(matchedTch);
+      }
 
       closeLoginModal();
       document.getElementById('activeDashboardSection').classList.remove('hidden');
@@ -3655,7 +4044,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('dashTitle').textContent = meta.title;
       document.getElementById('dashSubtitle').textContent = meta.subtitle;
 
-      ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard'].forEach(id => {
+      ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard', 'employeeDashboard', 'teacherDashboard'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(`${role}Dashboard`).classList.remove('hidden');
@@ -3668,7 +4057,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       if (document.getElementById('publicHomepageWrapper')) {
         document.getElementById('publicHomepageWrapper').classList.remove('hidden');
       }
-      ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard'].forEach(id => {
+      ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard', 'employeeDashboard', 'teacherDashboard'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3702,7 +4091,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       'account-approved-request': ['05. Account Panel', 'Approved Request'],
       'account-deposit-balance': ['05. Account Panel', 'Deposit Balance'],
       'account-refund-balance': ['05. Account Panel', 'Refund Balance'],
-      'account-deduct-balance': ['05. Account Panel', 'Deduct Balance']
+      'account-deduct-balance': ['05. Account Panel', 'Deduct Balance'],
+      'employee-add': ['Employee', 'Add New Employee'],
+      'employee-view': ['Employee', 'View Employee'],
+      'employee-performance': ['Employee', 'Performance'],
+      'employee-action': ['Employee', 'Employee Action']
     };
 
     function toggleAdminAccordion(accId) {
@@ -3810,11 +4203,26 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         if (key === 'admin-dashboard') {
           syncAdminOverviewDashboardCards();
         }
+        if (key === 'account-refund-balance') {
+          if (typeof populateRefundBalanceDropdown === 'function') populateRefundBalanceDropdown();
+        }
                 if (key === 'course-request') {
           if (typeof renderAdminCourseRequestTable === 'function') renderAdminCourseRequestTable();
         }
         if (key === 'course-category') {
           if (typeof renderCourseCategoryTable === 'function') renderCourseCategoryTable();
+        }
+        if (key === 'employee-add') {
+          if (typeof renderEmployeePermissionMatrix === 'function') renderEmployeePermissionMatrix();
+        }
+        if (key === 'employee-view') {
+          if (typeof renderEmployeeDirectoryTable === 'function') renderEmployeeDirectoryTable();
+        }
+        if (key === 'employee-performance') {
+          if (typeof renderEmployeePerformanceTable === 'function') renderEmployeePerformanceTable();
+        }
+        if (key === 'employee-action') {
+          if (typeof renderEmployeeActionTable === 'function') renderEmployeeActionTable();
         }
       } catch (err) {
         console.error('openAdminWorkspace error:', err);
@@ -6210,6 +6618,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         gen.classList.remove('hidden');
         gen.style.display = '';
         renderCentreAppledCourseView();
+      } else if (viewKey === 'faculty') {
+        const gen = document.getElementById('cp-view-generic');
+        gen.classList.remove('hidden');
+        gen.style.display = '';
+        renderCentreTeacherLoginCreatorView();
       } else {
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
@@ -6715,6 +7128,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         renderOurFranchiseTable();
         renderFranchiseApplicationTable();
         renderFranchiseEnquiryList();
+        if (typeof populateRefundBalanceDropdown === 'function') populateRefundBalanceDropdown();
       }
     }
 
@@ -7288,16 +7702,55 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       closeAdminEditDepositModal();
     }
 
+    function populateRefundBalanceDropdown() {
+      const sel = document.getElementById('admRefCentreSelect');
+      if (!sel) return;
+      const prevVal = sel.value;
+
+      if (!cachedFranchises.length && localFranchiseRecords.length) {
+        cachedFranchises = getMergedFranchises([]);
+      }
+
+      const approvedRows = (cachedFranchises || []).filter(f => f && f.status === 'Approved');
+      const uniqueCodeMap = ensureUniqueCentreCodesForRows(approvedRows);
+
+      const seenCodes = new Set();
+      const options = [];
+      approvedRows.forEach((f, idx) => {
+        const meta = parseFranchiseRecord(f);
+        const code = (uniqueCodeMap.get(String(f.id)) || meta.centreCode || ('NBCE' + String(idx + 1).padStart(4, '0'))).toUpperCase();
+        if (seenCodes.has(code)) return;
+        seenCodes.add(code);
+        const name = (f.institute_name || 'Authorized Study Centre').trim();
+        options.push({ code, name });
+      });
+
+      sel.innerHTML = '<option value="">-- Select Centre --</option>' + options.map(o =>
+        `<option value="${o.code}">${o.name} (${o.code})</option>`
+      ).join('');
+
+      if (prevVal && seenCodes.has(prevVal)) {
+        sel.value = prevVal;
+      }
+
+      const dateInp = document.getElementById('admRefDate');
+      if (dateInp && !dateInp.value) {
+        dateInp.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
     function submitAdminManualAccountEntry(e, entryType) {
       e.preventDefault();
-      let codeVal = '', amtVal = 0, narrVal = '';
+      let codeVal = '', amtVal = 0, narrVal = '', accountTypeVal = 'Main', entryDateVal = new Date().toISOString().slice(0, 10);
       if (entryType === 'Deposit') {
         codeVal = (document.getElementById('admDepCentreCode').value || '').trim().toUpperCase();
         amtVal = parseFloat(document.getElementById('admDepAmount').value) || 0;
         narrVal = (document.getElementById('admDepNarration').value || '').trim();
       } else if (entryType === 'Refund') {
-        codeVal = (document.getElementById('admRefCentreCode').value || '').trim().toUpperCase();
+        codeVal = (document.getElementById('admRefCentreSelect').value || '').trim().toUpperCase();
         amtVal = parseFloat(document.getElementById('admRefAmount').value) || 0;
+        accountTypeVal = (document.getElementById('admRefAccountType')?.value || 'Main').trim();
+        entryDateVal = (document.getElementById('admRefDate')?.value || '').trim() || new Date().toISOString().slice(0, 10);
         narrVal = (document.getElementById('admRefNarration').value || '').trim();
       } else if (entryType === 'Deduct') {
         codeVal = (document.getElementById('admDedCentreCode').value || '').trim().toUpperCase();
@@ -7310,13 +7763,14 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const entry = {
         id: 'TXN_' + Date.now(),
         type: entryType,
+        accountType: accountTypeVal,
         centreCode: codeVal,
         centreName: cInfo.centreName,
         bankName: 'Head Office Adjustment',
         mode: entryType,
         depositAcName: 'NBCE Admin',
         txnNumber: 'ADM-' + Math.floor(100000 + Math.random() * 900000),
-        depositDate: new Date().toISOString().slice(0, 10),
+        depositDate: entryDateVal,
         amount: amtVal,
         purpose: narrVal,
         status: 'Approved',
@@ -7326,6 +7780,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       accountTransactions.unshift(entry);
       saveAccountTransactions();
       e.target.reset();
+      if (entryType === 'Refund') {
+        populateRefundBalanceDropdown();
+      }
     }
 
     function calculateCentreMainBalance(centreCodeStr) {
@@ -7334,11 +7791,94 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       (accountTransactions || []).forEach(t => {
         if (String(t.centreCode || '').trim().toUpperCase() !== codeNorm) return;
         if (t.status !== 'Approved') return;
+        const accType = String(t.accountType || 'Main').trim().toUpperCase();
+        if (accType === 'SRB') return;
         const amt = Number(t.amount) || 0;
         if (t.type === 'Deposit' || t.type === 'Refund') bal += amt;
         else if (t.type === 'Deduct') bal -= amt;
       });
       return bal;
+    }
+
+    function calculateCentreSrbBalance(centreCodeStr) {
+      const codeNorm = String(centreCodeStr || 'NBCE0001').trim().toUpperCase();
+      let srbBal = 0;
+      (accountTransactions || []).forEach(t => {
+        if (String(t.centreCode || '').trim().toUpperCase() !== codeNorm) return;
+        if (t.status !== 'Approved') return;
+        const accType = String(t.accountType || 'Main').trim().toUpperCase();
+        if (accType !== 'SRB') return;
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'Deposit' || t.type === 'Refund') srbBal += amt;
+        else if (t.type === 'Deduct') srbBal -= amt;
+      });
+      return srbBal;
+    }
+
+    function openAdminEditRefundModal(txnId) {
+      const entry = accountTransactions.find(t => t.id === txnId);
+      if (!entry) return;
+      populateRefundBalanceDropdown();
+      const mainSel = document.getElementById('admRefCentreSelect');
+      const editSel = document.getElementById('editRefCentreSelect');
+      if (mainSel && editSel) {
+        editSel.innerHTML = mainSel.innerHTML;
+        const codeUpper = String(entry.centreCode || '').trim().toUpperCase();
+        if (codeUpper && !Array.from(editSel.options).some(o => o.value === codeUpper)) {
+          const opt = document.createElement('option');
+          opt.value = codeUpper;
+          opt.textContent = `${entry.centreName || 'Study Centre'} (${codeUpper})`;
+          editSel.appendChild(opt);
+        }
+        editSel.value = codeUpper;
+      }
+      document.getElementById('editRefTxnId').value = entry.id;
+      document.getElementById('editRefAccountType').value = (String(entry.accountType || 'Main').toUpperCase() === 'SRB') ? 'SRB' : 'Main';
+      document.getElementById('editRefDateInput').value = entry.depositDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('editRefAmountInput').value = entry.amount;
+      document.getElementById('editRefPurposeInput').value = entry.purpose || '';
+      document.getElementById('adminEditRefundModal').classList.remove('hidden');
+    }
+
+    function closeAdminEditRefundModal() {
+      document.getElementById('adminEditRefundModal').classList.add('hidden');
+    }
+
+    function saveAdminEditedRefund(e) {
+      e.preventDefault();
+      const id = document.getElementById('editRefTxnId').value;
+      const codeVal = (document.getElementById('editRefCentreSelect').value || '').trim().toUpperCase();
+      const accountType = (document.getElementById('editRefAccountType').value || 'Main').trim();
+      const depositDate = document.getElementById('editRefDateInput').value;
+      const amount = parseFloat(document.getElementById('editRefAmountInput').value) || 0;
+      const purpose = (document.getElementById('editRefPurposeInput').value || '').trim();
+      if (!codeVal || amount <= 0 || !purpose) return;
+
+      const cInfo = findCentreInfoForStudent(codeVal);
+      accountTransactions = accountTransactions.map(t =>
+        t.id === id
+          ? {
+              ...t,
+              centreCode: codeVal,
+              centreName: cInfo.centreName,
+              accountType,
+              depositDate,
+              amount,
+              purpose
+            }
+          : t
+      );
+      saveAccountTransactions();
+      closeAdminEditRefundModal();
+    }
+
+    function deleteAdminRefundEntry(txnId) {
+      const entry = accountTransactions.find(t => t.id === txnId);
+      if (!entry) return;
+      askAdminConfirm(`Are you sure you want to delete this refund entry (${formatINR(entry.amount)} for ${entry.centreName})?`, () => {
+        accountTransactions = accountTransactions.filter(t => t.id !== txnId);
+        saveAccountTransactions();
+      });
     }
 
     function renderAllAccountViews() {
@@ -7423,10 +7963,15 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           <tr>
             <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
             <td class="py-2.5 px-3 font-semibold">${t.centreName} (<span class="font-mono">${t.centreCode}</span>)</td>
+            <td class="py-2.5 px-3"><span class="bg-purple-100 text-purple-800 text-[11px] px-2 py-0.5 rounded-full font-bold">${t.accountType || 'Main'}</span></td>
             <td class="py-2.5 px-3 font-mono font-bold text-purple-700">+ ${formatINR(t.amount)}</td>
             <td class="py-2.5 px-3">${t.purpose}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1">
+              <button type="button" onclick="openAdminEditRefundModal('${t.id}')" title="Edit Refund" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+              <button type="button" onclick="deleteAdminRefundEntry('${t.id}')" title="Delete Refund" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-trash"></i> Delete</button>
+            </td>
           </tr>
-        `).join('') : '<tr><td colspan="4" class="py-4 px-3 text-slate-500 text-center">No refund records yet.</td></tr>';
+        `).join('') : '<tr><td colspan="6" class="py-4 px-3 text-slate-500 text-center">No refund records yet.</td></tr>';
       }
 
       // Admin Deduct Balance Table
@@ -7450,6 +7995,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         mainBalEl.textContent = 'Rs. ' + mainBal.toLocaleString('en-IN');
       }
 
+      const srbBal = calculateCentreSrbBalance(activeCentreCode);
+      const srbBalEl = document.getElementById('cpSrbBalanceAmount');
+      if (srbBalEl) {
+        srbBalEl.textContent = 'Rs. ' + srbBal.toLocaleString('en-IN');
+      }
+
       const cpStmtBody = document.getElementById('cpAccountStatementTableBody');
       if (cpStmtBody) {
         const myRows = accountTransactions.filter(
@@ -7466,7 +8017,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           return `
             <tr>
               <td class="py-2.5 px-3 font-mono">${t.depositDate}</td>
-              <td class="py-2.5 px-3 font-bold">${t.type}</td>
+              <td class="py-2.5 px-3 font-bold">${t.type} <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">(${t.accountType || 'Main'})</span></td>
               <td class="py-2.5 px-3">${t.bankName} • <strong>${t.mode}</strong></td>
               <td class="py-2.5 px-3">${t.depositAcName}</td>
               <td class="py-2.5 px-3 font-mono font-bold">${t.txnNumber}</td>
@@ -8266,6 +8817,371 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         await loadCentrePanelById(cId);
       }
     })();
-  </script>
+  
+    const EMPLOYEE_MODULES_LIST = [
+      'Centres', 'Students', 'Courses', 'Classes', 'Attendance', 'Projects',
+      'Examinations', 'E-Learning', 'Print House', 'Website', 'Gallery',
+      'Accounts', 'Job Portal'
+    ];
+
+    const EMPLOYEE_ROLE_PRESETS = {
+      'Manager': { c: true, r: true, u: true, d: false },
+      'Coordinator': { c: true, r: true, u: false, d: false },
+      'Accountant': { c: false, r: true, u: true, d: false },
+      'Academic Executive': { c: true, r: true, u: true, d: false },
+      'Support Executive': { c: false, r: true, u: false, d: false }
+    };
+
+    let nbceEmployeesList = safeParseStorage('nbce_employees_list', []);
+    let centreTeachersList = safeParseStorage('nbce_centre_teachers_list', []);
+
+    function updateEmployeeBadgeCount() {
+      const badge = document.getElementById('sideCntEmployees');
+      if (badge) badge.textContent = String((nbceEmployeesList || []).length);
+    }
+
+    function renderEmployeePermissionMatrix(existingPerms = {}) {
+      const tbody = document.getElementById('empModulePermissionsBody');
+      if (!tbody) return;
+      tbody.innerHTML = EMPLOYEE_MODULES_LIST.map((modName, idx) => {
+        const p = existingPerms[modName] || { c: false, r: false, u: false, d: false };
+        return `
+          <tr class="text-xs sm:text-sm hover:bg-slate-50/70">
+            <td class="py-3 px-4 font-medium text-slate-800">${modName}</td>
+            <td class="py-3 px-3 text-center"><input type="checkbox" data-mod="${modName}" data-perm="c" ${p.c ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 accent-brand-900 cursor-pointer"></td>
+            <td class="py-3 px-3 text-center"><input type="checkbox" data-mod="${modName}" data-perm="r" ${p.r ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 accent-brand-900 cursor-pointer"></td>
+            <td class="py-3 px-3 text-center"><input type="checkbox" data-mod="${modName}" data-perm="u" ${p.u ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 accent-brand-900 cursor-pointer"></td>
+            <td class="py-3 px-3 text-center"><input type="checkbox" data-mod="${modName}" data-perm="d" ${p.d ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 accent-brand-900 cursor-pointer"></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function applyEmployeeRolePreset() {
+      const roleVal = document.getElementById('empDesignationSelect')?.value || '';
+      const preset = EMPLOYEE_ROLE_PRESETS[roleVal];
+      if (!preset) return;
+      const perms = {};
+      EMPLOYEE_MODULES_LIST.forEach(m => {
+        perms[m] = { ...preset };
+      });
+      renderEmployeePermissionMatrix(perms);
+    }
+
+    function toggleAllEmployeePermissions(checked) {
+      document.querySelectorAll('#empModulePermissionsBody input[type="checkbox"]').forEach(cb => {
+        cb.checked = Boolean(checked);
+      });
+    }
+
+    function collectEmployeePermissionsFromForm() {
+      const perms = {};
+      EMPLOYEE_MODULES_LIST.forEach(m => {
+        perms[m] = { c: false, r: false, u: false, d: false };
+      });
+      document.querySelectorAll('#empModulePermissionsBody input[type="checkbox"]').forEach(cb => {
+        const mod = cb.getAttribute('data-mod');
+        const perm = cb.getAttribute('data-perm');
+        if (mod && perms[mod] && perm) {
+          perms[mod][perm] = Boolean(cb.checked);
+        }
+      });
+      return perms;
+    }
+
+    function saveNewEmployeeAccount(e) {
+      e.preventDefault();
+      const name = (document.getElementById('empNameInput')?.value || '').trim();
+      const email = (document.getElementById('empEmailInput')?.value || '').trim();
+      const phone = (document.getElementById('empPhoneInput')?.value || '').trim();
+      const rawId = (document.getElementById('empIdInput')?.value || '').trim().toUpperCase();
+      const designation = document.getElementById('empDesignationSelect')?.value || 'Executive';
+      const rawPass = (document.getElementById('empPasswordInput')?.value || '').trim();
+
+      if (!name || !email) return;
+
+      const empId = rawId || ('EMP' + String(100 + (nbceEmployeesList || []).length + 1));
+      const password = rawPass || ('Emp@' + String(Math.floor(10000 + Math.random() * 90000)));
+      const permissions = collectEmployeePermissionsFromForm();
+
+      const newEmp = {
+        id: Date.now(),
+        empId,
+        name,
+        email,
+        phone,
+        designation,
+        password,
+        permissions,
+        score: 85,
+        status: 'Active',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      nbceEmployeesList.unshift(newEmp);
+      localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      updateEmployeeBadgeCount();
+
+      const fb = document.getElementById('empSaveFeedback');
+      if (fb) {
+        fb.textContent = `Employee created! ID: ${empId} | Password: ${password}`;
+      }
+      e.target.reset();
+      renderEmployeePermissionMatrix();
+      renderEmployeeDirectoryTable();
+      renderEmployeePerformanceTable();
+      renderEmployeeActionTable();
+      alert(`Employee Login Created!\nEmployee ID: ${empId}\nPassword: ${password}`);
+    }
+
+    function renderEmployeeDirectoryTable() {
+      const tbody = document.getElementById('employeeDirectoryTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('employeeSearchInput')?.value || '').trim().toLowerCase();
+      const list = (nbceEmployeesList || []).filter(emp =>
+        !q || `${emp.empId} ${emp.name} ${emp.designation} ${emp.email}`.toLowerCase().includes(q)
+      );
+      tbody.innerHTML = list.length ? list.map((emp, idx) => {
+        const enabledMods = Object.entries(emp.permissions || {})
+          .filter(([, p]) => p && (p.c || p.r || p.u || p.d))
+          .map(([m, p]) => {
+            const tags = ['c', 'r', 'u', 'd'].filter(k => p[k]).map(k => k.toUpperCase()).join('/');
+            return `${m} (${tags})`;
+          });
+        const st = emp.status || 'Active';
+        const stCls = st === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800';
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold text-brand-950">${emp.empId}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${emp.name}</td>
+            <td class="py-2.5 px-3 text-xs">${emp.designation}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${emp.password}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${enabledMods.length ? enabledMods.join(', ') : 'None'}</td>
+            <td class="py-2.5 px-3"><span class="${stCls} text-xs px-2.5 py-0.5 rounded-full font-bold">${st}</span></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="7" class="py-5 px-3 text-slate-500 text-xs text-center">No employees added yet.</td></tr>`;
+    }
+
+    function renderEmployeePerformanceTable() {
+      const tbody = document.getElementById('employeePerformanceTableBody');
+      if (!tbody) return;
+      const list = nbceEmployeesList || [];
+      tbody.innerHTML = list.length ? list.map(emp => {
+        const sc = Number(emp.score ?? 85);
+        const rating = sc >= 85 ? 'Excellent' : sc >= 70 ? 'Good' : 'Needs Improvement';
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold text-brand-950">${emp.empId}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${emp.name}</td>
+            <td class="py-2.5 px-3 text-xs">${emp.designation}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${sc}%</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${rating}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1.5">
+              <input id="empScoreInput_${emp.id}" type="number" min="0" max="100" value="${sc}" class="w-16 px-2 py-1 border border-slate-300 rounded text-xs font-mono">
+              <button type="button" onclick="updateEmployeeScore(${emp.id})" class="bg-brand-900 hover:bg-brand-800 text-brand-gold text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">Save</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="6" class="py-5 px-3 text-slate-500 text-xs text-center">No employees available for performance tracking.</td></tr>`;
+    }
+
+    function updateEmployeeScore(id) {
+      const val = parseInt(document.getElementById(`empScoreInput_${id}`)?.value || '0', 10);
+      const clamped = Math.max(0, Math.min(100, isNaN(val) ? 0 : val));
+      nbceEmployeesList = (nbceEmployeesList || []).map(emp =>
+        String(emp.id) === String(id) ? { ...emp, score: clamped } : emp
+      );
+      localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      renderEmployeePerformanceTable();
+    }
+
+    function renderEmployeeActionTable() {
+      const tbody = document.getElementById('employeeActionTableBody');
+      if (!tbody) return;
+      const list = nbceEmployeesList || [];
+      tbody.innerHTML = list.length ? list.map(emp => {
+        const st = emp.status || 'Active';
+        const isActive = st === 'Active';
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold text-brand-950">${emp.empId}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${emp.name}</td>
+            <td class="py-2.5 px-3 text-xs">${emp.designation}</td>
+            <td class="py-2.5 px-3"><span class="${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'} text-xs px-2.5 py-0.5 rounded-full font-bold">${st}</span></td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="toggleEmployeeStatus(${emp.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">${isActive ? 'Deactivate' : 'Activate'}</button>
+              <button type="button" onclick="deleteEmployeeAccount(${emp.id})" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" class="py-5 px-3 text-slate-500 text-xs text-center">No employees available.</td></tr>`;
+    }
+
+    function toggleEmployeeStatus(id) {
+      nbceEmployeesList = (nbceEmployeesList || []).map(emp =>
+        String(emp.id) === String(id)
+          ? { ...emp, status: (emp.status || 'Active') === 'Active' ? 'Inactive' : 'Active' }
+          : emp
+      );
+      localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      renderEmployeeDirectoryTable();
+      renderEmployeeActionTable();
+    }
+
+    function deleteEmployeeAccount(id) {
+      nbceEmployeesList = (nbceEmployeesList || []).filter(emp => String(emp.id) !== String(id));
+      localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      updateEmployeeBadgeCount();
+      renderEmployeeDirectoryTable();
+      renderEmployeePerformanceTable();
+      renderEmployeeActionTable();
+    }
+
+    function renderEmployeeDashboardView(emp) {
+      if (!emp) return;
+      document.getElementById('empDashName').textContent = emp.name;
+      document.getElementById('empDashId').textContent = `Employee ID: ${emp.empId}`;
+      document.getElementById('empDashRole').textContent = emp.designation || 'Employee';
+      document.getElementById('empDashEmail').textContent = emp.email || '-';
+      document.getElementById('empDashPhone').textContent = emp.phone || '-';
+      document.getElementById('empDashScore').textContent = `${emp.score ?? 85}%`;
+
+      const box = document.getElementById('empDashPermissionsList');
+      if (box) {
+        box.innerHTML = EMPLOYEE_MODULES_LIST.map(m => {
+          const p = (emp.permissions && emp.permissions[m]) || { c: false, r: false, u: false, d: false };
+          const activeFlags = ['c', 'r', 'u', 'd'].filter(k => p[k]).map(k => k.toUpperCase());
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-slate-800">${m}</span>
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${activeFlags.length ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-500'}">${activeFlags.length ? activeFlags.join(', ') : 'No Access'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderCentreTeacherLoginCreatorView() {
+      const gen = document.getElementById('cp-view-generic');
+      if (!gen) return;
+      const activeCentreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+      const centreTeachers = (centreTeachersList || []).filter(t => String(t.centreCode || 'NBCE0001') === activeCentreCode);
+
+      const rowsHtml = centreTeachers.length ? centreTeachers.map((t, idx) => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-mono text-xs font-bold text-brand-950">${t.teacherId}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${t.name}</td>
+          <td class="py-2.5 px-3 text-xs">${t.subject || '-'}</td>
+          <td class="py-2.5 px-3 font-mono text-xs">${t.password}</td>
+          <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold">${t.status || 'Active'}</span></td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="py-5 px-3 text-slate-500 text-xs text-center">No teacher logins created for this centre yet.</td></tr>`;
+
+      gen.innerHTML = `
+        <div class="space-y-6 text-xs text-slate-800">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
+            <div>
+              <h4 class="font-display font-bold text-base text-brand-950">Create Teacher Login</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Create Teacher Login credentials for Centre <span class="font-mono font-bold text-brand-950">${activeCentreCode}</span>.</p>
+            </div>
+
+            <form id="createTeacherLoginForm" onsubmit="submitCreateTeacherLogin(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="tchNameInput" class="block font-bold text-slate-800 mb-1">Teacher Name *</label>
+                <input id="tchNameInput" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label for="tchEmailInput" class="block font-bold text-slate-800 mb-1">Email *</label>
+                <input id="tchEmailInput" type="email" required placeholder="Teacher email address" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label for="tchPhoneInput" class="block font-bold text-slate-800 mb-1">Phone Number</label>
+                <input id="tchPhoneInput" type="tel" placeholder="Phone number" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label for="tchSubjectInput" class="block font-bold text-slate-800 mb-1">Subject / Course Assigned *</label>
+                <input id="tchSubjectInput" type="text" required placeholder="e.g. ADCA, DCA, Tally Prime" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label for="tchIdInput" class="block font-bold text-slate-800 mb-1">Teacher Login ID</label>
+                <input id="tchIdInput" type="text" placeholder="Auto-generated if empty" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label for="tchPasswordInput" class="block font-bold text-slate-800 mb-1">Password</label>
+                <input id="tchPasswordInput" type="text" placeholder="Leave blank to auto-generate" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div class="md:col-span-2 flex justify-end pt-2">
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                  <i class="fa-solid fa-chalkboard-user mr-1.5"></i> Create Teacher Login
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                  <th class="py-3 px-3 w-14">Sl No.</th>
+                  <th class="py-3 px-3">Teacher ID</th>
+                  <th class="py-3 px-3">Name</th>
+                  <th class="py-3 px-3">Subject</th>
+                  <th class="py-3 px-3">Password</th>
+                  <th class="py-3 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitCreateTeacherLogin(e) {
+      e.preventDefault();
+      const name = (document.getElementById('tchNameInput')?.value || '').trim();
+      const email = (document.getElementById('tchEmailInput')?.value || '').trim();
+      const phone = (document.getElementById('tchPhoneInput')?.value || '').trim();
+      const subject = (document.getElementById('tchSubjectInput')?.value || '').trim();
+      const rawId = (document.getElementById('tchIdInput')?.value || '').trim().toUpperCase();
+      const rawPass = (document.getElementById('tchPasswordInput')?.value || '').trim();
+      const centreCode = document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
+
+      if (!name || !email) return;
+
+      const teacherId = rawId || ('TCH' + String(100 + (centreTeachersList || []).length + 1));
+      const password = rawPass || ('Tch@' + String(Math.floor(10000 + Math.random() * 90000)));
+
+      centreTeachersList.unshift({
+        id: Date.now(),
+        centreCode,
+        teacherId,
+        name,
+        email,
+        phone,
+        subject,
+        password,
+        status: 'Active'
+      });
+      localStorage.setItem('nbce_centre_teachers_list', JSON.stringify(centreTeachersList));
+      renderCentreTeacherLoginCreatorView();
+      alert(`Teacher Login Created!\nTeacher ID: ${teacherId}\nPassword: ${password}`);
+    }
+
+    function renderTeacherDashboardView(tch) {
+      if (!tch) return;
+      document.getElementById('tchDashName').textContent = tch.name;
+      document.getElementById('tchDashId').textContent = `Teacher ID: ${tch.teacherId}`;
+      document.getElementById('tchDashCentre').textContent = `Centre: ${tch.centreCode || 'NBCE0001'}`;
+      document.getElementById('tchDashSubject').textContent = tch.subject || '-';
+      document.getElementById('tchDashPhone').textContent = tch.phone || '-';
+    }
+
+    renderEmployeePermissionMatrix();
+    updateEmployeeBadgeCount();
+</script>
 </body>
 </html>
