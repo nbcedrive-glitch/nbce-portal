@@ -811,6 +811,7 @@
                       <th class="py-3 px-3">Duration</th>
                       <th class="py-3 px-3">Approval</th>
                       <th class="py-3 px-3">Fees</th>
+                      <th class="py-3 px-3 no-print">Action</th>
                     </tr>
                   </thead>
                   <tbody id="adminCoursesTableBody" class="divide-y divide-slate-100">
@@ -1880,7 +1881,7 @@
         <p class="text-sm text-slate-600 max-w-md">Structured computer application, accounting, and programming courses offered via NBCE study centres.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div id="homeCoursesCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
           <div>
             <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">1 Year Diploma</span>
@@ -6993,59 +6994,280 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       { code: 'CRS-PYWEB', name: 'Web & Python', duration: '6 Months', approval: 'Under Review', baseFee: 5800 }
     ];
 
+    const nbceCoursesBroadcast = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('nbce_courses_sync')
+      : null;
+
     let adminCoursesList = safeParseStorage('nbce_admin_courses_list', null);
     if (!Array.isArray(adminCoursesList)) {
-      adminCoursesList = masterCoursesCatalog.map((c, idx) => ({
-        id: idx + 1,
-        code: c.code,
-        name: c.name,
-        shortName: c.name,
-        category: idx === 0 ? '1 Year Course' : '6 Months Course',
-        type: idx === 0 ? 'Diploma' : 'Certificate',
-        duration: c.duration,
-        semesters: idx === 0 ? 2 : 1,
-        typingCertificate: 'No',
-        studentKit: 'No',
-        enrolmentMode: 'Both',
-        points: idx === 0 ? 100 : 80,
-        classesCount: 60,
-        fees: c.baseFee,
-        approval: c.approval,
-        description: ''
-      }));
+      adminCoursesList = [
+        {
+          id: 1,
+          code: 'CRS-ADCA',
+          name: 'ADCA',
+          shortName: 'ADCA',
+          category: '1 Year Course',
+          type: 'Diploma',
+          duration: '1 Year',
+          semesters: 2,
+          typingCertificate: 'No',
+          studentKit: 'No',
+          enrolmentMode: 'Both',
+          points: 100,
+          classesCount: 60,
+          fees: 6500,
+          approval: 'Approved',
+          status: 'Active',
+          description: 'Advanced Diploma in Computer Applications covering OS, Office Automation, Accounting, DBMS & Web.'
+        },
+        {
+          id: 2,
+          code: 'CRS-DCA',
+          name: 'DCA',
+          shortName: 'DCA',
+          category: '6 Months Course',
+          type: 'Certificate',
+          duration: '6 Months',
+          semesters: 1,
+          typingCertificate: 'No',
+          studentKit: 'No',
+          enrolmentMode: 'Both',
+          points: 80,
+          classesCount: 40,
+          fees: 4200,
+          approval: 'Approved',
+          status: 'Active',
+          description: 'Diploma in Computer Applications focused on computing fundamentals, typing, spreadsheets & presentations.'
+        },
+        {
+          id: 3,
+          code: 'CRS-TALLY',
+          name: 'Tally Prime & GST',
+          shortName: 'Tally Prime & GST',
+          category: '3 Months Course',
+          type: 'Certificate',
+          duration: '3 Months',
+          semesters: 1,
+          typingCertificate: 'No',
+          studentKit: 'No',
+          enrolmentMode: 'Both',
+          points: 80,
+          classesCount: 30,
+          fees: 3500,
+          approval: 'Approved',
+          status: 'Active',
+          description: 'Practical financial accounting, inventory control, billing, payroll, and GST return workflows.'
+        },
+        {
+          id: 4,
+          code: 'CRS-PYWEB',
+          name: 'Web & Python',
+          shortName: 'Web & Python',
+          category: '6 Months Course',
+          type: 'Certificate',
+          duration: '6 Months',
+          semesters: 1,
+          typingCertificate: 'No',
+          studentKit: 'No',
+          enrolmentMode: 'Both',
+          points: 100,
+          classesCount: 45,
+          fees: 5800,
+          approval: 'Approved',
+          status: 'Active',
+          description: 'HTML5, CSS3, JavaScript, SQL basics, and Python programming for software & IT roles.'
+        }
+      ];
       localStorage.setItem('nbce_admin_courses_list', JSON.stringify(adminCoursesList));
     }
 
+    function normalizeCourseItem(c, idx = 0) {
+      const rawSt = String(c.status || '').trim().toLowerCase();
+      let statusVal = 'Active';
+      if (rawSt === 'inactive') statusVal = 'Inactive';
+      else if (rawSt === 'active') statusVal = 'Active';
+      else if (String(c.approval || '').trim().toLowerCase() === 'inactive') statusVal = 'Inactive';
+      return {
+        ...c,
+        id: c.id ?? (idx + 1),
+        status: statusVal,
+        approval: statusVal === 'Active' ? 'Approved' : 'Inactive'
+      };
+    }
+
+    function isCourseActiveItem(c) {
+      const norm = normalizeCourseItem(c);
+      return norm.status === 'Active';
+    }
+
     function syncMasterCatalogFromCourses() {
+      adminCoursesList = (Array.isArray(adminCoursesList) ? adminCoursesList : []).map((c, idx) => normalizeCourseItem(c, idx));
       masterCoursesCatalog.length = 0;
-      (adminCoursesList || []).forEach(c => {
-        masterCoursesCatalog.push({
-          code: c.code,
-          name: c.name,
-          duration: c.duration,
-          approval: c.approval || 'Approved',
-          baseFee: Number(c.fees || 0)
-        });
+      adminCoursesList.forEach(c => {
+        if (isCourseActiveItem(c)) {
+          masterCoursesCatalog.push({
+            code: c.code,
+            name: c.name,
+            duration: c.duration,
+            approval: 'Approved',
+            baseFee: Number(c.fees || 0)
+          });
+        }
       });
+    }
+
+    function renderHomepageCoursesGrid() {
+      const grid = document.getElementById('homeCoursesCardsGrid');
+      if (!grid) return;
+      const activeCourses = (Array.isArray(adminCoursesList) ? adminCoursesList : []).filter(isCourseActiveItem);
+
+      const badgePalette = [
+        'bg-amber-100 text-amber-900',
+        'bg-blue-100 text-blue-900',
+        'bg-emerald-100 text-emerald-900',
+        'bg-indigo-100 text-indigo-900'
+      ];
+
+      grid.innerHTML = activeCourses.length ? activeCourses.map((c, idx) => {
+        const pal = badgePalette[idx % badgePalette.length];
+        const descText = (c.description || '').trim() || `${c.type || 'Skill'} program (${c.duration || 'Course'}) offered via authorized NBCE study centres.`;
+        const eligText = c.category ? `Category: ${c.category}` : 'Eligibility: 10th / 12th Pass';
+        return `
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold ${pal} px-3 py-1 rounded-full">${c.duration || c.category || 'Course'}</span>
+              <h3 class="text-xl font-bold text-brand-950 mt-4">${c.name}</h3>
+              <p class="text-sm text-slate-600 mt-2">${descText}</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-brand-800">${eligText}</div>
+          </div>
+        `;
+      }).join('') : '<p class="col-span-full text-center text-sm text-slate-500 py-6">No active courses available right now.</p>';
+    }
+
+    function renderStudentApplicationCourseOptions(selectedVal = '') {
+      const sel = document.getElementById('stCourseName');
+      if (!sel) return;
+      const currentChoice = selectedVal || sel.value || '';
+      const activeCourses = (Array.isArray(adminCoursesList) ? adminCoursesList : []).filter(isCourseActiveItem);
+
+      sel.innerHTML = `<option value="">Select course</option>` + activeCourses.map(c => {
+        const labelStr = c.duration ? `${c.name} (${c.duration})` : c.name;
+        const isSel = currentChoice === c.name || currentChoice === labelStr;
+        return `<option value="${c.name}" ${isSel ? 'selected' : ''}>${labelStr}</option>`;
+      }).join('');
+    }
+
+    function toggleCourseActiveStatus(courseId) {
+      adminCoursesList = (Array.isArray(adminCoursesList) ? adminCoursesList : []).map((c, idx) => {
+        const norm = normalizeCourseItem(c, idx);
+        if (String(norm.id) !== String(courseId)) return norm;
+        const nextStatus = norm.status === 'Active' ? 'Inactive' : 'Active';
+        return {
+          ...norm,
+          status: nextStatus,
+          approval: nextStatus === 'Active' ? 'Approved' : 'Inactive'
+        };
+      });
+      saveCoursesAndSyncAllViews();
+    }
+
+    function openEditCourseModal(courseId) {
+      const item = (Array.isArray(adminCoursesList) ? adminCoursesList : []).find((c, idx) => String(normalizeCourseItem(c, idx).id) === String(courseId));
+      if (!item) return;
+      const norm = normalizeCourseItem(item);
+
+      const ws = document.getElementById('ws-course-course');
+      if (ws) {
+        ws.classList.remove('hidden');
+        ws.style.display = 'block';
+      }
+
+      const formEl = document.getElementById('addNewCourseForm');
+      if (formEl) {
+        formEl.dataset.editingCourseId = String(norm.id);
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = 'Update Course';
+      }
+
+      const box = document.getElementById('addNewCourseFormBox');
+      if (box) {
+        box.classList.remove('hidden');
+        box.style.display = 'block';
+      }
+
+      if (document.getElementById('ancCategorySelect')) document.getElementById('ancCategorySelect').value = norm.category || '1 Year Course';
+      if (document.getElementById('ancTypeSelect')) document.getElementById('ancTypeSelect').value = norm.type || 'Diploma';
+      if (document.getElementById('ancCourseNameInput')) document.getElementById('ancCourseNameInput').value = norm.name || '';
+      if (document.getElementById('ancShortNameInput')) document.getElementById('ancShortNameInput').value = norm.shortName || norm.name || '';
+      if (document.getElementById('ancCourseCodeInput')) document.getElementById('ancCourseCodeInput').value = norm.code || '';
+      if (document.getElementById('ancDurationSelect')) document.getElementById('ancDurationSelect').value = norm.duration || '1 Year';
+      if (document.getElementById('ancSemestersSelect')) document.getElementById('ancSemestersSelect').value = String(norm.semesters || 2);
+      if (document.getElementById('ancTypingCertSelect')) document.getElementById('ancTypingCertSelect').value = norm.typingCertificate || 'No';
+      if (document.getElementById('ancStudentKitSelect')) document.getElementById('ancStudentKitSelect').value = norm.studentKit || 'No';
+      if (document.getElementById('ancEnrolmentModeSelect')) document.getElementById('ancEnrolmentModeSelect').value = norm.enrolmentMode || 'Both';
+      if (document.getElementById('ancPointsInput')) document.getElementById('ancPointsInput').value = norm.points ?? '';
+      if (document.getElementById('ancClassesInput')) document.getElementById('ancClassesInput').value = norm.classesCount ?? '';
+      if (document.getElementById('ancFeesInput')) document.getElementById('ancFeesInput').value = norm.fees ?? '';
+      if (document.getElementById('ancDescriptionInput')) document.getElementById('ancDescriptionInput').value = norm.description || '';
+
+      box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('ancCourseNameInput')?.focus();
+    }
+
+    function saveCoursesAndSyncAllViews() {
+      syncMasterCatalogFromCourses();
+      localStorage.setItem('nbce_admin_courses_list', JSON.stringify(adminCoursesList));
+      renderAdminCoursesTable();
+      renderHomepageCoursesGrid();
+      renderStudentApplicationCourseOptions();
+      if (typeof populateCourseFeesDropdowns === 'function') {
+        populateCourseFeesDropdowns('', '');
+      }
+      if (nbceCoursesBroadcast) {
+        nbceCoursesBroadcast.postMessage({ type: 'COURSES_UPDATED', ts: Date.now() });
+      }
+    }
+
+    if (nbceCoursesBroadcast) {
+      nbceCoursesBroadcast.onmessage = () => {
+        adminCoursesList = safeParseStorage('nbce_admin_courses_list', adminCoursesList);
+        syncMasterCatalogFromCourses();
+        renderAdminCoursesTable();
+        renderHomepageCoursesGrid();
+        renderStudentApplicationCourseOptions();
+        if (typeof populateCourseFeesDropdowns === 'function') populateCourseFeesDropdowns('', '');
+      };
     }
 
     function renderAdminCoursesTable() {
       const tbody = document.getElementById('adminCoursesTableBody');
       if (!tbody) return;
-      const list = Array.isArray(adminCoursesList) ? adminCoursesList : [];
+      const list = (Array.isArray(adminCoursesList) ? adminCoursesList : []).map((c, idx) => normalizeCourseItem(c, idx));
+
       tbody.innerHTML = list.map(c => {
-        const isApproved = String(c.approval || 'Approved').toLowerCase() === 'approved';
-        const badgeCls = isApproved
-          ? 'bg-emerald-100 text-emerald-800'
-          : 'bg-amber-100 text-amber-800';
+        const isActive = c.status === 'Active';
+        const statusLabel = isActive ? 'Approved' : 'Inactive';
+        const badgeCls = isActive
+          ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300'
+          : 'bg-red-100 hover:bg-red-200 text-red-800 border border-red-300';
         const feeNum = Number(c.fees || 0);
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono text-xs">${c.code}</td>
             <td class="py-2.5 px-3 font-semibold">${c.name}</td>
             <td class="py-2.5 px-3">${c.duration}</td>
-            <td class="py-2.5 px-3"><span class="${badgeCls} text-xs px-2 py-0.5 rounded-full font-bold">${c.approval || 'Approved'}</span></td>
+            <td class="py-2.5 px-3">
+              <button type="button" onclick="toggleCourseActiveStatus('${c.id}')" title="Click to toggle Approved / Inactive" class="${badgeCls} text-xs px-3 py-1 rounded-full font-bold cursor-pointer transition">
+                ${statusLabel}
+              </button>
+            </td>
             <td class="py-2.5 px-3 font-semibold">₹${feeNum.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap">
+              <button type="button" onclick="openEditCourseModal('${c.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -7064,7 +7286,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         closeAddNewCourseForm();
         return;
       }
-      document.getElementById('addNewCourseForm')?.reset?.();
+      const formEl = document.getElementById('addNewCourseForm');
+      if (formEl) {
+        delete formEl.dataset.editingCourseId;
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = 'Save Course';
+        formEl.reset();
+      }
       box.classList.remove('hidden');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -7076,7 +7304,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       if (!box) return;
       box.classList.add('hidden');
       box.style.display = 'none';
-      document.getElementById('addNewCourseForm')?.reset?.();
+      const formEl = document.getElementById('addNewCourseForm');
+      if (formEl) {
+        delete formEl.dataset.editingCourseId;
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = 'Save Course';
+        formEl.reset();
+      }
     }
 
     function syncCoursePointsFromCategory() {
@@ -7093,6 +7327,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     function saveNewCourseForm(e) {
       e.preventDefault();
+      const formEl = e.currentTarget || document.getElementById('addNewCourseForm');
+      const editingId = formEl?.dataset?.editingCourseId || '';
+
       const category = document.getElementById('ancCategorySelect')?.value || '1 Year Course';
       const type = document.getElementById('ancTypeSelect')?.value || 'Diploma';
       const fullName = (document.getElementById('ancCourseNameInput')?.value || '').trim();
@@ -7115,36 +7352,58 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const fees = rawFees !== '' && rawFees !== undefined ? (parseFloat(rawFees) || 0) : 0;
       const description = (document.getElementById('ancDescriptionInput')?.value || '').trim();
 
-      adminCoursesList.push({
-        id: Date.now(),
-        code,
-        name: fullName,
-        shortName,
-        category,
-        type,
-        duration,
-        semesters,
-        typingCertificate,
-        studentKit,
-        enrolmentMode,
-        points,
-        classesCount,
-        fees,
-        approval: 'Approved',
-        description
-      });
-
-      localStorage.setItem('nbce_admin_courses_list', JSON.stringify(adminCoursesList));
-      syncMasterCatalogFromCourses();
-      renderAdminCoursesTable();
-      if (typeof populateCourseFeesDropdowns === 'function') {
-        populateCourseFeesDropdowns('', '');
+      if (editingId) {
+        adminCoursesList = (Array.isArray(adminCoursesList) ? adminCoursesList : []).map((c, idx) => {
+          const norm = normalizeCourseItem(c, idx);
+          if (String(norm.id) !== String(editingId)) return norm;
+          return {
+            ...norm,
+            code,
+            name: fullName,
+            shortName,
+            category,
+            type,
+            duration,
+            semesters,
+            typingCertificate,
+            studentKit,
+            enrolmentMode,
+            points,
+            classesCount,
+            fees,
+            description
+          };
+        });
+      } else {
+        adminCoursesList.push({
+          id: Date.now(),
+          code,
+          name: fullName,
+          shortName,
+          category,
+          type,
+          duration,
+          semesters,
+          typingCertificate,
+          studentKit,
+          enrolmentMode,
+          points,
+          classesCount,
+          fees,
+          approval: 'Approved',
+          status: 'Active',
+          description
+        });
       }
+
+      saveCoursesAndSyncAllViews();
       closeAddNewCourseForm();
     }
 
     syncMasterCatalogFromCourses();
     renderAdminCoursesTable();
+    renderHomepageCoursesGrid();
+    renderStudentApplicationCourseOptions();
 
 
     let courseFeesList = safeParseStorage('nbce_course_fees_list', null);
