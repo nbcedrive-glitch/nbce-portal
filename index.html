@@ -265,10 +265,12 @@
           <p id="dashSubtitle" class="text-slate-300 text-sm mt-1">National Board Of Computer Education — Connected to Supabase</p>
         </div>
         <div class="flex items-center gap-3 no-print">
-          <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
-            <i class="fa-solid fa-print"></i> Print View
-          </button>
-          <button type="button" onclick="logoutUser()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+          <div id="dashHeaderRightActions" class="flex items-center gap-2">
+            <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-print"></i> Print View
+            </button>
+          </div>
+          <button type="button" onclick="logoutUser()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-right-from-bracket"></i> Logout
           </button>
         </div>
@@ -587,17 +589,21 @@
 
             <!-- WORKSPACE 1B: Franchise Notice -->
             <div id="ws-centre-franchise-notice" class="admin-ws-panel hidden space-y-4">
-              <form onsubmit="publishNotice(event)" class="flex flex-col sm:flex-row gap-3">
-                <input id="noticeInput" type="text" required placeholder="Publish new franchise / study centre circular..." class="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-brand-500">
-                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition">
+              <form onsubmit="publishNotice(event)" class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+                <input id="noticeInput" type="text" required placeholder="Write franchise / study centre notice..." class="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-brand-500">
+                <select id="noticeTargetCentreSelect" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 lg:w-72">
+                  <option value="ALL">Apply to All Centres</option>
+                </select>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer shrink-0">
                   Publish Notice
                 </button>
               </form>
-              <ul id="adminNoticeList" class="space-y-2 text-sm text-slate-700"></ul>
+              <div id="adminNoticeList" class="space-y-2.5 text-sm text-slate-700"></div>
             </div>
 
             <!-- WORKSPACE 1C: Countdown -->
-            <div id="ws-centre-countdown" class="admin-ws-panel hidden space-y-4">
+            <div id="ws-centre-countdown" class="admin-ws-panel hidden space-y-5">
+              <!-- Top Default Banner (Always stays default Session 2026–27 Window) -->
               <div class="p-5 rounded-xl bg-brand-950 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                   <p class="text-xs uppercase tracking-wider text-brand-gold font-bold">Centre Affiliation &amp; Exam Deadline Countdown</p>
@@ -610,11 +616,19 @@
                   <div class="bg-white/10 px-3 py-2 rounded-lg"><span id="cdSecs" class="text-xl font-bold block text-brand-gold">00</span><span class="text-[10px] text-slate-300">SEC</span></div>
                 </div>
               </div>
+
+              <!-- Set Countdown Form -->
               <form onsubmit="updateCountdownDeadline(event)" class="flex flex-col sm:flex-row gap-3 text-sm">
-                <input id="countdownTitleInput" type="text" placeholder="Deadline label (e.g. Franchise Registration Closes)" class="flex-1 px-3.5 py-2 border border-slate-300 rounded-lg outline-none">
-                <input id="countdownDateInput" type="datetime-local" required class="px-3.5 py-2 border border-slate-300 rounded-lg outline-none">
-                <button type="submit" class="bg-brand-800 hover:bg-brand-900 text-white px-4 py-2 rounded-lg font-semibold">Set Countdown</button>
+                <input id="countdownTitleInput" type="text" required placeholder="Deadline label (e.g. Franchise Registration Closes)" class="flex-1 px-3.5 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <input id="countdownDateInput" type="datetime-local" required class="px-3.5 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <button type="submit" class="bg-brand-800 hover:bg-brand-900 text-white px-4 py-2 rounded-lg font-semibold cursor-pointer">Set Countdown</button>
               </form>
+
+              <!-- Set Countdowns List Below (with Start / Stop icon controls) -->
+              <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <h4 class="font-display font-bold text-sm text-brand-950">Active &amp; Scheduled Countdowns</h4>
+                <div id="adminCustomCountdownsList" class="space-y-3"></div>
+              </div>
             </div>
 
             <!-- WORKSPACE 1D: Authorization -->
@@ -2098,49 +2112,81 @@
         </div>
       </div>
 
-      <!-- 4. STUDENT DASHBOARD -->
-      <div id="studentDashboard" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
-              <div class="w-14 h-14 rounded-full bg-brand-900 text-brand-gold flex items-center justify-center text-xl font-bold">
-                AS
-              </div>
+      <!-- 4. STUDENT DASHBOARD (LEFT SIDEBAR + RIGHT WORKSPACE) -->
+      <div id="studentDashboard" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- LEFT SIDEBAR -->
+          <aside class="lg:col-span-3 bg-brand-950 text-slate-100 rounded-2xl shadow-xl border border-slate-800 overflow-hidden no-print text-xs">
+            <div class="p-4 border-b border-slate-800 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-brand-gold text-brand-950 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </span>
               <div>
-                <h3 class="font-bold text-lg text-brand-900">Arijit Sen</h3>
-                <p class="text-xs font-mono text-slate-500">Reg No: NBCE2026101</p>
-                <span class="inline-block mt-1 text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Enrolled • 2026</span>
+                <p class="font-display font-bold text-sm text-white leading-tight">Student Menu</p>
+                <p id="stSideRegBadge" class="text-[11px] font-mono text-brand-gold font-bold">NBCE2026101</p>
               </div>
             </div>
-            <div class="mt-4 space-y-2.5 text-sm">
-              <div class="flex justify-between"><span class="text-slate-500">Course:</span><span class="font-semibold">ADCA (1 Year)</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Attendance:</span><span class="font-semibold text-emerald-600">89%</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Fee Status:</span><span class="font-semibold text-emerald-600">Paid</span></div>
-            </div>
-          </div>
 
-          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-lg text-brand-900 mb-4">Academic Downloads &amp; Exam Status</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
-                <div>
-                  <p class="font-bold text-slate-800">Examination Admit Card</p>
-                  <p class="text-xs text-slate-500 mt-1">Session 2026–27 Theory &amp; Practical</p>
-                </div>
-                <button type="button" onclick="alert('Admit Card ready for NBCE2026101!')" class="bg-brand-900 hover:bg-brand-800 text-white py-2 px-4 rounded-lg text-xs font-semibold w-fit">
-                  <i class="fa-solid fa-download mr-1"></i> Download Admit Card
-                </button>
+            <nav class="p-3 space-y-1.5 font-medium">
+              <button type="button" onclick="switchStudentSection('dashboard', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg bg-brand-gold text-brand-950 font-bold flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-gauge-high w-4 text-center"></i> Dashboard
+              </button>
+              <button type="button" onclick="switchStudentSection('my-profile', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-regular fa-user w-4 text-center"></i> My Profile
+              </button>
+              <button type="button" onclick="switchStudentSection('change-password', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-key w-4 text-center text-amber-400"></i> Change Password
+              </button>
+              <button type="button" onclick="switchStudentSection('my-courses', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-book-open w-4 text-center text-sky-400"></i> My Courses
+              </button>
+              <button type="button" onclick="switchStudentSection('my-class', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-regular fa-calendar-check w-4 text-center text-emerald-400"></i> My Class
+              </button>
+              <button type="button" onclick="switchStudentSection('live-class', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-video w-4 text-center text-rose-400"></i> Live Class
+              </button>
+              <button type="button" onclick="switchStudentSection('home-work', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-book w-4 text-center text-indigo-400"></i> Home Work
+              </button>
+              <button type="button" onclick="switchStudentSection('tasks', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-list-check w-4 text-center text-teal-400"></i> Tasks
+              </button>
+              <button type="button" onclick="switchStudentSection('demo-exam', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-regular fa-file-lines w-4 text-center text-amber-300"></i> Demo Exam
+              </button>
+              <button type="button" onclick="switchStudentSection('online-exam', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-laptop-code w-4 text-center text-purple-400"></i> Online Exam
+              </button>
+              <button type="button" onclick="switchStudentSection('admit-card', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-id-card w-4 text-center text-brand-gold"></i> Admit Card
+              </button>
+              <button type="button" onclick="switchStudentSection('registration-certificate', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-file-contract w-4 text-center text-emerald-400"></i> Registration Certificate
+              </button>
+              <button type="button" onclick="switchStudentSection('certificate', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-award w-4 text-center text-amber-400"></i> Certificate
+              </button>
+              <button type="button" onclick="switchStudentSection('mark-sheet', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-square-poll-vertical w-4 text-center text-sky-400"></i> Mark Sheet
+              </button>
+              <button type="button" onclick="switchStudentSection('study-material', this)" class="st-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-folder-open w-4 text-center text-brand-gold"></i> Study Material
+              </button>
+            </nav>
+          </aside>
+
+          <!-- RIGHT WORKSPACE -->
+          <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 min-h-[420px] space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">STUDENT WORKSPACE</span>
+                <h3 id="stWorkspaceHeading" class="text-xl font-display font-bold text-brand-950">My Profile</h3>
               </div>
-              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
-                <div>
-                  <p class="font-bold text-slate-800">Digital ID &amp; Syllabus</p>
-                  <p class="text-xs text-slate-500 mt-1">Official NBCE Student Identity &amp; Course Guide</p>
-                </div>
-                <button type="button" onclick="alert('Student ID & Syllabus downloaded!')" class="bg-brand-700 hover:bg-brand-800 text-white py-2 px-4 rounded-lg text-xs font-semibold w-fit">
-                  <i class="fa-solid fa-id-card mr-1"></i> Download ID Card
-                </button>
-              </div>
+
             </div>
+
+            <div id="stWorkspaceContentBody" class="space-y-4 text-sm text-slate-800"></div>
           </div>
         </div>
       </div>
@@ -3918,6 +3964,107 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     </div>
   </div>
 
+  <!-- COLORFUL FRANCHISE COUNTDOWN POP-UP MODAL -->
+  <div id="franchiseCountdownPopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="max-w-lg w-full rounded-3xl overflow-hidden shadow-2xl border-2 border-brand-gold bg-gradient-to-br from-brand-950 via-indigo-950 to-brand-900 text-white relative">
+      <!-- Top Decorative Header -->
+      <div class="bg-gradient-to-r from-amber-500 via-brand-gold to-orange-500 px-6 py-3 flex items-center justify-between text-brand-950">
+        <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-bolt"></i> Important Deadline Alert
+        </span>
+        <button type="button" onclick="closeFranchiseCountdownPopup()" aria-label="Close Countdown" class="w-7 h-7 rounded-full bg-brand-950/15 hover:bg-brand-950/30 text-brand-950 font-bold flex items-center justify-center cursor-pointer transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-brand-gold text-brand-950 flex items-center justify-center text-3xl mx-auto shadow-lg">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-brand-gold border border-brand-gold/30">
+            Live Countdown
+          </span>
+          <h3 id="popupCountdownLabel" class="font-display font-extrabold text-xl sm:text-2xl text-white">
+            Session 2026–27 Window
+          </h3>
+          <p id="popupCountdownSubtext" class="text-xs text-slate-300">
+            Please complete pending registrations and submissions before the timer ends.
+          </p>
+        </div>
+
+        <!-- Colorful Live Timer Boxes -->
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-3 font-mono">
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-sky-500/25 to-sky-900/40 border border-sky-400/40 shadow-inner">
+            <span id="popCdDays" class="text-2xl sm:text-3xl font-extrabold block text-sky-300">00</span>
+            <span class="text-[10px] font-bold tracking-wider text-sky-200">DAYS</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-emerald-500/25 to-emerald-900/40 border border-emerald-400/40 shadow-inner">
+            <span id="popCdHours" class="text-2xl sm:text-3xl font-extrabold block text-emerald-300">00</span>
+            <span class="text-[10px] font-bold tracking-wider text-emerald-200">HOURS</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-amber-500/25 to-amber-900/40 border border-amber-400/40 shadow-inner">
+            <span id="popCdMins" class="text-2xl sm:text-3xl font-extrabold block text-amber-300">00</span>
+            <span class="text-[10px] font-bold tracking-wider text-amber-200">MINS</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-rose-500/25 to-rose-900/40 border border-rose-400/40 shadow-inner">
+            <span id="popCdSecs" class="text-2xl sm:text-3xl font-extrabold block text-rose-300">00</span>
+            <span class="text-[10px] font-bold tracking-wider text-rose-200">SECS</span>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" onclick="closeFranchiseCountdownPopup()" class="w-full sm:w-auto bg-gradient-to-r from-brand-gold to-amber-400 hover:from-amber-400 hover:to-brand-gold text-brand-950 font-display font-extrabold text-xs uppercase tracking-wider px-8 py-3 rounded-xl shadow-lg cursor-pointer transition">
+            Close &amp; Open Centre Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT NOTIFICATION POP-UP MODAL -->
+  <div id="studentNoticePopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-bell"></i>
+          </span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Student Portal Alerts</span>
+            <h3 class="font-display font-extrabold text-lg text-brand-950">Notifications &amp; Notices</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeStudentNoticePopup()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="studentNoticePopupList" class="space-y-2.5 max-h-[65vh] overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- CENTRE NOTICE BELL NOTIFICATION MODAL -->
+  <div id="centreNoticeBellModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-bell"></i>
+          </span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Admin Published Circulars</span>
+            <h3 class="font-display font-extrabold text-lg text-brand-950">Centre Notifications</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeCentreNoticeBellModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="centreBellNoticeListBody" class="space-y-2.5 max-h-[65vh] overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
   <!-- Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
@@ -3988,8 +4135,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       },
       student: {
         label: 'Student Login',
-        title: 'Student Academic Dashboard',
-        subtitle: 'Student ID: NBCE2026101 — Admit Card, Attendance & Profile',
+        title: 'WELCOME TO NBCE STUDENT PORTAL',
+        subtitle: 'Student Portal — Profile, Classes, Exams, Certificates & Study Material',
         defaultId: 'NBCE2026101',
         badgeClass: 'bg-blue-700 text-white'
       },
@@ -4046,6 +4193,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         const firstTch = (centreTeachersList || [])[0];
         document.getElementById('loginUserId').value = firstTch ? firstTch.teacherId : '';
         document.getElementById('loginPassword').value = firstTch ? firstTch.password : '';
+      } else if (role === 'student') {
+        document.getElementById('loginUserId').value = '';
+        document.getElementById('loginPassword').value = '';
       } else {
         document.getElementById('loginUserId').value = meta.defaultId;
         document.getElementById('loginPassword').value = '123456';
@@ -4084,6 +4234,41 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         renderEmployeeDashboardView(matchedEmp);
       }
 
+      if (role === 'student') {
+        const cleanLoginId = enteredId.replace(/[^0-9]/g, '');
+        const cleanLoginPass = enteredPass.replace(/[^0-9]/g, '');
+        const allSt = getMergedStudents(cachedStudents);
+        const matchedStudent = allSt.find(s => {
+          const stWa = String(s.whatsapp || s.mobile || s.student_user_id || '').replace(/[^0-9]/g, '');
+          const stDobPass = formatDobToDdmmyyyy(s.dob || s.student_password || '');
+          return (stWa && cleanLoginId && stWa === cleanLoginId) ||
+                 (s.student_user_id && String(s.student_user_id).trim() === enteredId);
+        });
+
+        if (matchedStudent) {
+          const expectedPass = formatDobToDdmmyyyy(matchedStudent.dob || matchedStudent.student_password || '');
+          if (expectedPass && cleanLoginPass !== expectedPass) {
+            alert('Invalid Password! Password must be your Date of Birth in DDMMYYYY format.');
+            return;
+          }
+          renderLoggedInStudentDashboard(matchedStudent);
+        } else if (enteredId.toUpperCase() === 'NBCE2026101' && enteredPass === '123456') {
+          renderLoggedInStudentDashboard({
+            name: 'Arijit Sen',
+            reg_no: 'NBCE2026101',
+            app_no: 'NBCE2026101',
+            course: 'ADCA (1 Year)',
+            whatsapp: '9876543210',
+            mobile: '9876543210',
+            dob: '2002-05-15',
+            status: 'Enrolled'
+          });
+        } else {
+          alert('Student ID (WhatsApp Number) or Password (DDMMYYYY) is incorrect!');
+          return;
+        }
+      }
+
       if (role === 'teacher') {
         const matchedTch = (centreTeachersList || []).find(
           tch => String(tch.teacherId).toLowerCase() === enteredId.toLowerCase() ||
@@ -4118,8 +4303,233 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(`${role}Dashboard`).classList.remove('hidden');
+      syncDashboardTopActionsForRole(role);
+      if (role === 'centre') {
+        openFranchiseCountdownPopup();
+      }
       await refreshDashboardData();
       document.getElementById('activeDashboardSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let activeLoggedInStudent = null;
+    let activeStudentMenuKey = 'my-profile';
+
+    const studentSectionTitles = {
+      'dashboard': 'Dashboard',
+      'my-profile': 'My Profile',
+      'change-password': 'Change Password',
+      'my-courses': 'My Courses',
+      'my-class': 'My Class',
+      'live-class': 'Live Class',
+      'home-work': 'Home Work',
+      'tasks': 'Tasks',
+      'demo-exam': 'Demo Exam',
+      'online-exam': 'Online Exam',
+      'admit-card': 'Admit Card',
+      'registration-certificate': 'Registration Certificate',
+      'certificate': 'Certificate',
+      'mark-sheet': 'Mark Sheet',
+      'study-material': 'Study Material'
+    };
+
+    function renderLoggedInStudentDashboard(stObj) {
+      if (!stObj) return;
+      activeLoggedInStudent = stObj;
+      const regOrApp = stObj.registration_no || stObj.app_no || stObj.reg_no || 'NBCE2026101';
+      const centreCode = stObj.centre_code || 'NBCE0001';
+      if (document.getElementById('stSideRegBadge')) {
+        document.getElementById('stSideRegBadge').textContent = regOrApp;
+      }
+
+      const firstBtn = document.querySelector('#studentDashboard .st-side-btn');
+      switchStudentSection('dashboard', firstBtn);
+    }
+
+    function switchStudentSection(secKey, btnEl) {
+      activeStudentMenuKey = secKey;
+      const st = activeLoggedInStudent || {
+        name: 'Arijit Sen',
+        reg_no: 'NBCE2026101',
+        app_no: 'NBCE2026101',
+        course: 'ADCA (1 Year)',
+        whatsapp: '9876543210',
+        mobile: '9876543210',
+        dob: '2002-05-15',
+        centre_code: 'NBCE0001',
+        status: 'Enrolled'
+      };
+
+      document.querySelectorAll('#studentDashboard .st-side-btn').forEach(b => {
+        b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
+        b.classList.add('text-slate-300', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('text-slate-300', 'font-medium');
+        btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
+      }
+
+      const headingEl = document.getElementById('stWorkspaceHeading');
+      const bodyEl = document.getElementById('stWorkspaceContentBody');
+      if (headingEl) headingEl.textContent = studentSectionTitles[secKey] || 'My Profile';
+      if (!bodyEl) return;
+
+      const initials = String(st.name || 'ST').trim().split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || 'ST';
+      const regOrApp = st.registration_no || st.app_no || st.reg_no || '-';
+      const waNo = st.whatsapp || st.mobile || st.student_user_id || '-';
+      const dobFormatted = st.dob ? formatReadableDateText(st.dob) : '-';
+      const courseName = st.course || 'ADCA (1 Year)';
+      const centreCode = st.centre_code || 'NBCE0001';
+
+      function resolveStudentCentreDetails(cCodeStr) {
+        const norm = String(cCodeStr || '').trim().toLowerCase();
+        const foundRow = (typeof cachedFranchises !== 'undefined' && Array.isArray(cachedFranchises))
+          ? cachedFranchises.find(f => {
+              const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(f) : {};
+              return String(m.centreCode || '').trim().toLowerCase() === norm;
+            })
+          : null;
+
+        if (foundRow) {
+          const m = parseFranchiseRecord(foundRow);
+          const addrParts = [m.instAddress, m.city, m.district, m.state, m.pin ? `Pin - ${m.pin}` : ''].filter(Boolean);
+          return {
+            centreName: foundRow.institute_name || st.centre_name || 'NBCE Authorized Study Centre',
+            centreAddress: addrParts.length ? addrParts.join(', ') : (m.city || 'Ranaghat, Nadia, West Bengal'),
+            centreContact: foundRow.mobile || m.phone || m.whatsapp || '+91 98765 43210'
+          };
+        }
+
+        return {
+          centreName: st.centre_name || 'NBCE Central Skill Hub',
+          centreAddress: '28 Rabindra Sarani, Ranaghat, Nadia, West Bengal - 741201',
+          centreContact: '+91 98765 43210'
+        };
+      }
+
+      if (secKey === 'dashboard') {
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs text-slate-500 font-semibold">Student Name</p>
+              <p class="text-lg font-bold text-brand-950 mt-1">${escapeProfileAttr(st.name || 'Student')}</p>
+              <p class="text-xs font-mono text-slate-500 mt-0.5">App / Reg No: ${escapeProfileAttr(regOrApp)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+              <p class="text-xs text-amber-800 font-semibold">Enrolled Course</p>
+              <p class="text-lg font-bold text-amber-950 mt-1">${escapeProfileAttr(courseName)}</p>
+              <p class="text-xs text-amber-800 mt-0.5">Mode: ${escapeProfileAttr(st.study_mode || 'Offline')}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="text-xs text-emerald-800 font-semibold">Portal Status</p>
+              <p class="text-lg font-bold text-emerald-900 mt-1">${escapeProfileAttr(st.status || 'Active')}</p>
+              <p class="text-xs font-mono text-emerald-800 mt-0.5">WhatsApp ID: ${escapeProfileAttr(waNo)}</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <p class="text-slate-600">Select any option from the left sidebar to view your profile, classes, exams, or certificates.</p>
+            <button type="button" onclick="switchStudentSection('my-profile', document.querySelectorAll('#studentDashboard .st-side-btn')[1])" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-4 py-2 rounded-lg cursor-pointer">
+              Open My Profile
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'my-profile') {
+        const cDet = resolveStudentCentreDetails(centreCode);
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              ${st.photo_url
+                ? `<img src="${escapeProfileAttr(st.photo_url)}" alt="${escapeProfileAttr(st.name || 'Student')}" class="w-20 h-24 rounded-xl object-cover border border-slate-300 shadow-xs mb-3">`
+                : `<div class="w-16 h-16 rounded-full bg-brand-900 text-brand-gold flex items-center justify-center text-2xl font-bold mb-3">${escapeProfileAttr(initials)}</div>`}
+              <p class="font-bold text-base text-brand-950">${escapeProfileAttr(st.name || 'Student')}</p>
+              <p class="text-xs font-mono text-slate-500 mt-0.5">App / Reg No: ${escapeProfileAttr(regOrApp)}</p>
+              <span class="mt-2 text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-0.5 rounded-full">${escapeProfileAttr(st.status || 'Active')}</span>
+            </div>
+            <div class="md:col-span-2 p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs sm:text-sm">
+              <div class="flex justify-between gap-3"><span class="text-slate-500">WhatsApp ID:</span><strong class="font-mono text-right">${escapeProfileAttr(waNo)}</strong></div>
+              <div class="flex justify-between gap-3"><span class="text-slate-500">Date of Birth:</span><strong class="text-right">${escapeProfileAttr(dobFormatted)}</strong></div>
+              <div class="flex justify-between gap-3"><span class="text-slate-500">Course:</span><strong class="text-right">${escapeProfileAttr(courseName)}</strong></div>
+              <div class="pt-2 border-t border-slate-200 space-y-2">
+                <div class="flex justify-between gap-3"><span class="text-slate-500">Centre Name:</span><strong class="text-right text-brand-950">${escapeProfileAttr(cDet.centreName)}</strong></div>
+                <div class="flex justify-between gap-3"><span class="text-slate-500">Centre Address:</span><strong class="text-right">${escapeProfileAttr(cDet.centreAddress)}</strong></div>
+                <div class="flex justify-between gap-3"><span class="text-slate-500">Centre Contact:</span><strong class="font-mono text-right">${escapeProfileAttr(cDet.centreContact)}</strong></div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'change-password') {
+        bodyEl.innerHTML = `
+          <form onsubmit="event.preventDefault(); alert('Password updated successfully for ${escapeProfileAttr(waNo)}!');" class="max-w-md p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+            <div><label class="block font-bold mb-1">Current Password (DDMMYYYY)</label><input type="password" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none"></div>
+            <div><label class="block font-bold mb-1">New Password</label><input type="password" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none"></div>
+            <div><label class="block font-bold mb-1">Confirm New Password</label><input type="password" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none"></div>
+            <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-lg cursor-pointer">Update Password</button>
+          </form>
+        `;
+        return;
+      }
+
+      if (secKey === 'my-courses') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><p class="font-bold text-brand-950">${escapeProfileAttr(courseName)}</p><p class="text-xs text-slate-500">Centre: ${escapeProfileAttr(centreCode)} • Mode: ${escapeProfileAttr(st.study_mode || 'Offline')}</p></div>
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full w-fit">Enrolled</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'my-class' || secKey === 'live-class') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><p class="font-bold text-brand-950">${escapeProfileAttr(studentSectionTitles[secKey])} — ${escapeProfileAttr(courseName)}</p><p class="text-xs text-slate-500 mt-0.5">Batch Session • Mon–Sat Theory &amp; Practical Lab</p></div>
+            <button type="button" onclick="alert('${escapeProfileAttr(studentSectionTitles[secKey])} session ready!')" class="bg-brand-900 text-brand-gold font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">${secKey === 'live-class' ? 'Join Live Class' : 'View Schedule'}</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'home-work' || secKey === 'tasks') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><p class="font-bold text-brand-950">${escapeProfileAttr(studentSectionTitles[secKey])} (${escapeProfileAttr(courseName)})</p><p class="text-xs text-slate-500 mt-0.5">Complete practical lab exercises &amp; submit on time.</p></div>
+            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full w-fit">Assigned</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'demo-exam' || secKey === 'online-exam') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><p class="font-bold text-brand-950">${escapeProfileAttr(studentSectionTitles[secKey])} — ${escapeProfileAttr(courseName)}</p><p class="text-xs text-slate-500 mt-0.5">Candidate: ${escapeProfileAttr(st.name || '')} • Reg/App: ${escapeProfileAttr(regOrApp)}</p></div>
+            <button type="button" onclick="alert('${escapeProfileAttr(studentSectionTitles[secKey])} portal started!')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">Start Exam</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (secKey === 'admit-card' || secKey === 'registration-certificate' || secKey === 'certificate' || secKey === 'mark-sheet') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><p class="font-bold text-brand-950">${escapeProfileAttr(studentSectionTitles[secKey])} — ${escapeProfileAttr(st.name || '')}</p><p class="text-xs text-slate-500 mt-0.5">App / Reg No: ${escapeProfileAttr(regOrApp)} • Course: ${escapeProfileAttr(courseName)}</p></div>
+            <button type="button" onclick="alert('${escapeProfileAttr(studentSectionTitles[secKey])} generated for ${escapeProfileAttr(regOrApp)}!')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-4 py-2 rounded-lg cursor-pointer"><i class="fa-solid fa-download mr-1"></i>Download</button>
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><p class="font-bold text-brand-950">Study Material — ${escapeProfileAttr(courseName)}</p><p class="text-xs text-slate-500 mt-0.5">Notes, practical guides &amp; syllabus PDFs for ${escapeProfileAttr(courseName)}</p></div>
+          <button type="button" onclick="downloadAdminDoc('${escapeProfileAttr(courseName.replace(/[^a-zA-Z0-9]/g, '_'))}_Study_Material.txt', 'NBCE Study Material for ${escapeProfileAttr(courseName)}')" class="bg-brand-900 text-white font-bold text-xs px-4 py-2 rounded-lg cursor-pointer"><i class="fa-solid fa-download mr-1"></i>Download Notes</button>
+        </div>
+      `;
     }
 
     function logoutUser() {
@@ -4135,7 +4545,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     let cachedStudents = [];
     let currentStudentFilterTab = 'applied';
-    let countdownDeadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).getTime();
+    const defaultSessionDeadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).getTime();
+    let adminCustomCountdowns = safeParseStorage('nbce_custom_countdowns_list', []);
 
     const workspaceMeta = {
       'admin-dashboard': ['Admin Overview', 'Dashboard'],
@@ -4261,6 +4672,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           renderFranchiseApplicationTable();
           renderFranchiseEnquiryList();
         }
+        if (key === 'centre-countdown') {
+          if (typeof renderAdminCustomCountdownsList === 'function') renderAdminCustomCountdownsList();
+        }
+        if (key === 'centre-franchise-notice') {
+          if (typeof populateFranchiseNoticeCentreDropdown === 'function') populateFranchiseNoticeCentreDropdown();
+          if (typeof renderAdminFranchiseNoticeList === 'function') renderAdminFranchiseNoticeList();
+        }
         if (key === 'centre-our-franchise') {
           if (!cachedFranchises.length && localFranchiseRecords.length) {
             cachedFranchises = getMergedFranchises([]);
@@ -4276,6 +4694,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         }
         if (key === 'account-refund-balance') {
           if (typeof populateRefundBalanceDropdown === 'function') populateRefundBalanceDropdown();
+        if (typeof populateFranchiseNoticeCentreDropdown === 'function') populateFranchiseNoticeCentreDropdown();
         }
                 if (key === 'course-request') {
           if (typeof renderAdminCourseRequestTable === 'function') renderAdminCourseRequestTable();
@@ -4649,36 +5068,211 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       `;
     }
 
-    function updateCountdownDeadline(e) {
-      e.preventDefault();
-      const label = document.getElementById('countdownTitleInput').value.trim();
-      const dtVal = document.getElementById('countdownDateInput').value;
-      if (label) document.getElementById('countdownTargetLabel').textContent = label;
-      if (dtVal) countdownDeadline = new Date(dtVal).getTime();
-      tickCountdown();
+    function saveAdminCustomCountdowns() {
+      localStorage.setItem('nbce_custom_countdowns_list', JSON.stringify(adminCustomCountdowns));
     }
 
-    function tickCountdown() {
-      const diff = Math.max(0, countdownDeadline - Date.now());
+    function getActiveRunningCustomCountdown() {
+      return (adminCustomCountdowns || []).find(item => item && item.running && Number(item.deadline) > Date.now()) || null;
+    }
+
+    function formatDiffParts(targetTs) {
+      const diff = Math.max(0, Number(targetTs || 0) - Date.now());
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
       const pad = n => String(n).padStart(2, '0');
-      if (document.getElementById('cdDays')) {
-        document.getElementById('cdDays').textContent = pad(days);
-        document.getElementById('cdHours').textContent = pad(hours);
-        document.getElementById('cdMins').textContent = pad(mins);
-        document.getElementById('cdSecs').textContent = pad(secs);
+      return { days, hours, mins, secs, pad };
+    }
+
+    function renderAdminCustomCountdownsList() {
+      const box = document.getElementById('adminCustomCountdownsList');
+      if (!box) return;
+      if (!adminCustomCountdowns || !adminCustomCountdowns.length) {
+        box.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 text-center">No custom countdown set yet. Use the form above to add one.</div>`;
+        return;
       }
-      const cdLabel = `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+
+      box.innerHTML = adminCustomCountdowns.map(item => {
+        const isRunning = Boolean(item.running);
+        const { days, hours, mins, secs, pad } = formatDiffParts(isRunning ? item.deadline : (Date.now() + Number(item.remainingMs || 0)));
+        const statusPill = isRunning
+          ? `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Live Running</span>`
+          : `<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Stopped</span>`;
+
+        return `
+          <div class="p-4 rounded-xl border ${isRunning ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="font-bold text-sm text-brand-950">${escapeProfileAttr(item.label)}</p>
+                ${statusPill}
+              </div>
+              <p class="text-xs text-slate-500">Target: <span class="font-mono">${escapeProfileAttr(item.targetDateStr || '')}</span></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5 font-mono text-xs bg-brand-950 text-white px-3 py-2 rounded-xl">
+                <span><strong id="ccd-d-${item.id}" class="text-brand-gold">${pad(days)}</strong>d</span> :
+                <span><strong id="ccd-h-${item.id}" class="text-brand-gold">${pad(hours)}</strong>h</span> :
+                <span><strong id="ccd-m-${item.id}" class="text-brand-gold">${pad(mins)}</strong>m</span> :
+                <span><strong id="ccd-s-${item.id}" class="text-brand-gold">${pad(secs)}</strong>s</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="startCustomCountdown('${item.id}')" ${isRunning ? 'disabled' : ''} title="Start Countdown" class="${isRunning ? 'bg-emerald-600/40 text-white/80 cursor-not-allowed opacity-60' : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'} text-xs font-bold px-3 py-2 rounded-lg inline-flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-play"></i> Start
+                </button>
+                <button type="button" onclick="stopCustomCountdown('${item.id}')" ${!isRunning ? 'disabled' : ''} title="Stop Countdown" class="${!isRunning ? 'bg-amber-500/40 text-white/80 cursor-not-allowed opacity-60' : 'bg-amber-500 hover:bg-amber-600 text-white cursor-pointer'} text-xs font-bold px-3 py-2 rounded-lg inline-flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-stop"></i> Stop
+                </button>
+                <button type="button" onclick="deleteCustomCountdown('${item.id}')" title="Delete Countdown" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg cursor-pointer transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startCustomCountdown(cdId) {
+      const targetId = String(cdId);
+      adminCustomCountdowns = (adminCustomCountdowns || []).map(item => {
+        if (String(item.id) === targetId) {
+          const rem = Number(item.remainingMs || 0);
+          const nextDeadline = rem > 0 ? (Date.now() + rem) : Number(item.deadline);
+          return { ...item, running: true, deadline: nextDeadline, remainingMs: 0 };
+        }
+        return item;
+      });
+      saveAdminCustomCountdowns();
+      renderAdminCustomCountdownsList();
+      tickCountdown();
+    }
+
+    function stopCustomCountdown(cdId) {
+      const targetId = String(cdId);
+      adminCustomCountdowns = (adminCustomCountdowns || []).map(item => {
+        if (String(item.id) === targetId) {
+          const rem = Math.max(0, Number(item.deadline) - Date.now());
+          return { ...item, running: false, remainingMs: rem };
+        }
+        return item;
+      });
+      saveAdminCustomCountdowns();
+      renderAdminCustomCountdownsList();
+      tickCountdown();
+    }
+
+    function deleteCustomCountdown(cdId) {
+      askAdminConfirm('Are you sure you want to delete this countdown?', () => {
+        adminCustomCountdowns = (adminCustomCountdowns || []).filter(item => String(item.id) !== String(cdId));
+        saveAdminCustomCountdowns();
+        renderAdminCustomCountdownsList();
+        tickCountdown();
+      });
+    }
+
+    function openFranchiseCountdownPopup() {
+      const activeItem = getActiveRunningCustomCountdown();
+      if (!activeItem) return;
+      if (document.getElementById('popupCountdownLabel')) {
+        document.getElementById('popupCountdownLabel').textContent = activeItem.label;
+      }
+      tickCountdown();
+      const modal = document.getElementById('franchiseCountdownPopupModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeFranchiseCountdownPopup() {
+      const modal = document.getElementById('franchiseCountdownPopupModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateCountdownDeadline(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('countdownTitleInput');
+      const dateInput = document.getElementById('countdownDateInput');
+      const label = (titleInput?.value || '').trim();
+      const dtVal = dateInput?.value || '';
+      if (!label || !dtVal) return;
+
+      const parsedTs = new Date(dtVal).getTime();
+      if (isNaN(parsedTs)) return;
+
+      const newCdItem = {
+        id: 'CD_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        label,
+        deadline: parsedTs,
+        targetDateStr: dtVal.replace('T', ' '),
+        running: true,
+        remainingMs: 0
+      };
+
+      adminCustomCountdowns.unshift(newCdItem);
+      saveAdminCustomCountdowns();
+      if (titleInput) titleInput.value = '';
+      if (dateInput) dateInput.value = '';
+
+      renderAdminCustomCountdownsList();
+      tickCountdown();
+    }
+
+    function tickCountdown() {
+      // 1. Default top Session 2026-27 Window banner (remains default)
+      const defParts = formatDiffParts(defaultSessionDeadline);
+      if (document.getElementById('cdDays')) {
+        document.getElementById('cdDays').textContent = defParts.pad(defParts.days);
+        document.getElementById('cdHours').textContent = defParts.pad(defParts.hours);
+        document.getElementById('cdMins').textContent = defParts.pad(defParts.mins);
+        document.getElementById('cdSecs').textContent = defParts.pad(defParts.secs);
+      }
+
+      // 2. Active custom countdown (for top pill + franchise popup) or fallback to default
+      const activeCustom = getActiveRunningCustomCountdown();
+      const pillParts = activeCustom ? formatDiffParts(activeCustom.deadline) : defParts;
+      const cdLabel = `${pillParts.days}d ${pillParts.pad(pillParts.hours)}h ${pillParts.pad(pillParts.mins)}m ${pillParts.pad(pillParts.secs)}s`;
       if (document.getElementById('countdownTimerText')) {
         document.getElementById('countdownTimerText').textContent = cdLabel;
       }
       if (document.getElementById('cpCountdownText')) {
         document.getElementById('cpCountdownText').textContent = cdLabel;
       }
+
+      if (activeCustom && document.getElementById('popCdDays')) {
+        document.getElementById('popCdDays').textContent = pillParts.pad(pillParts.days);
+        document.getElementById('popCdHours').textContent = pillParts.pad(pillParts.hours);
+        document.getElementById('popCdMins').textContent = pillParts.pad(pillParts.mins);
+        document.getElementById('popCdSecs').textContent = pillParts.pad(pillParts.secs);
+      }
+
+      // 3. Update live numbers on each running item in the bottom list
+      (adminCustomCountdowns || []).forEach(item => {
+        if (!item.running) return;
+        const p = formatDiffParts(item.deadline);
+        const dEl = document.getElementById(`ccd-d-${item.id}`);
+        const hEl = document.getElementById(`ccd-h-${item.id}`);
+        const mEl = document.getElementById(`ccd-m-${item.id}`);
+        const sEl = document.getElementById(`ccd-s-${item.id}`);
+        if (dEl) dEl.textContent = p.pad(p.days);
+        if (hEl) hEl.textContent = p.pad(p.hours);
+        if (mEl) mEl.textContent = p.pad(p.mins);
+        if (sEl) sEl.textContent = p.pad(p.secs);
+      });
     }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'nbce_custom_countdowns_list' && ev.newValue) {
+        try {
+          adminCustomCountdowns = JSON.parse(ev.newValue) || [];
+          renderAdminCustomCountdownsList();
+          tickCountdown();
+        } catch (err) {}
+      }
+    });
+
+    renderAdminCustomCountdownsList();
 
     setInterval(tickCountdown, 1000);
     tickCountdown();
@@ -5354,6 +5948,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('staffDashboard').classList.add('hidden');
       document.getElementById('studentDashboard').classList.add('hidden');
       document.getElementById('centreDashboard').classList.remove('hidden');
+      syncDashboardTopActionsForRole('centre');
+      openFranchiseCountdownPopup();
 
       document.getElementById('dashRoleBadge').textContent = `Centre Panel • ${codeStr}`;
       document.getElementById('dashTitle').textContent = `${instName} (${codeStr})`;
@@ -6201,21 +6797,60 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.body.classList.remove('overflow-hidden');
     }
 
-    function generateLifetimeStudentCredentials(studentName = '', whatsappNo = '') {
+    function formatDobToDdmmyyyy(dobStr = '') {
+      const raw = String(dobStr || '').trim();
+      if (!raw) return '';
+      const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) {
+        return `${isoMatch[3]}${isoMatch[2]}${isoMatch[1]}`;
+      }
+      const dmyMatch = raw.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+      if (dmyMatch) {
+        return `${dmyMatch[1]}${dmyMatch[2]}${dmyMatch[3]}`;
+      }
+      const digitsOnly = raw.replace(/[^0-9]/g, '');
+      if (digitsOnly.length === 8) {
+        return digitsOnly;
+      }
+      return digitsOnly;
+    }
+
+    function generateLifetimeStudentCredentials(studentName = '', whatsappNo = '', dobStr = '') {
       const cleanWa = String(whatsappNo || '').replace(/[^0-9]/g, '');
       const userId = cleanWa || String(whatsappNo || '').trim();
-
-      const lettersOnly = String(studentName || '').replace(/[^a-zA-Z]/g, '');
-      const baseLetters = (lettersOnly || 'User').padEnd(4, 'x').slice(0, 4);
-      const prefix = baseLetters.charAt(0).toUpperCase() + baseLetters.slice(1).toLowerCase();
-
-      const fiveDigits = String(Math.floor(10000 + Math.random() * 90000));
-      const alphaPool = 'abcdefghijklmnopqrstuvwxyz';
-      const c1 = alphaPool.charAt(Math.floor(Math.random() * alphaPool.length));
-      const c2 = alphaPool.charAt(Math.floor(Math.random() * alphaPool.length));
-
-      const password = `${prefix}${fiveDigits}@${c1}${c2}`;
+      const password = formatDobToDdmmyyyy(dobStr);
       return { userId, password };
+    }
+
+    const NBCE_WHATSAPP_API_URL = 'https://whatsapp.nbce.in/api/send';
+    const NBCE_WHATSAPP_INSTANCE_ID = '6B178CBB43FA9';
+    const NBCE_WHATSAPP_ACCESS_TOKEN = '6b16bb40d6d64';
+
+    async function sendStudentCredentialsViaWhatsappApi(phoneRaw, messageBody) {
+      const digits = String(phoneRaw || '').replace(/[^0-9]/g, '');
+      if (!digits || !messageBody) return { ok: false, reason: 'missing_data' };
+      const formattedNumber = digits.length === 10 ? `91${digits}` : digits;
+
+      const payload = {
+        number: formattedNumber,
+        type: 'text',
+        message: messageBody,
+        instance_id: NBCE_WHATSAPP_INSTANCE_ID,
+        access_token: NBCE_WHATSAPP_ACCESS_TOKEN
+      };
+
+      try {
+        const res = await fetch(NBCE_WHATSAPP_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const textResp = await res.text().catch(() => '');
+        return { ok: res.ok, status: res.status, response: textResp };
+      } catch (err) {
+        console.warn('WhatsApp API POST note:', err);
+        return { ok: false, error: String(err || '') };
+      }
     }
 
     async function submitStudentApplicationForm(e) {
@@ -6323,7 +6958,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const app_no = generate6DigitAppNo();
       const centreCode = reapplyBaseStudentRecord?.centre_code || document.getElementById('centrePanelCodePill')?.textContent?.trim() || 'NBCE0001';
       const centreName = document.getElementById('stFixedCentreNameInput')?.value?.trim() || getActiveCentreFixedName();
-      const creds = isReapply ? null : generateLifetimeStudentCredentials(name, whatsapp);
+      const creds = isReapply ? null : generateLifetimeStudentCredentials(name, whatsapp, dob);
       const photoUrl = photoFile
         ? await uploadStudentPhotoToSupabase(app_no, photoFile)
         : (currentPickedPhotoDataUrl || reapplyBaseStudentRecord?.photo_url || '');
@@ -6331,8 +6966,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const studentRecord = {
         app_no,
         reg_no: app_no,
-        student_user_id: isReapply ? (reapplyBaseStudentRecord.student_user_id || '') : creds.userId,
-        student_password: isReapply ? (reapplyBaseStudentRecord.student_password || '') : creds.password,
+        student_user_id: isReapply ? (reapplyBaseStudentRecord.student_user_id || whatsapp.replace(/[^0-9]/g, '') || whatsapp) : creds.userId,
+        student_password: isReapply ? (reapplyBaseStudentRecord.student_password || formatDobToDdmmyyyy(dob)) : creds.password,
         name,
         course_category: courseCategory,
         course,
@@ -6404,9 +7039,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           );
 
       window.latestStudentWelcomeMessage = messageText;
-      const waMsg = encodeURIComponent(messageText);
-      if (waTarget) {
-        window.open(`https://wa.me/${waTarget}?text=${waMsg}`, '_blank', 'noopener');
+      if (!isReapply && waTarget) {
+        await sendStudentCredentialsViaWhatsappApi(waTarget, messageText);
       }
 
       e.target.reset();
@@ -6869,6 +7503,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         gen.classList.remove('hidden');
         gen.style.display = '';
         renderCentreTeacherLoginCreatorView();
+      } else if (viewKey === 'notices') {
+        const gen = document.getElementById('cp-view-generic');
+        gen.classList.remove('hidden');
+        gen.style.display = '';
+        renderCentreNoticesView();
       } else {
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
@@ -7881,13 +8520,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         applyLiveStudentViewsImmediately();
       }
 
-      if (notices && notices.length) {
-        document.getElementById('topNoticeText').textContent = notices[0].title;
-        if (document.getElementById('adminNoticeList')) {
-          document.getElementById('adminNoticeList').innerHTML = notices.map(n => `
-            <li class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">• ${n.title}</li>
-          `).join('');
+      if (notices || localFranchiseNotices.length) {
+        const mergedNotices = getMergedFranchiseNotices(notices);
+        if (mergedNotices.length && document.getElementById('topNoticeText')) {
+          document.getElementById('topNoticeText').textContent = mergedNotices[0].title;
         }
+        renderAdminFranchiseNoticeList(mergedNotices);
+        renderCentreNoticesView(mergedNotices);
       }
 
       if (franchises || localFranchiseRecords.length || cachedFranchises.length) {
@@ -7912,15 +8551,358 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
     }
 
+    let localFranchiseNotices = safeParseStorage('nbce_franchise_notices', []);
+
+    function encodeNoticeWithMeta(cleanText, metaObj) {
+      return `${cleanText} ::NMETA::${JSON.stringify(metaObj)}`;
+    }
+
+    function parseNoticeRecord(row) {
+      const rawTitle = String((row && row.title) || '');
+      const marker = '::NMETA::';
+      const idx = rawTitle.indexOf(marker);
+      const fallbackDate = row && row.created_at
+        ? String(row.created_at).slice(0, 10)
+        : new Date().toISOString().slice(0, 10);
+
+      if (idx !== -1) {
+        const cleanTitle = rawTitle.slice(0, idx).trim();
+        try {
+          const parsed = JSON.parse(rawTitle.slice(idx + marker.length));
+          return {
+            id: row.id || ('N_' + Date.now()),
+            title: cleanTitle,
+            targetCode: parsed.targetCode || 'ALL',
+            targetLabel: parsed.targetLabel || 'All Centres',
+            publishDate: parsed.publishDate || fallbackDate
+          };
+        } catch (err) {
+          return {
+            id: row.id || ('N_' + Date.now()),
+            title: cleanTitle,
+            targetCode: 'ALL',
+            targetLabel: 'All Centres',
+            publishDate: fallbackDate
+          };
+        }
+      }
+
+      return {
+        id: (row && row.id) || ('N_' + Date.now()),
+        title: rawTitle,
+        targetCode: (row && row.targetCode) || 'ALL',
+        targetLabel: (row && row.targetLabel) || 'All Centres',
+        publishDate: (row && row.publishDate) || fallbackDate
+      };
+    }
+
+    function getMergedFranchiseNotices(dbNotices) {
+      const map = new Map();
+      (localFranchiseNotices || []).forEach(item => {
+        const p = parseNoticeRecord(item);
+        const key = `${p.title.toLowerCase()}|${p.targetCode}|${p.publishDate}`;
+        map.set(key, p);
+      });
+      (Array.isArray(dbNotices) ? dbNotices : []).forEach(row => {
+        const p = parseNoticeRecord(row);
+        const key = `${p.title.toLowerCase()}|${p.targetCode}|${p.publishDate}`;
+        if (!map.has(key)) map.set(key, p);
+      });
+      return Array.from(map.values());
+    }
+
+    function populateFranchiseNoticeCentreDropdown() {
+      const sel = document.getElementById('noticeTargetCentreSelect');
+      if (!sel) return;
+      const prevVal = sel.value || 'ALL';
+      const approvedCentres = (cachedFranchises || []).filter(f => f.status === 'Approved');
+      const optionsHtml = [
+        `<option value="ALL">Apply to All Centres</option>`,
+        ...approvedCentres.map(f => {
+          const meta = parseFranchiseRecord(f);
+          const code = (meta.centreCode || 'NBCE0001').toUpperCase();
+          const name = f.institute_name || 'Authorized Centre';
+          return `<option value="${escapeProfileAttr(code)}">${escapeProfileAttr(name)} (${escapeProfileAttr(code)})</option>`;
+        })
+      ].join('');
+      sel.innerHTML = optionsHtml;
+      if ([...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function renderAdminFranchiseNoticeList(noticeListArg) {
+      const listEl = document.getElementById('adminNoticeList');
+      if (!listEl) return;
+      const items = Array.isArray(noticeListArg) ? noticeListArg : getMergedFranchiseNotices([]);
+      if (!items.length) {
+        listEl.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 text-center">No franchise notices published yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(n => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="space-y-1">
+            <p class="font-semibold text-slate-900">${escapeProfileAttr(n.title)}</p>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-0.5 rounded-full font-bold ${n.targetCode === 'ALL' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                ${escapeProfileAttr(n.targetLabel)}
+              </span>
+              <span class="text-slate-500 font-mono"><i class="fa-regular fa-calendar mr-1"></i>${escapeProfileAttr(formatReadableDateText(n.publishDate))}</span>
+            </div>
+          </div>
+          <button type="button" onclick="deleteFranchiseNotice('${escapeProfileAttr(String(n.id))}')" title="Delete Notice" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg self-end sm:self-center cursor-pointer">
+            <i class="fa-solid fa-trash mr-1"></i>Delete
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteFranchiseNotice(noticeId) {
+      askAdminConfirm('Are you sure you want to delete this notice?', async () => {
+        const targetId = String(noticeId);
+        localFranchiseNotices = (localFranchiseNotices || []).filter(n => String(n.id) !== targetId);
+        localStorage.setItem('nbce_franchise_notices', JSON.stringify(localFranchiseNotices));
+        try {
+          await db.from('notices').delete().eq('id', noticeId);
+        } catch (err) {
+          console.warn('Supabase notice delete note:', err);
+        }
+        renderAdminFranchiseNoticeList();
+        renderCentreNoticesView();
+      });
+    }
+
+    let isCentreDashboardActiveView = false;
+
+    function getVisibleNoticesForActiveCentre(noticeListArg) {
+      const activeCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const allNotices = Array.isArray(noticeListArg) ? noticeListArg : getMergedFranchiseNotices([]);
+      return allNotices.filter(n => n.targetCode === 'ALL' || String(n.targetCode).toUpperCase() === activeCode);
+    }
+
+    function updateCentreNoticeBellBadge(noticeListArg) {
+      const badgeEl = document.getElementById('centreBellUnreadBadge');
+      if (!badgeEl) return;
+      const visible = getVisibleNoticesForActiveCentre(noticeListArg);
+      const seenIds = new Set(safeParseStorage('nbce_seen_centre_notice_ids', []));
+      const unreadCount = visible.filter(n => !seenIds.has(String(n.id))).length;
+      if (unreadCount > 0) {
+        badgeEl.textContent = String(unreadCount);
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.textContent = '0';
+        badgeEl.classList.add('hidden');
+      }
+    }
+
+    function closeStudentNoticePopup() {
+      const m = document.getElementById('studentNoticePopupModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function openStudentNotificationAlert() {
+      const st = activeLoggedInStudent || { name: 'Student', reg_no: 'NBCE2026101', course: 'ADCA (1 Year)', centre_code: 'NBCE0001' };
+      const topNews = (document.getElementById('topNoticeText')?.textContent || 'Admissions Open for New IT & Vocational Batch!').trim();
+      const published = (typeof publishedFranchiseNotices !== 'undefined' && Array.isArray(publishedFranchiseNotices))
+        ? publishedFranchiseNotices.filter(n => {
+            const t = String(n.targetCentre || 'ALL').trim().toUpperCase();
+            return t === 'ALL' || t === String(st.centre_code || 'NBCE0001').trim().toUpperCase();
+          })
+        : [];
+
+      const items = [
+        ...published.map(p => ({
+          title: 'Admin Circular',
+          text: p.text,
+          date: p.createdAt || 'Latest'
+        })),
+        {
+          title: 'Board Announcement',
+          text: topNews,
+          date: 'Today'
+        },
+        {
+          title: 'Course & Exam Update',
+          text: `${st.course || 'ADCA'} classes, assignments, and Admit Card / Certificate sections are active for ${st.name || 'Student'}.`,
+          date: 'Active'
+        }
+      ];
+
+      const listEl = document.getElementById('studentNoticePopupList');
+      if (listEl) {
+        listEl.innerHTML = items.map(it => `
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-extrabold uppercase tracking-wider text-brand-950">${escapeProfileAttr(it.title)}</span>
+              <span class="font-mono text-slate-500">${escapeProfileAttr(it.date)}</span>
+            </div>
+            <p class="text-sm text-slate-800 font-medium">${escapeProfileAttr(it.text)}</p>
+          </div>
+        `).join('');
+      }
+
+      const modal = document.getElementById('studentNoticePopupModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function syncDashboardTopActionsForRole(roleOrCentre) {
+      const box = document.getElementById('dashHeaderRightActions');
+      if (!box) return;
+      const isCentre = roleOrCentre === 'centre';
+      const isStudent = roleOrCentre === 'student';
+      isCentreDashboardActiveView = isCentre;
+
+      if (isCentre) {
+        box.innerHTML = `
+          <button type="button" onclick="openCentreNoticeBellModal()" title="Published Notices from Admin" class="relative bg-white/10 hover:bg-white/20 text-brand-gold px-3.5 py-2.5 rounded-lg text-base transition flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-bell"></i>
+            <span id="centreBellUnreadBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center leading-none">0</span>
+          </button>
+        `;
+        updateCentreNoticeBellBadge();
+      } else if (isStudent) {
+        box.innerHTML = `
+          <button type="button" onclick="openStudentNotificationAlert()" title="Student Notifications" class="relative bg-white/10 hover:bg-white/20 text-brand-gold px-3.5 py-2.5 rounded-lg text-base transition flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-bell"></i>
+            <span class="-top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center leading-none">2</span>
+          </button>
+        `;
+      } else {
+        box.innerHTML = `
+          <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-print"></i> Print View
+          </button>
+        `;
+      }
+    }
+
+    function openCentreNoticeBellModal() {
+      const visible = getVisibleNoticesForActiveCentre();
+      const seenIds = new Set(safeParseStorage('nbce_seen_centre_notice_ids', []));
+      visible.forEach(n => seenIds.add(String(n.id)));
+      localStorage.setItem('nbce_seen_centre_notice_ids', JSON.stringify(Array.from(seenIds)));
+      updateCentreNoticeBellBadge(visible);
+
+      const listBody = document.getElementById('centreBellNoticeListBody');
+      const activeCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      if (listBody) {
+        if (!visible.length) {
+          listBody.innerHTML = `
+            <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+              No published notices from Admin for ${escapeProfileAttr(activeCode)} yet.
+            </div>
+          `;
+        } else {
+          listBody.innerHTML = visible.map(n => `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-brand-900 text-brand-gold flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-bullhorn"></i>
+                </span>
+                <div>
+                  <p class="font-bold text-slate-900 text-sm">${escapeProfileAttr(n.title)}</p>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${n.targetCode === 'ALL' ? 'Published to All Centres' : `Published to ${escapeProfileAttr(n.targetLabel)}`}
+                  </p>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-bold bg-amber-100 text-amber-950 px-3 py-1 rounded-full self-start sm:self-center shrink-0">
+                <i class="fa-regular fa-calendar mr-1"></i>${escapeProfileAttr(formatReadableDateText(n.publishDate))}
+              </span>
+            </div>
+          `).join('');
+        }
+      }
+      document.getElementById('centreNoticeBellModal')?.classList.remove('hidden');
+    }
+
+    function closeCentreNoticeBellModal() {
+      document.getElementById('centreNoticeBellModal')?.classList.add('hidden');
+    }
+
+    function renderCentreNoticesView(noticeListArg) {
+      updateCentreNoticeBellBadge(noticeListArg);
+      const gen = document.getElementById('cp-view-generic');
+      if (!gen || gen.classList.contains('hidden')) return;
+      const heading = (document.getElementById('cpActiveHeading')?.textContent || '').trim().toLowerCase();
+      if (heading !== 'notices') return;
+
+      const activeCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const visibleNotices = getVisibleNoticesForActiveCentre(noticeListArg);
+
+      if (!visibleNotices.length) {
+        gen.innerHTML = `
+          <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            No notices available for ${escapeProfileAttr(activeCode)} yet.
+          </div>
+        `;
+        return;
+      }
+
+      gen.innerHTML = `
+        <div class="space-y-3">
+          ${visibleNotices.map(n => `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-brand-900 text-brand-gold flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-bullhorn"></i>
+                </span>
+                <div>
+                  <p class="font-bold text-slate-900 text-sm">${escapeProfileAttr(n.title)}</p>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${n.targetCode === 'ALL' ? 'Circular for All Authorized Centres' : `Direct Circular for ${escapeProfileAttr(n.targetLabel)}`}
+                  </p>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-bold bg-amber-100 text-amber-950 px-3 py-1 rounded-full self-start sm:self-center shrink-0">
+                <i class="fa-regular fa-calendar mr-1"></i>${escapeProfileAttr(formatReadableDateText(n.publishDate))}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
     async function publishNotice(e) {
       e.preventDefault();
       const input = document.getElementById('noticeInput');
-      const title = input.value.trim();
+      const targetSel = document.getElementById('noticeTargetCentreSelect');
+      const title = (input?.value || '').trim();
       if (!title) return;
-      const { error } = await db.from('notices').insert([{ title }]);
-      if (error) return alert('Error saving notice: ' + error.message);
+
+      const targetCode = (targetSel?.value || 'ALL').trim().toUpperCase();
+      const targetLabel = targetCode === 'ALL'
+        ? 'All Centres'
+        : (targetSel?.options?.[targetSel.selectedIndex]?.text || targetCode);
+      const publishDate = new Date().toISOString().slice(0, 10);
+
+      const newNoticeObj = {
+        id: 'N_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title,
+        targetCode,
+        targetLabel,
+        publishDate
+      };
+
+      localFranchiseNotices.unshift(newNoticeObj);
+      localStorage.setItem('nbce_franchise_notices', JSON.stringify(localFranchiseNotices));
+
+      if (document.getElementById('topNoticeText')) {
+        document.getElementById('topNoticeText').textContent = title;
+      }
       input.value = '';
-      await refreshDashboardData();
+      if (targetSel) targetSel.value = 'ALL';
+
+      renderAdminFranchiseNoticeList();
+      renderCentreNoticesView();
+      updateCentreNoticeBellBadge();
+
+      try {
+        const dbPayloadTitle = encodeNoticeWithMeta(title, { targetCode, targetLabel, publishDate });
+        await db.from('notices').insert([{ title: dbPayloadTitle }]);
+      } catch (err) {
+        console.warn('Supabase notice insert fallback:', err);
+      }
     }
 
     async function addStudentByCentre(e) {
