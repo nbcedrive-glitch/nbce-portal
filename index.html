@@ -4849,18 +4849,20 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     let cachedFranchises = [];
     let localFranchiseRecords = safeParseStorage('nbce_local_franchises', []);
+    let deletedFranchiseIds = safeParseStorage('nbce_deleted_franchise_ids', []);
 
     function getMergedFranchises(dbRows) {
+      const deletedSet = new Set((deletedFranchiseIds || []).map(x => String(x)));
       const remote = Array.isArray(dbRows) ? dbRows : [];
       const map = new Map();
       // Local records first so newly submitted / locally updated centres never disappear
       (localFranchiseRecords || []).forEach(r => {
         const key = String(r.id || parseFranchiseRecord(r).appNo);
-        if (key) map.set(key, applyFranchiseOverrideToRow(r));
+        if (key && !deletedSet.has(key)) map.set(key, applyFranchiseOverrideToRow(r));
       });
       remote.forEach(r => {
         const key = String(r.id || parseFranchiseRecord(r).appNo);
-        if (key) {
+        if (key && !deletedSet.has(key)) {
           const existingLocal = map.get(key);
           map.set(key, applyFranchiseOverrideToRow(existingLocal ? { ...r, ...existingLocal } : r));
         }
@@ -7608,6 +7610,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
              <button type="button" onclick="confirmApplicationStatusChange('${f.id}', 'Pending')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">Pending</button>
              <button type="button" onclick="confirmApplicationStatusChange('${f.id}', 'Rejected')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">Reject</button>`;
 
+        const deleteButtonHtml = isApproved
+          ? ''
+          : `<button type="button" onclick="confirmDeleteFranchiseApplication('${f.id}')" title="Delete Application Permanently" class="bg-rose-700 hover:bg-rose-800 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-trash"></i>
+              </button>`;
+
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono font-bold text-xs text-brand-900">${meta.appNo}</td>
@@ -7620,10 +7628,46 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
                 <i class="fa-solid fa-eye mr-1"></i>View
               </button>
               ${actionButtonsHtml}
+              ${deleteButtonHtml}
             </td>
           </tr>
         `;
       }).join('') : '<tr><td colspan="6" class="py-4 px-3 text-slate-500 text-xs">No franchise applications found.</td></tr>';
+    }
+
+    function confirmDeleteFranchiseApplication(id) {
+      const targetKey = String(id);
+      const row = (cachedFranchises || []).find(f => String(f.id) === targetKey);
+      if (row && row.status === 'Approved') return;
+      const label = row ? row.institute_name : 'this application';
+      askAdminConfirm(`Are you sure you want to permanently delete "${label}"? This action cannot be undone.`, async () => {
+        if (!deletedFranchiseIds.includes(targetKey)) {
+          deletedFranchiseIds.push(targetKey);
+          localStorage.setItem('nbce_deleted_franchise_ids', JSON.stringify(deletedFranchiseIds));
+        }
+
+        localFranchiseRecords = (localFranchiseRecords || []).filter(r => String(r.id) !== targetKey);
+        localStorage.setItem('nbce_local_franchises', JSON.stringify(localFranchiseRecords));
+
+        if (localFranchiseOverrides && Object.prototype.hasOwnProperty.call(localFranchiseOverrides, targetKey)) {
+          delete localFranchiseOverrides[targetKey];
+          saveFranchiseOverrides();
+        }
+
+        cachedFranchises = (cachedFranchises || []).filter(f => String(f.id) !== targetKey);
+
+        try {
+          await db.from('franchises').delete().eq('id', id);
+        } catch (err) {
+          console.warn('Supabase franchise delete note:', err);
+        }
+
+        if (typeof renderFranchiseApplicationTable === 'function') renderFranchiseApplicationTable();
+        if (typeof renderFranchiseEnquiryList === 'function') renderFranchiseEnquiryList();
+        if (typeof renderOurFranchiseTable === 'function') renderOurFranchiseTable();
+        if (typeof syncAdminOverviewDashboardCards === 'function') syncAdminOverviewDashboardCards();
+        await refreshDashboardData();
+      });
     }
 
     function renderFranchiseEnquiryList() {
