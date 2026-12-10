@@ -469,8 +469,17 @@
                   <button type="button" onclick="openAdminWorkspace('employee-action', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-user-shield w-3.5 text-rose-400"></i> Employee Action
                   </button>
+                  <button type="button" onclick="openAdminWorkspace('staff-action-status', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-clock-rotate-left w-3.5 text-amber-400"></i> Staff Action Status
+                  </button>
                 </div>
               </div>
+
+              <!-- 07. Support Section -->
+              <button type="button" onclick="openAdminWorkspace('admin-support', this)" class="admin-side-link w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center gap-2.5 transition cursor-pointer">
+                <i class="fa-solid fa-headset text-amber-400 w-4 text-center"></i>
+                <span>Support</span>
+              </button>
 
             </nav>
           </aside>
@@ -1670,6 +1679,174 @@
                 </table>
               </div>
             </div>
+
+            <!-- WORKSPACE 6E: Staff Action Status -->
+            <div id="ws-staff-action-status" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Staff Action Status Log</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Track which employee performed which action along with full details, date, and time.</p>
+                </div>
+                <input id="staffActionStatusSearch" type="text" onkeyup="renderStaffActionStatusTable()" placeholder="Search employee ID, name, action or details..." class="px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-72">
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Sl No.</th>
+                      <th class="py-3 px-3">Employee</th>
+                      <th class="py-3 px-3">Action Taken</th>
+                      <th class="py-3 px-3">Action Details</th>
+                      <th class="py-3 px-3">Date &amp; Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffActionStatusTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 07: NBCE MESSAGE BOARD (ADMIN SUPPORT) -->
+            <div id="ws-admin-support" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 text-white border border-slate-800 shadow-sm">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">ADMIN SUPPORT DESK</span>
+                  <h4 class="font-display font-extrabold text-lg sm:text-xl text-white mt-0.5">NBCE MESSAGE BOARD</h4>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <select id="admSupStatusFilter" onchange="renderAdminSupportBoard()" class="px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-white font-semibold outline-none">
+                    <option value="All" class="text-slate-900">All Status</option>
+                    <option value="Pending" class="text-slate-900">Pending</option>
+                    <option value="Assigned" class="text-slate-900">Assigned</option>
+                    <option value="Approved" class="text-slate-900">Approved</option>
+                  </select>
+                  <select id="admSupPriorityFilter" onchange="renderAdminSupportBoard()" class="px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-white font-semibold outline-none">
+                    <option value="All" class="text-slate-900">All Priority</option>
+                    <option value="Urgent" class="text-slate-900">Urgent</option>
+                    <option value="High" class="text-slate-900">High</option>
+                    <option value="Normal" class="text-slate-900">Normal</option>
+                  </select>
+                  <input id="admSupSearchInput" type="text" onkeyup="renderAdminSupportBoard()" placeholder="Search ticket ID, centre, subject or message..." class="px-3.5 py-2 bg-white text-slate-900 rounded-xl text-xs outline-none w-full sm:w-64">
+                </div>
+              </div>
+
+              <!-- Quick Summary Strip -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-500 font-semibold block">Total Messages</span>
+                  <strong id="supStatTotal" class="text-xl font-bold text-brand-950">0</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                  <span class="text-amber-800 font-semibold block">Pending Review</span>
+                  <strong id="supStatPending" class="text-xl font-bold text-amber-900">0</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                  <span class="text-sky-800 font-semibold block">Assigned</span>
+                  <strong id="supStatAssigned" class="text-xl font-bold text-sky-900">0</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <span class="text-emerald-800 font-semibold block">Approved / Resolved</span>
+                  <strong id="supStatApproved" class="text-xl font-bold text-emerald-900">0</strong>
+                </div>
+              </div>
+
+              <!-- Reply & Solution Box (Opens on clicking Reply) -->
+              <div id="adminSupportReplyBox" class="hidden rounded-2xl bg-amber-50/80 border-2 border-brand-gold p-5 space-y-4 shadow-sm">
+                <div class="flex items-center justify-between pb-2.5 border-b border-amber-200">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-brand-800 block">SOLUTION &amp; REPLY CONSOLE</span>
+                    <h5 id="admReplyBoxTitle" class="font-display font-bold text-base text-brand-950">Reply to Centre Ticket</h5>
+                  </div>
+                  <button type="button" onclick="closeAdminSupportReplyBox()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark mr-1"></i> Close
+                  </button>
+                </div>
+
+                <!-- Top: Centre's Message / Problem Details -->
+                <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span id="admReplyCentreBadge" class="font-mono font-bold bg-brand-900 text-brand-gold px-2.5 py-1 rounded-lg">NBCE0001</span>
+                    <span id="admReplyDateTime" class="font-mono text-slate-500 text-[11px]">-</span>
+                  </div>
+                  <p id="admReplyProblemSubject" class="font-bold text-sm text-brand-950">-</p>
+                  <p id="admReplyProblemMessage" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">-</p>
+                </div>
+
+                <!-- Bottom: Type Solution & Submit -->
+                <form id="adminSupportReplyForm" onsubmit="submitAdminSupportSolution(event)" class="space-y-3">
+                  <input id="admReplyTicketId" type="hidden" value="">
+                  <div class="p-3 rounded-xl bg-white border border-amber-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[11px] font-extrabold text-brand-950 uppercase tracking-wider">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-600 mr-1"></i>Quick Reply Templates (1-Click Insert)
+                      </span>
+                      <span class="text-[10px] text-slate-500">Click any template to auto-fill solution</span>
+                    </div>
+                    <div id="admQuickReplyTemplatesBar" class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="applyQuickReplyTemplate('student_reg')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-900 hover:text-brand-gold text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                        Student Registration
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('wallet_balance')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-900 hover:text-brand-gold text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                        Wallet Balance
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('admit_card')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-900 hover:text-brand-gold text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                        Admit Card
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('certificate_kyc')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-900 hover:text-brand-gold text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                        Certificate &amp; KYC
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('form_kit_approved')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-700 hover:text-white text-emerald-900 border border-emerald-200 font-bold text-[11px] transition cursor-pointer">
+                        Form / Kit Approved
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('will_call_shortly')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-700 hover:text-white text-sky-900 border border-sky-200 font-bold text-[11px] transition cursor-pointer">
+                        Will Call Shortly
+                      </button>
+                      <button type="button" onclick="applyQuickReplyTemplate('payment_verified')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-950 border border-amber-200 font-bold text-[11px] transition cursor-pointer">
+                        Payment Verified
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="admReplySolutionInput" class="block font-bold text-brand-950 mb-1.5">Type Solution / Reply (Visible in Centre Panel) *</label>
+                    <textarea id="admReplySolutionInput" rows="4" required placeholder="Write clear step-by-step solution or reply for the study centre..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input id="admReplyMarkApprovedCheck" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                      <span>Mark ticket as Approved / Solved upon submit</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="closeAdminSupportReplyBox()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs cursor-pointer">
+                        Cancel
+                      </button>
+                      <button type="submit" class="px-6 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane"></i> Submit
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Message Board Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3 w-14">Sl No.</th>
+                      <th class="py-3 px-3">Ticket / Centre</th>
+                      <th class="py-3 px-3">Priority</th>
+                      <th class="py-3 px-3">Message</th>
+                      <th class="py-3 px-3">Date &amp; Time</th>
+                      <th class="py-3 px-3">Reply</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminSupportBoardTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1868,8 +2045,18 @@
                   <button type="button" onclick="switchCentrePanelView('notifications', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
                     <i class="fa-regular fa-bell w-4 text-center"></i> Notifications
                   </button>
+
                 </div>
               </div>
+
+              <!-- HEAD OFFICE SUPPORT (NEW TOP-LEVEL CENTRE MENU OPTION) -->
+              <button type="button" onclick="openCentreHeadOfficeSupport(this)" class="cp-nav-item w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center justify-between gap-2 transition cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <i class="fa-solid fa-headset text-brand-gold w-4 text-center"></i>
+                  <span>Head Office Support</span>
+                </span>
+                <span id="cpUnreadSupportBadge" class="hidden bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+              </button>
             </nav>
           </aside>
 
@@ -2063,6 +2250,64 @@
                     </thead>
                     <tbody id="cpAccountStatementTableBody" class="divide-y divide-slate-100"></tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- CENTRE HEAD OFFICE SUPPORT VIEW -->
+            <div id="cp-view-head-office-support" class="cp-workspace-panel hidden space-y-5 text-sm text-slate-800">
+              <!-- Top Notice / Alert Banner Inside Support -->
+              <div id="cpSupportTopNoticeBanner" class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-brand-gold/20 to-orange-500/15 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                <div class="flex items-start sm:items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0 shadow-2xs">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </span>
+                  <div>
+                    <span class="font-extrabold uppercase tracking-wider text-[10px] text-amber-800 block">Head Office Support Notice</span>
+                    <p id="cpSupportAlertText" class="font-semibold text-brand-950 leading-snug">
+                      Account cut-off: 5:30 PM daily • Include Student Reg. No. or Txn ID for faster resolution.
+                    </p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-mono font-bold bg-white/90 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-lg w-fit shrink-0">
+                  Live Desk
+                </span>
+              </div>
+
+              <!-- Header Card + Add New Support Button -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">CENTRE HELPDESK</span>
+                  <h4 class="font-display font-extrabold text-base text-brand-950">Head Office Support</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">View your submitted messages &amp; Head Office solutions, or raise a new support ticket.</p>
+                </div>
+                <div class="flex items-center gap-2.5 self-start sm:self-center">
+                  <span class="text-xs font-mono font-bold bg-brand-900 text-brand-gold px-3 py-1.5 rounded-xl w-fit" id="cpSupportCentreCodeBadge">NBCE0001</span>
+                  <button type="button" id="btnAddNewSupport" onclick="openNewSupportPopupModal()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-plus"></i> Add New Support
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search & Status Filter Bar + Submitted Messages List -->
+              <div class="space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                  <h5 class="font-display font-bold text-sm text-brand-950">Submitted Messages &amp; Head Office Solutions</h5>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <select id="cpSupStatusFilter" onchange="renderCentreSupportTicketsList()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none">
+                      <option value="All">All Status</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Assigned">Assigned</option>
+                      <option value="Approved">Approved</option>
+                    </select>
+                    <input id="cpSupSearchInput" type="text" onkeyup="renderCentreSupportTicketsList()" placeholder="Search Ticket ID (SUP-1002), subject or keyword..." class="px-3.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64">
+                  </div>
+                </div>
+
+                <!-- Tickets List with Progress Bar, Highlighted Solution, Copy/Print & Follow-up -->
+                <div id="cpSupportTicketsList" class="space-y-3"></div>
+              </div>
+            </div>
                 </div>
               </div>
             </div>
@@ -4065,6 +4310,71 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     </div>
   </div>
 
+  <!-- ADD NEW SUPPORT POPUP MODAL -->
+  <div id="cpNewSupportPopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-4 text-xs text-slate-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">CENTRE HELPDESK</span>
+          <h4 class="font-display font-extrabold text-lg text-brand-950">Add New Support</h4>
+        </div>
+        <button type="button" onclick="closeNewSupportPopupModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="centreSupportQueryForm" onsubmit="submitCentreSupportTicket(event)" class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cpSupCategorySelect" class="block font-bold text-slate-700 mb-1">Issue Category / Topic *</label>
+            <select id="cpSupCategorySelect" required onchange="syncSupportSubjectFromCategory()" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Student Registration &amp; Reg. No.">Student Registration &amp; Reg. No.</option>
+              <option value="Admit Card, Exam &amp; Result">Admit Card, Exam &amp; Result</option>
+              <option value="Certificate &amp; Marksheet Dispatch">Certificate &amp; Marksheet Dispatch</option>
+              <option value="Main Balance / SRB Balance / Refund">Main Balance / SRB Balance / Refund</option>
+              <option value="Franchise Profile / KYC / Centre Code">Franchise Profile / KYC / Centre Code</option>
+              <option value="Course / Syllabus / Kit Request">Course / Syllabus / Kit Request</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cpSupPrioritySelect" class="block font-bold text-slate-700 mb-1">Priority *</label>
+            <select id="cpSupPrioritySelect" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-semibold outline-none">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cpSupRefIdInput" class="block font-bold text-slate-700 mb-1">Reference ID / Reg. No. (Optional)</label>
+            <input id="cpSupRefIdInput" type="text" placeholder="Student Reg. No / Txn ID / Batch" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <div>
+            <label for="cpSupSubjectInput" class="block font-bold text-slate-700 mb-1">Short Subject *</label>
+            <input id="cpSupSubjectInput" type="text" required value="Student Registration &amp; Reg. No." placeholder="Brief summary of issue" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="cpSupMessageInput" class="block font-bold text-slate-700 mb-1">Describe Your Message / Problem *</label>
+          <textarea id="cpSupMessageInput" rows="3" required placeholder="Write your problem or message for NBCE Head Office..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeNewSupportPopupModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" onclick="submitCentreSupportTicket(event)" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i> Send to Head Office
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
@@ -4231,6 +4541,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           alert('This Employee account is currently Inactive!');
           return;
         }
+        recordStaffActionStatus(matchedEmp, 'Portal Login', `Logged into NBCE Employee Portal (${matchedEmp.empId})`);
         renderEmployeeDashboardView(matchedEmp);
       }
 
@@ -4576,7 +4887,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       'employee-add': ['Employee', 'Add New Employee'],
       'employee-view': ['Employee', 'View Employee'],
       'employee-performance': ['Employee', 'Performance'],
-      'employee-action': ['Employee', 'Employee Action']
+      'employee-action': ['Employee', 'Employee Action'],
+      'staff-action-status': ['Employee', 'Staff Action Status'],
+      'admin-support': ['Support', 'NBCE MESSAGE BOARD']
     };
 
     function toggleAdminAccordion(accId) {
@@ -4713,6 +5026,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         }
         if (key === 'employee-action') {
           if (typeof renderEmployeeActionTable === 'function') renderEmployeeActionTable();
+        }
+        if (key === 'staff-action-status') {
+          if (typeof renderStaffActionStatusTable === 'function') renderStaffActionStatusTable();
+        }
+        if (key === 'admin-support') {
+          if (typeof renderAdminSupportBoard === 'function') renderAdminSupportBoard();
         }
       } catch (err) {
         console.error('openAdminWorkspace error:', err);
@@ -5963,7 +6282,31 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       await refreshDashboardData();
     }
 
-    function toggleCpSubmenu(subId, btnEl) {
+        function collapseAllCentreSidebarMenus() {
+      const aside = document.querySelector('#centreDashboard aside');
+      if (!aside) return;
+      const menuIds = [
+        'cp-sec-main',
+        'cp-sub-courses',
+        'cp-sub-students',
+        'cp-sub-classes',
+        'cp-sub-exam',
+        'cp-sub-cert',
+        'cp-sec-account',
+        'cp-sec-finance',
+        'cp-sub-fees',
+        'cp-sub-payments'
+      ];
+      menuIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      aside.querySelectorAll('button .fa-chevron-down').forEach(chev => {
+        chev.classList.remove('rotate-180');
+      });
+    }
+
+function toggleCpSubmenu(subId, btnEl) {
       const sub = document.getElementById(subId);
       if (sub) sub.classList.toggle('hidden');
       const chev = btnEl?.querySelector('.fa-chevron-down');
@@ -6826,6 +7169,26 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     const NBCE_WHATSAPP_INSTANCE_ID = '6B178CBB43FA9';
     const NBCE_WHATSAPP_ACCESS_TOKEN = '6b16bb40d6d64';
 
+    function showWhatsappDeliveryNotice(statusText, isSuccess = true) {
+      try {
+        let banner = document.getElementById('nbceWhatsappToastBanner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'nbceWhatsappToastBanner';
+          banner.className = 'fixed bottom-5 right-5 z-[9999] max-w-md px-4 py-3 rounded-xl shadow-2xl border text-xs font-bold flex items-start gap-2.5 no-print';
+          document.body.appendChild(banner);
+        }
+        banner.className = isSuccess
+          ? 'fixed bottom-5 right-5 z-[9999] max-w-md px-4 py-3 rounded-xl shadow-2xl border bg-emerald-950 border-emerald-400 text-emerald-100 text-xs font-bold flex items-start gap-2.5 no-print'
+          : 'fixed bottom-5 right-5 z-[9999] max-w-md px-4 py-3 rounded-xl shadow-2xl border bg-amber-950 border-amber-400 text-amber-100 text-xs font-bold flex items-start gap-2.5 no-print';
+        banner.innerHTML = `<i class="fa-brands fa-whatsapp text-base mt-0.5 shrink-0"></i><span>${escapeProfileAttr(statusText)}</span>`;
+        clearTimeout(window.__nbceWaToastTimer);
+        window.__nbceWaToastTimer = setTimeout(() => {
+          banner.remove();
+        }, 7000);
+      } catch (e) {}
+    }
+
     async function sendStudentCredentialsViaWhatsappApi(phoneRaw, messageBody) {
       const digits = String(phoneRaw || '').replace(/[^0-9]/g, '');
       if (!digits || !messageBody) return { ok: false, reason: 'missing_data' };
@@ -6839,6 +7202,15 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         access_token: NBCE_WHATSAPP_ACCESS_TOKEN
       };
 
+      const params = new URLSearchParams({
+        number: formattedNumber,
+        type: 'text',
+        message: messageBody,
+        instance_id: NBCE_WHATSAPP_INSTANCE_ID,
+        access_token: NBCE_WHATSAPP_ACCESS_TOKEN
+      });
+
+      // Attempt 1: Standard JSON POST
       try {
         const res = await fetch(NBCE_WHATSAPP_API_URL, {
           method: 'POST',
@@ -6846,10 +7218,44 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           body: JSON.stringify(payload)
         });
         const textResp = await res.text().catch(() => '');
-        return { ok: res.ok, status: res.status, response: textResp };
-      } catch (err) {
-        console.warn('WhatsApp API POST note:', err);
-        return { ok: false, error: String(err || '') };
+        console.log('WhatsApp POST JSON response:', res.status, textResp);
+        if (res.ok) {
+          showWhatsappDeliveryNotice(`WhatsApp message sent to +${formattedNumber}`, true);
+          return { ok: true, status: res.status, response: textResp };
+        }
+      } catch (errJson) {
+        console.warn('WhatsApp POST JSON failed (likely CORS/network):', errJson);
+      }
+
+      // Attempt 2: Form URL-Encoded POST (avoids CORS preflight on some PHP/Laravel gateways)
+      try {
+        const resForm = await fetch(NBCE_WHATSAPP_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: params.toString()
+        });
+        const textForm = await resForm.text().catch(() => '');
+        console.log('WhatsApp POST Form response:', resForm.status, textForm);
+        if (resForm.ok) {
+          showWhatsappDeliveryNotice(`WhatsApp message sent to +${formattedNumber}`, true);
+          return { ok: true, status: resForm.status, response: textForm };
+        }
+      } catch (errForm) {
+        console.warn('WhatsApp POST Form failed:', errForm);
+      }
+
+      // Attempt 3: Direct GET / no-cors fallback so request still reaches gateway even if CORS blocks reading response
+      try {
+        await fetch(`${NBCE_WHATSAPP_API_URL}?${params.toString()}`, {
+          method: 'GET',
+          mode: 'no-cors'
+        });
+        showWhatsappDeliveryNotice(`WhatsApp API request dispatched to +${formattedNumber}`, true);
+        return { ok: true, mode: 'no-cors-get' };
+      } catch (errGet) {
+        console.warn('WhatsApp GET fallback error:', errGet);
+        showWhatsappDeliveryNotice(`WhatsApp request error for +${formattedNumber}. Check API/CORS.`, false);
+        return { ok: false, error: String(errGet || '') };
       }
     }
 
@@ -7447,6 +7853,10 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     }
 
     function switchCentrePanelView(viewKey, btnEl) {
+      if (viewKey === 'dashboard') {
+        collapseAllCentreSidebarMenus();
+      }
+
       if (btnEl) {
         document.querySelectorAll('.cp-nav-item').forEach(b => {
           b.classList.remove('bg-amber-50', 'text-orange-600', 'font-bold');
@@ -10596,6 +11006,57 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     let nbceEmployeesList = safeParseStorage('nbce_employees_list', []);
     let centreTeachersList = safeParseStorage('nbce_centre_teachers_list', []);
+    let staffActionStatusLogs = safeParseStorage('nbce_staff_action_status_logs', []);
+
+    function formatNowDateTimeStr() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      return `${dateStr} • ${timeStr}`;
+    }
+
+    function recordStaffActionStatus(empObj, actionName, actionDetails) {
+      const empId = empObj?.empId || empObj?.id || 'EMP-SYSTEM';
+      const empName = empObj?.name || 'Employee';
+      const designation = empObj?.designation || 'Staff';
+      const entry = {
+        id: 'SAL_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        empId,
+        empName,
+        designation,
+        action: String(actionName || 'Action'),
+        details: String(actionDetails || ''),
+        timestamp: formatNowDateTimeStr()
+      };
+      staffActionStatusLogs.unshift(entry);
+      localStorage.setItem('nbce_staff_action_status_logs', JSON.stringify(staffActionStatusLogs));
+      renderStaffActionStatusTable();
+    }
+
+    function renderStaffActionStatusTable() {
+      const tbody = document.getElementById('staffActionStatusTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('staffActionStatusSearch')?.value || '').trim().toLowerCase();
+      const rows = (staffActionStatusLogs || []).filter(item => {
+        if (!q) return true;
+        return `${item.empId || ''} ${item.empName || ''} ${item.designation || ''} ${item.action || ''} ${item.details || ''} ${item.timestamp || ''}`.toLowerCase().includes(q);
+      });
+
+      tbody.innerHTML = rows.length ? rows.map((r, i) => `
+        <tr class="text-xs align-middle">
+          <td class="py-2.5 px-3 font-bold text-slate-600">${i + 1}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-900">${escapeProfileAttr(r.empName || '-')}</div>
+            <div class="font-mono text-[11px] text-slate-500">${escapeProfileAttr(r.empId || '-')} • ${escapeProfileAttr(r.designation || '')}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="bg-amber-100 text-amber-950 text-xs px-2.5 py-0.5 rounded-full font-bold">${escapeProfileAttr(r.action || '-')}</span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeProfileAttr(r.details || '-')}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeProfileAttr(r.timestamp || '-')}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="py-5 px-3 text-xs text-slate-500 text-center">No staff action records recorded yet.</td></tr>`;
+    }
 
     function updateEmployeeBadgeCount() {
       const badge = document.getElementById('sideCntEmployees');
@@ -10690,12 +11151,1088 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
       e.target.reset();
       renderEmployeePermissionMatrix();
-      renderEmployeeDirectoryTable();
-      renderEmployeePerformanceTable();
-      renderEmployeeActionTable();
-      alert(`Employee Login Created!\nEmployee ID: ${empId}\nPassword: ${password}`);
     }
 
+    const NBCE_SUPPORT_QUICK_TEMPLATES = {
+      student_reg: 'Dear Centre, your student registration request has been verified. Please check the Registered Student list and share/download the registration details.',
+      wallet_balance: 'Dear Centre, your account/wallet balance & transaction entry have been reviewed by NBCE Accounts Desk. Please refresh your Account Statement.',
+      admit_card: 'Dear Centre, examination eligibility and admit card details have been updated. Please verify student attendance and exam status in the portal.',
+      certificate_kyc: 'Dear Centre, your KYC / certificate query has been noted by NBCE Head Office. Ensure all required documents are clear and up to date.'
+    };
+
+    let nbceSupportTickets = safeParseStorage('nbce_support_tickets_list', []);
+    let nbceSeenSupportReplies = safeParseStorage('nbce_seen_support_replies', {});
+    const nbceSupportChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nbce_support_live_channel') : null;
+
+    function broadcastSupportTicketsUpdate() {
+      if (nbceSupportChannel) {
+        try {
+          nbceSupportChannel.postMessage({ type: 'SUPPORT_TICKETS_UPDATED', tickets: nbceSupportTickets, ts: Date.now() });
+        } catch (err) {}
+      }
+    }
+
+    if (nbceSupportChannel) {
+      nbceSupportChannel.onmessage = (ev) => {
+        if (ev && ev.data && ev.data.type === 'SUPPORT_TICKETS_UPDATED' && Array.isArray(ev.data.tickets)) {
+          nbceSupportTickets = ev.data.tickets.map(normalizeSupportTicketItem);
+          if (document.getElementById('adminSupportBoardTableBody')) {
+            renderAdminSupportBoard();
+          }
+          if (document.getElementById('cpSupportTicketsList')) {
+            renderCentreSupportTicketsList();
+          }
+        }
+      };
+    }
+
+    function syncSupportSubjectFromCategory() {
+      const catEl = document.getElementById('cpSupCategorySelect');
+      const subjEl = document.getElementById('cpSupSubjectInput');
+      if (!catEl || !subjEl) return;
+      if (!subjEl.value.trim() || subjEl.dataset.autoSynced === '1') {
+        subjEl.value = catEl.value;
+        subjEl.dataset.autoSynced = '1';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const subjEl = document.getElementById('cpSupSubjectInput');
+      if (subjEl) {
+        subjEl.dataset.autoSynced = '1';
+        subjEl.addEventListener('input', () => { subjEl.dataset.autoSynced = '0'; });
+      }
+    });
+
+    function generateNextSupportTicketId() {
+      let maxNum = 1001;
+      (nbceSupportTickets || []).forEach(t => {
+        const m = String(t?.ticketId || t?.id || '').match(/SUP[-_]?(\d+)/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return 'SUP-' + String(maxNum + 1);
+    }
+
+    function normalizeSupportTicketItem(t) {
+      const ticketId = t.ticketId || (String(t.id || '').startsWith('SUP_') ? 'SUP-' + String(t.id).replace(/^SUP_/, '').slice(-4) : generateNextSupportTicketId());
+      const priority = ['Normal', 'High', 'Urgent'].includes(t.priority) ? t.priority : 'Normal';
+      return {
+        ...t,
+        ticketId,
+        category: t.category || 'Student Registration & Reg. No.',
+        referenceId: t.referenceId || '',
+        priority,
+        status: t.status || 'Pending',
+        assignedTo: t.assignedTo || '',
+        repliedBy: t.repliedBy || 'NBCE Head Office',
+        replyText: t.replyText || '',
+        repliedAt: t.repliedAt || '',
+        followUps: Array.isArray(t.followUps) ? t.followUps : []
+      };
+    }
+
+    nbceSupportTickets = (nbceSupportTickets || []).map(normalizeSupportTicketItem);
+
+    async function syncSupportTicketToSupabase(ticketObj) {
+      try {
+        if (!ticketObj || !db) return;
+        const payload = {
+          ticket_id: ticketObj.ticketId,
+          centre_code: ticketObj.centreCode,
+          centre_name: ticketObj.centreName || '',
+          category: ticketObj.category || '',
+          reference_id: ticketObj.referenceId || '',
+          priority: ticketObj.priority || 'Normal',
+          subject: ticketObj.subject || '',
+          message: ticketObj.message || '',
+          status: ticketObj.status || 'Pending',
+          assigned_to: ticketObj.assignedTo || '',
+          replied_by: ticketObj.repliedBy || 'NBCE Head Office',
+          reply_text: ticketObj.replyText || '',
+          replied_at: ticketObj.repliedAt || '',
+          follow_ups: ticketObj.followUps || [],
+          created_at_label: ticketObj.createdAt || ''
+        };
+        await db.from('support_tickets').upsert(payload, { onConflict: 'ticket_id' });
+      } catch (err) {}
+    }
+
+    async function loadSupportTicketsFromSupabase() {
+      try {
+        if (!db) return;
+        const { data, error } = await db.from('support_tickets').select('*').order('id', { ascending: false });
+        if (error || !Array.isArray(data) || !data.length) return;
+        const byTicket = new Map((nbceSupportTickets || []).map(x => [String(x.ticketId), x]));
+        data.forEach(row => {
+          const tid = String(row.ticket_id || '').trim();
+          if (!tid) return;
+          const mapped = normalizeSupportTicketItem({
+            id: 'SUP_' + tid.replace(/[^0-9]/g, ''),
+            ticketId: tid,
+            centreCode: row.centre_code || 'NBCE0001',
+            centreName: row.centre_name || '',
+            category: row.category || row.subject || 'Student Registration & Reg. No.',
+            referenceId: row.reference_id || '',
+            priority: row.priority || 'Normal',
+            subject: row.subject || 'Support Query',
+            message: row.message || '',
+            status: row.status || 'Pending',
+            assignedTo: row.assigned_to || '',
+            repliedBy: row.replied_by || 'NBCE Head Office',
+            replyText: row.reply_text || '',
+            repliedAt: row.replied_at || '',
+            followUps: Array.isArray(row.follow_ups) ? row.follow_ups : [],
+            createdAt: row.created_at_label || formatNowDateTimeStr()
+          });
+          byTicket.set(tid, mapped);
+        });
+        nbceSupportTickets = Array.from(byTicket.values());
+        saveNbceSupportTickets();
+        renderAdminSupportBoard();
+        renderCentreSupportTicketsList();
+        updateCentreUnreadSupportBadge();
+      } catch (err) {}
+    }
+
+    function saveNbceSupportTickets() {
+      localStorage.setItem('nbce_support_tickets_list', JSON.stringify(nbceSupportTickets));
+      broadcastSupportTicketsUpdate();
+      if (typeof updateCentreUnreadSupportBadge === 'function') {
+        updateCentreUnreadSupportBadge();
+      }
+    }
+
+    function getActiveCentreCodeForSupport() {
+      const pill = document.getElementById('centrePanelCodePill')?.textContent?.trim();
+      return (pill || 'NBCE0001').toUpperCase();
+    }
+
+    function getUnreadReplyCountForCentre(centreCode) {
+      const cNorm = String(centreCode || 'NBCE0001').toUpperCase();
+      return (nbceSupportTickets || []).filter(t => {
+        if (String(t.centreCode || '').toUpperCase() !== cNorm) return false;
+        if (!t.replyText || !String(t.replyText).trim()) return false;
+        const seenStamp = nbceSeenSupportReplies[String(t.ticketId || t.id)];
+        return seenStamp !== `${t.replyText}::${t.repliedAt || ''}`;
+      }).length;
+    }
+
+    function saveSupportTickets() {
+      saveNbceSupportTickets();
+      if (typeof syncSupportTicketToSupabase === 'function' && Array.isArray(nbceSupportTickets) && nbceSupportTickets.length) {
+        syncSupportTicketToSupabase(nbceSupportTickets[0]);
+      }
+    }
+
+    function saveSupportSeenReplies() {
+      localStorage.setItem('nbce_seen_support_replies', JSON.stringify(nbceSeenSupportReplies || {}));
+    }
+
+    function getActiveCentreNameForSupport(cCode) {
+      const infoText = document.getElementById('cpActiveCentreInfo')?.textContent?.trim() || '';
+      if (infoText && infoText !== cCode) {
+        return infoText.split('•')[0].trim();
+      }
+      return cCode || 'NBCE Study Centre';
+    }
+
+    function markCentreRepliesAsRead(centreCode) {
+      const cNorm = String(centreCode || 'NBCE0001').toUpperCase();
+      let changed = false;
+      (nbceSupportTickets || []).forEach(t => {
+        if (String(t.centreCode || '').toUpperCase() === cNorm && t.replyText && String(t.replyText).trim()) {
+          const key = String(t.ticketId || t.id);
+          const stamp = `${t.replyText}::${t.repliedAt || ''}`;
+          if (nbceSeenSupportReplies[key] !== stamp) {
+            nbceSeenSupportReplies[key] = stamp;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        saveSupportSeenReplies();
+        updateCentreSupportUnreadBadge(cNorm);
+      }
+    }
+
+    function updateCentreSupportUnreadBadge(centreCode) {
+      const badge = document.getElementById('cpUnreadSupportBadge');
+      if (!badge) return;
+      const cNorm = String(centreCode || getActiveCentreCodeForSupport() || 'NBCE0001').toUpperCase();
+      const cnt = (nbceSupportTickets || []).filter(t => {
+        if (String(t.centreCode || '').toUpperCase() !== cNorm) return false;
+        if (!t.replyText || !String(t.replyText).trim()) return false;
+        const key = String(t.ticketId || t.id);
+        const stamp = `${t.replyText}::${t.repliedAt || ''}`;
+        return nbceSeenSupportReplies[key] !== stamp;
+      }).length;
+      if (cnt > 0) {
+        badge.textContent = String(cnt);
+        badge.classList.remove('hidden');
+      } else {
+        badge.textContent = '0';
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getSupportProgressStage(ticket) {
+      const st = String(ticket.status || 'Pending').toLowerCase();
+      const hasReply = Boolean(ticket.replyText && String(ticket.replyText).trim());
+      if (st === 'approved' || hasReply) {
+        return { step: 3, label: 'Replied / Approved', pct: 100 };
+      }
+      if (st === 'assigned') {
+        return { step: 2, label: 'Assigned to Desk', pct: 65 };
+      }
+      return { step: 1, label: 'Pending Review', pct: 30 };
+    }
+
+    function renderSupportTicketProgressBar(ticket) {
+      const prog = getSupportProgressStage(ticket);
+      const s1Active = prog.step >= 1;
+      const s2Active = prog.step >= 2;
+      const s3Active = prog.step >= 3;
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-slate-600">Ticket Progress Stage</span>
+            <span class="${prog.step === 3 ? 'text-emerald-700' : prog.step === 2 ? 'text-sky-700' : 'text-amber-700'}">${prog.label}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${prog.step === 3 ? 'bg-emerald-500' : prog.step === 2 ? 'bg-sky-500' : 'bg-amber-500'} transition-all duration-300" style="width: ${prog.pct}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-[10px] font-bold pt-0.5">
+            <div class="${s1Active ? 'text-amber-800' : 'text-slate-400'}"><i class="fa-solid ${s1Active ? 'fa-circle-check text-amber-600' : 'fa-circle'} mr-1"></i>1. Pending</div>
+            <div class="${s2Active ? 'text-sky-800' : 'text-slate-400'} text-center"><i class="fa-solid ${s2Active ? 'fa-circle-check text-sky-600' : 'fa-circle'} mr-1"></i>2. Assigned</div>
+            <div class="${s3Active ? 'text-emerald-800' : 'text-slate-400'} text-right"><i class="fa-solid ${s3Active ? 'fa-circle-check text-emerald-600' : 'fa-circle'} mr-1"></i>3. Replied / Approved</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openNewSupportPopupModal() {
+      const modal = document.getElementById('cpNewSupportPopupModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const catEl = document.getElementById('cpSupCategorySelect');
+      const subjEl = document.getElementById('cpSupSubjectInput');
+      if (catEl && subjEl && (!subjEl.value.trim() || subjEl.dataset.autoSynced === '1')) {
+        subjEl.value = catEl.value;
+        subjEl.dataset.autoSynced = '1';
+      }
+      setTimeout(() => {
+        document.getElementById('cpSupMessageInput')?.focus();
+      }, 50);
+    }
+
+    function closeNewSupportPopupModal() {
+      const modal = document.getElementById('cpNewSupportPopupModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openCentreHeadOfficeSupport(btnEl) {
+      if (typeof centreKycFormExpanded !== 'undefined') centreKycFormExpanded = false;
+      document.querySelectorAll('.cp-nav-item').forEach(b => {
+        b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
+        b.classList.add('text-slate-300', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('text-slate-300', 'font-medium');
+        btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
+      }
+      const cCode = getActiveCentreCodeForSupport();
+      if (document.getElementById('cpActiveHeading')) {
+        document.getElementById('cpActiveHeading').textContent = 'Head Office Support';
+      }
+      if (document.getElementById('cpSupportCentreCodeBadge')) {
+        document.getElementById('cpSupportCentreCodeBadge').textContent = cCode;
+      }
+      // Hide top KPI / balance / student cards inside Head Office Support view
+      const kpiRow = document.getElementById('cpKpiCardsRow');
+      if (kpiRow) {
+        kpiRow.classList.add('hidden');
+        kpiRow.style.display = 'none';
+      }
+      document.querySelectorAll('.cp-workspace-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      });
+      const panel = document.getElementById('cp-view-head-office-support');
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.style.setProperty('display', 'block', 'important');
+      }
+      markCentreRepliesAsRead(cCode);
+      renderCentreSupportTicketsList();
+    }
+
+    function submitCentreSupportTicket(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const cat = document.getElementById('cpSupCategorySelect')?.value || 'Other';
+      const refId = (document.getElementById('cpSupRefIdInput')?.value || '').trim();
+      const rawSubj = (document.getElementById('cpSupSubjectInput')?.value || '').trim();
+      const msg = (document.getElementById('cpSupMessageInput')?.value || '').trim();
+      const prio = document.getElementById('cpSupPrioritySelect')?.value || 'Normal';
+
+      if (!msg) {
+        alert('Please describe your message or problem before sending to Head Office.');
+        document.getElementById('cpSupMessageInput')?.focus();
+        return;
+      }
+
+      const subj = rawSubj || cat || 'Other Query';
+      const cCode = (typeof getActiveCentreCodeForSupport === 'function' ? getActiveCentreCodeForSupport() : '') ||
+                    (document.getElementById('centrePanelCodePill')?.textContent?.trim()) ||
+                    'NBCE0001';
+      const cName = (typeof getActiveCentreNameForSupport === 'function' ? getActiveCentreNameForSupport(cCode) : '') ||
+                    'NBCE Study Centre';
+      const nowStr = (typeof formatNowDateTimeStr === 'function' ? formatNowDateTimeStr() : '') ||
+                     new Date().toLocaleString('en-IN');
+
+      if (!Array.isArray(nbceSupportTickets)) {
+        nbceSupportTickets = [];
+      }
+
+      const nextTicket = normalizeSupportTicketItem({
+        id: 'SUP_ITEM_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        ticketId: generateNextSupportTicketId(),
+        centreCode: cCode,
+        centreName: cName,
+        category: cat,
+        referenceId: refId,
+        refId: refId,
+        subject: subj,
+        message: msg,
+        priority: prio,
+        status: 'Pending',
+        assignedTo: '',
+        createdAt: nowStr,
+        replyText: '',
+        repliedAt: '',
+        followUpText: '',
+        followUpAt: ''
+      });
+
+      nbceSupportTickets.unshift(nextTicket);
+      if (typeof saveSupportTickets === 'function') {
+        saveSupportTickets();
+      } else {
+        localStorage.setItem('nbce_support_tickets_list', JSON.stringify(nbceSupportTickets));
+      }
+
+      if (document.getElementById('cpSupRefIdInput')) document.getElementById('cpSupRefIdInput').value = '';
+      if (document.getElementById('cpSupMessageInput')) document.getElementById('cpSupMessageInput').value = '';
+      if (document.getElementById('cpSupSubjectInput')) {
+        document.getElementById('cpSupSubjectInput').value = cat;
+        document.getElementById('cpSupSubjectInput').dataset.autoSynced = '1';
+      }
+      if (document.getElementById('cpSupPrioritySelect')) document.getElementById('cpSupPrioritySelect').value = 'Normal';
+
+      const stFilt = document.getElementById('cpSupStatusFilter');
+      if (stFilt && stFilt.value !== 'All' && stFilt.value !== 'Pending') {
+        stFilt.value = 'All';
+      }
+
+      renderCentreSupportTicketsList();
+      if (document.getElementById('adminSupportBoardTableBody')) {
+        renderAdminSupportBoard();
+      }
+      closeNewSupportPopupModal();
+      alert(`Support Ticket ${nextTicket.ticketId} submitted to NBCE Head Office!`);
+    }
+
+    function toggleCentreFollowUpBox(ticketId) {
+      const box = document.getElementById(`cpFollowUpBox_${ticketId}`);
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById(`cpFollowUpInput_${ticketId}`)?.focus();
+      }
+    }
+
+    function submitCentreSupportFollowUp(e, ticketId) {
+      e.preventDefault();
+      const inputEl = document.getElementById(`cpFollowUpInput_${ticketId}`);
+      const followText = (inputEl?.value || '').trim();
+      if (!followText) return;
+
+      const nowStr = formatNowDateTimeStr();
+      nbceSupportTickets = (nbceSupportTickets || []).map(item => {
+        if (String(item.id) === String(ticketId) || String(item.ticketId) === String(ticketId)) {
+          const prevFollow = item.followUpText ? `${item.followUpText}
+[${nowStr}] ${followText}` : `[${nowStr}] ${followText}`;
+          return {
+            ...item,
+            status: 'Assigned',
+            followUpText: prevFollow,
+            followUpAt: nowStr
+          };
+        }
+        return item;
+      });
+
+      saveSupportTickets();
+      renderCentreSupportTicketsList();
+      if (document.getElementById('adminSupportBoardTableBody')) {
+        renderAdminSupportBoard();
+      }
+      alert('Follow-up sent to Head Office! Ticket status updated to Assigned.');
+    }
+
+    function copySupportSolutionText(ticketId) {
+      const t = (nbceSupportTickets || []).find(item => String(item.id) === String(ticketId) || String(item.ticketId) === String(ticketId));
+      if (!t || !t.replyText) return;
+      const copyPayload = `Ticket ID: ${t.ticketId || t.id}
+Category: ${t.category || ''}
+Subject: ${t.subject || ''}
+Head Office Solution: ${t.replyText}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyPayload).then(() => {
+          alert('Head Office Solution copied to clipboard!');
+        }).catch(() => {
+          prompt('Copy Solution:', copyPayload);
+        });
+      } else {
+        prompt('Copy Solution:', copyPayload);
+      }
+    }
+
+    function printSupportSolutionTicket(ticketId) {
+      const t = (nbceSupportTickets || []).find(item => String(item.id) === String(ticketId) || String(item.ticketId) === String(ticketId));
+      if (!t) return;
+      const win = window.open('', '_blank', 'width=720,height=600');
+      if (!win) {
+        window.print();
+        return;
+      }
+      const doc = win.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><title>Support Solution</title></head><body style="font-family:Arial,sans-serif;padding:24px;color:#0f172a;line-height:1.5;">');
+      doc.write('<h2 style="margin:0 0 8px 0;color:#0b1d3a;">NBCE Head Office Support Solution</h2>');
+      doc.write(`<div style="font-size:12px;color:#475569;margin-bottom:10px;">Ticket ID: <strong>${escapeProfileAttr(t.ticketId || t.id)}</strong> | Centre: <strong>${escapeProfileAttr(t.centreCode || '')}</strong> | Status: <strong>${escapeProfileAttr(t.status || 'Pending')}</strong></div>`);
+      doc.write(`<div style="border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:14px;background:#f8fafc;"><div><strong>Category:</strong> ${escapeProfileAttr(t.category || 'General')}</div><div><strong>Subject:</strong> ${escapeProfileAttr(t.subject || '')}</div><p style="margin-top:8px;">${escapeProfileAttr(t.message || '')}</p></div>`);
+      doc.write(`<div style="border:2px solid #10b981;border-radius:12px;padding:16px;background:#ecfdf5;"><strong>Head Office Solution (${escapeProfileAttr(t.repliedAt || 'Replied')}):</strong><p style="margin-top:8px;">${escapeProfileAttr(t.replyText || 'No solution added yet.')}</p></div>`);
+      doc.write('</body></html>');
+      doc.close();
+      win.focus();
+      win.print();
+    }
+
+    function renderCentreSupportTicketsList() {
+      const box = document.getElementById('cpSupportTicketsList');
+      if (!box) return;
+      const cCode = getActiveCentreCodeForSupport();
+      const stFilter = document.getElementById('cpSupStatusFilter')?.value || 'All';
+      const searchQ = (document.getElementById('cpSupSearchInput')?.value || '').trim().toLowerCase();
+
+      const mine = (nbceSupportTickets || []).map(normalizeSupportTicketItem).filter(t => {
+        if (String(t.centreCode || '').toUpperCase() !== cCode) return false;
+        if (stFilter !== 'All' && String(t.status || 'Pending') !== stFilter) return false;
+        if (!searchQ) return true;
+        const rVal = t.referenceId || t.refId || '';
+        const hay = `${t.ticketId || ''} ${t.category || ''} ${rVal} ${t.subject || ''} ${t.message || ''} ${t.replyText || ''} ${t.followUpText || ''}`.toLowerCase();
+        return hay.includes(searchQ);
+      });
+
+      updateCentreSupportUnreadBadge(cCode);
+
+      if (!mine.length) {
+        box.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">No support tickets match your current filter. Submit a new query above to contact NBCE Head Office.</div>`;
+        return;
+      }
+
+      box.innerHTML = mine.map(t => {
+        const prio = t.priority || 'Normal';
+        const prioBadge = prio === 'Urgent'
+          ? 'bg-red-100 text-red-800 border-red-200'
+          : prio === 'High'
+          ? 'bg-orange-100 text-orange-800 border-orange-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+        const st = t.status || 'Pending';
+        const stBadge = st === 'Approved'
+          ? 'bg-emerald-100 text-emerald-800'
+          : st === 'Assigned'
+          ? 'bg-sky-100 text-sky-800'
+          : 'bg-amber-100 text-amber-800';
+
+        const rVal = t.referenceId || t.refId || '';
+        const hasSolution = Boolean(t.replyText && String(t.replyText).trim());
+        const solutionHtml = hasSolution
+          ? `
+            <div class="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> Head Office Solution
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="copySupportSolutionText('${t.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-[11px] cursor-pointer">
+                    <i class="fa-regular fa-copy mr-1"></i>Copy
+                  </button>
+                  <button type="button" onclick="printSupportSolutionTicket('${t.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-[11px] cursor-pointer">
+                    <i class="fa-solid fa-print mr-1"></i>Print
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-800 leading-relaxed whitespace-pre-line font-medium">${escapeProfileAttr(t.replyText)}</p>
+              <p class="text-[10px] font-mono text-emerald-800">Replied at: ${escapeProfileAttr(t.repliedAt || '')}</p>
+            </div>
+          `
+          : `
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+              <i class="fa-solid fa-clock text-amber-600"></i>
+              <span>Awaiting Head Office solution...</span>
+            </div>
+          `;
+
+        const followUpHistoryHtml = t.followUpText
+          ? `
+            <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800 block">Centre Follow-up Notes</span>
+              <p class="text-xs text-slate-800 whitespace-pre-line">${escapeProfileAttr(t.followUpText)}</p>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-extrabold bg-brand-900 text-brand-gold px-2.5 py-1 rounded-lg">${escapeProfileAttr(t.ticketId || t.id)}</span>
+                <span class="font-bold bg-slate-100 text-brand-950 px-2.5 py-1 rounded-lg">${escapeProfileAttr(t.category || 'General')}</span>
+                ${rVal ? `<span class="font-mono font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-lg">Ref: ${escapeProfileAttr(rVal)}</span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full font-bold border ${prioBadge}">${escapeProfileAttr(prio)}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold ${stBadge}">${escapeProfileAttr(st)}</span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-500">${escapeProfileAttr(t.createdAt || '')}</span>
+            </div>
+
+            <div>
+              <p class="font-extrabold text-sm text-brand-950">${escapeProfileAttr(t.subject || '')}</p>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed whitespace-pre-line">${escapeProfileAttr(t.message || '')}</p>
+            </div>
+
+            ${renderSupportTicketProgressBar(t)}
+            ${solutionHtml}
+            ${followUpHistoryHtml}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" onclick="toggleCentreFollowUpBox('${t.id}')" class="px-3.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[11px] cursor-pointer inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-right"></i> Still Not Solved / Follow-up
+              </button>
+            </div>
+
+            <form id="cpFollowUpBox_${t.id}" onsubmit="submitCentreSupportFollowUp(event, '${t.id}')" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2">
+              <label class="block font-bold text-slate-800">Send Follow-up Update to Head Office *</label>
+              <textarea id="cpFollowUpInput_${t.id}" rows="2" required placeholder="Explain what is still pending or provide updated details..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="toggleCentreFollowUpBox('${t.id}')" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] cursor-pointer">Cancel</button>
+                <button type="submit" class="px-4 py-1 rounded-lg bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-[11px] cursor-pointer">Send Follow-up</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminSupportReplyBox(ticketId) {
+      const targetKey = String(ticketId || '').trim();
+      const rawList = Array.isArray(nbceSupportTickets) ? nbceSupportTickets : [];
+      const foundRaw = rawList.find(
+        item => String(item.id || '') === targetKey || String(item.ticketId || '') === targetKey
+      );
+      if (!foundRaw) return;
+
+      const t = normalizeSupportTicketItem(foundRaw);
+      const replyBox = document.getElementById('adminSupportReplyBox');
+      if (!replyBox) return;
+
+      const canonicalKey = String(t.ticketId || t.id || targetKey);
+
+      nbceSupportTickets = rawList.map(item => {
+        const norm = normalizeSupportTicketItem(item);
+        const same = String(item.id || '') === targetKey ||
+                     String(item.ticketId || '') === targetKey ||
+                     String(norm.ticketId || '') === canonicalKey;
+        if (!same) return norm;
+        return {
+          ...norm,
+          id: norm.id || canonicalKey,
+          ticketId: norm.ticketId || canonicalKey,
+          status: (norm.status || 'Pending') === 'Pending' ? 'Assigned' : norm.status
+        };
+      });
+
+      saveNbceSupportTickets();
+      renderAdminSupportBoard();
+
+      const rVal = t.referenceId || t.refId || '';
+      const idInput = document.getElementById('admReplyTicketId');
+      if (idInput) idInput.value = canonicalKey;
+      document.getElementById('admReplyBoxTitle').textContent = `Reply to ${canonicalKey} — ${t.centreName || t.centreCode || ''}`;
+      document.getElementById('admReplyCentreBadge').textContent = `${canonicalKey} • ${t.centreCode || 'NBCE0001'}`;
+      document.getElementById('admReplyDateTime').textContent = t.createdAt || '-';
+      document.getElementById('admReplyProblemSubject').textContent = `[${t.category || 'General'}${rVal ? ' | Ref: ' + rVal : ''}] ${t.subject || ''}`;
+      document.getElementById('admReplyProblemMessage').textContent = t.message || '';
+      document.getElementById('admReplySolutionInput').value = t.replyText || '';
+      document.getElementById('admReplyMarkApprovedCheck').checked = true;
+
+      replyBox.classList.remove('hidden');
+      replyBox.style.display = 'block';
+      replyBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => {
+        document.getElementById('admReplySolutionInput')?.focus();
+      }, 60);
+    }
+
+    function closeAdminSupportReplyBox() {
+      const replyBox = document.getElementById('adminSupportReplyBox');
+      if (replyBox) {
+        replyBox.classList.add('hidden');
+        replyBox.style.display = 'none';
+      }
+      const idInput = document.getElementById('admReplyTicketId');
+      if (idInput) idInput.value = '';
+    }
+
+    function submitAdminSupportSolution(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const tId = String(document.getElementById('admReplyTicketId')?.value || '').trim();
+      const sol = (document.getElementById('admReplySolutionInput')?.value || '').trim();
+      const markApp = Boolean(document.getElementById('admReplyMarkApprovedCheck')?.checked);
+
+      if (!sol) {
+        alert('Please type a solution or reply before submitting.');
+        document.getElementById('admReplySolutionInput')?.focus();
+        return;
+      }
+
+      if (!Array.isArray(nbceSupportTickets) || !nbceSupportTickets.length) {
+        nbceSupportTickets = safeParseStorage('nbce_support_tickets_list', []) || [];
+      }
+
+      const nowStr = (typeof formatNowDateTimeStr === 'function' ? formatNowDateTimeStr() : '') ||
+                     new Date().toLocaleString('en-IN');
+      let updatedItem = null;
+
+      nbceSupportTickets = nbceSupportTickets.map(item => {
+        const norm = normalizeSupportTicketItem(item);
+        const match = !tId ||
+                      String(item.id || '') === tId ||
+                      String(item.ticketId || '') === tId ||
+                      String(norm.ticketId || '') === tId ||
+                      String(norm.id || '') === tId;
+        if (match && !updatedItem) {
+          updatedItem = {
+            ...norm,
+            id: norm.id || norm.ticketId || tId || ('SUP_ITEM_' + Date.now()),
+            ticketId: norm.ticketId || tId || generateNextSupportTicketId(),
+            replyText: sol,
+            repliedBy: 'NBCE Head Office',
+            repliedAt: nowStr,
+            status: markApp ? 'Approved' : 'Assigned'
+          };
+          return updatedItem;
+        }
+        return norm;
+      });
+
+      saveNbceSupportTickets();
+      if (updatedItem && typeof syncSupportTicketToSupabase === 'function') {
+        syncSupportTicketToSupabase(updatedItem);
+      }
+
+      closeAdminSupportReplyBox();
+      renderAdminSupportBoard();
+      if (document.getElementById('cpSupportTicketsList')) {
+        renderCentreSupportTicketsList();
+      }
+      if (updatedItem && typeof updateCentreSupportUnreadBadge === 'function') {
+        updateCentreSupportUnreadBadge(updatedItem.centreCode);
+      }
+      alert('Solution sent to Study Centre!');
+    }
+
+    function assignAdminSupportTicket(ticketId) {
+      const targetKey = String(ticketId || '').trim();
+      const staffName = prompt('Assign ticket to Staff / Executive Name:', 'Head Office Support Desk');
+      if (staffName === null) return;
+      const cleanStaff = staffName.trim() || 'Head Office Support Desk';
+      let updatedItem = null;
+      nbceSupportTickets = (nbceSupportTickets || []).map(item => {
+        const norm = normalizeSupportTicketItem(item);
+        if (String(item.id || '') === targetKey || String(item.ticketId || '') === targetKey || String(norm.ticketId || '') === targetKey) {
+          updatedItem = {
+            ...norm,
+            assignedTo: cleanStaff,
+            status: norm.status === 'Approved' ? 'Approved' : 'Assigned'
+          };
+          return updatedItem;
+        }
+        return norm;
+      });
+      saveNbceSupportTickets();
+      if (updatedItem && typeof syncSupportTicketToSupabase === 'function') {
+        syncSupportTicketToSupabase(updatedItem);
+      }
+      renderAdminSupportBoard();
+      if (document.getElementById('cpSupportTicketsList')) {
+        renderCentreSupportTicketsList();
+      }
+    }
+
+    function toggleApproveAdminSupportTicket(ticketId) {
+      const targetKey = String(ticketId || '').trim();
+      const nowStr = (typeof formatNowDateTimeStr === 'function' ? formatNowDateTimeStr() : '') ||
+                     new Date().toLocaleString('en-IN');
+      let updatedItem = null;
+      nbceSupportTickets = (nbceSupportTickets || []).map(item => {
+        const norm = normalizeSupportTicketItem(item);
+        if (String(item.id || '') === targetKey || String(item.ticketId || '') === targetKey || String(norm.ticketId || '') === targetKey) {
+          const nextSt = norm.status === 'Approved' ? 'Assigned' : 'Approved';
+          updatedItem = {
+            ...norm,
+            status: nextSt,
+            repliedAt: norm.repliedAt || nowStr
+          };
+          return updatedItem;
+        }
+        return norm;
+      });
+      saveNbceSupportTickets();
+      if (updatedItem && typeof syncSupportTicketToSupabase === 'function') {
+        syncSupportTicketToSupabase(updatedItem);
+      }
+      renderAdminSupportBoard();
+      if (document.getElementById('cpSupportTicketsList')) {
+        renderCentreSupportTicketsList();
+      }
+    }
+
+    function deleteAdminSupportTicket(ticketId) {
+      const targetKey = String(ticketId || '').trim();
+      askAdminConfirm('Are you sure you want to delete this support ticket?', () => {
+        nbceSupportTickets = (nbceSupportTickets || []).filter(item => {
+          const norm = normalizeSupportTicketItem(item);
+          return String(item.id || '') !== targetKey &&
+                 String(item.ticketId || '') !== targetKey &&
+                 String(norm.ticketId || '') !== targetKey;
+        });
+        saveNbceSupportTickets();
+        renderAdminSupportBoard();
+        if (document.getElementById('cpSupportTicketsList')) {
+          renderCentreSupportTicketsList();
+        }
+      });
+    }
+
+    function formatSupportDateAndTimeSplit(dtStr) {
+      const raw = String(dtStr || '').trim();
+      if (!raw) return { datePart: '-', timePart: '' };
+      if (raw.includes('•')) {
+        const parts = raw.split('•');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join('•').trim() };
+      }
+      if (raw.includes(',')) {
+        const parts = raw.split(',');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join(',').trim() };
+      }
+      const m = raw.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+(.+)$/);
+      if (m) {
+        return { datePart: m[1].trim(), timePart: m[2].trim() };
+      }
+      const sp = raw.split(/\s+/);
+      if (sp.length > 3) {
+        return { datePart: sp.slice(0, 3).join(' '), timePart: sp.slice(3).join(' ') };
+      }
+      return { datePart: raw, timePart: '' };
+    }
+
+    function formatSupportDateAndTimeSplit(dtStr) {
+      const raw = String(dtStr || '').trim();
+      if (!raw) return { datePart: '-', timePart: '' };
+      if (raw.includes('•')) {
+        const parts = raw.split('•');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join('•').trim() };
+      }
+      if (raw.includes(',')) {
+        const parts = raw.split(',');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join(',').trim() };
+      }
+      const m = raw.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+(.+)$/);
+      if (m) {
+        return { datePart: m[1].trim(), timePart: m[2].trim() };
+      }
+      const sp = raw.split(/\s+/);
+      if (sp.length > 3) {
+        return { datePart: sp.slice(0, 3).join(' '), timePart: sp.slice(3).join(' ') };
+      }
+      return { datePart: raw, timePart: '' };
+    }
+
+    function capitalizeFirstLetterOnly(str) {
+      const s = String(str || '').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function formatSupportDateAndTimeSplit(dtStr) {
+      const raw = String(dtStr || '').trim();
+      if (!raw) return { datePart: '-', timePart: '' };
+      if (raw.includes('•')) {
+        const parts = raw.split('•');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join('•').trim() };
+      }
+      if (raw.includes(',')) {
+        const parts = raw.split(',');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join(',').trim() };
+      }
+      const m = raw.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+(.+)$/);
+      if (m) {
+        return { datePart: m[1].trim(), timePart: m[2].trim() };
+      }
+      const sp = raw.split(/\s+/);
+      if (sp.length > 3) {
+        return { datePart: sp.slice(0, 3).join(' '), timePart: sp.slice(3).join(' ') };
+      }
+      return { datePart: raw, timePart: '' };
+    }
+
+    function capitalizeFirstLetterOnly(str) {
+      const s = String(str || '').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function applyQuickReplyTemplate(tplKey) {
+      const ta = document.getElementById('admReplySolutionInput');
+      if (!ta) return;
+      const templates = {
+        student_reg: 'Student registration request has been reviewed. Please ensure SRB balance is available and student details match Aadhaar/ID proof.',
+        wallet_balance: 'Your payment / balance request has been checked by the Accounts Desk. Main / SRB balance will reflect shortly.',
+        admit_card: 'Hall ticket / Admit card eligibility is verified. Please check the Examination section in your Centre Dashboard.',
+        certificate_kyc: 'KYC & certificate verification is in progress at NBCE Head Office. Any missing document will be notified promptly.',
+        form_kit_approved: 'Order / Form / Kit request has been approved by Head Office. Dispatch details will be updated soon.',
+        will_call_shortly: 'Our support executive will call you shortly regarding this ticket.',
+        payment_verified: 'Payment transaction has been verified and credited to your Centre account.'
+      };
+      const chosen = templates[tplKey] || '';
+      if (chosen) {
+        ta.value = chosen;
+        ta.focus();
+      }
+    }
+
+    async function openCentrePanelDirectByCode(centreCodeRaw) {
+      const codeClean = String(centreCodeRaw || 'NBCE0001').trim().toUpperCase() || 'NBCE0001';
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('nbce_active_centre_code', codeClean);
+        }
+        const pill = document.getElementById('centrePanelCodePill');
+        if (pill) pill.textContent = codeClean;
+        const info = document.getElementById('cpActiveCentreInfo');
+        if (info) info.textContent = codeClean;
+        const badge = document.getElementById('cpSupportCentreCodeBadge');
+        if (badge) badge.textContent = codeClean;
+
+        const meta = roleMeta.centre || {
+          label: 'Centre Login',
+          title: 'Authorized Study Centre Dashboard',
+          subtitle: `Centre Code: ${codeClean} — Student Admissions & Centre Records`,
+          badgeClass: 'bg-amber-100 text-amber-950'
+        };
+
+        closeDesktopLoginMenu();
+        closeLoginModal();
+        document.getElementById('activeDashboardSection').classList.remove('hidden');
+        if (document.getElementById('publicHomepageWrapper')) {
+          document.getElementById('publicHomepageWrapper').classList.add('hidden');
+        }
+        document.getElementById('dashRoleBadge').textContent = meta.label;
+        document.getElementById('dashTitle').textContent = meta.title;
+        document.getElementById('dashSubtitle').textContent = `Centre Code: ${codeClean} — Student Admissions & Centre Records`;
+
+        ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard', 'employeeDashboard', 'teacherDashboard'].forEach(id => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
+        document.getElementById('centreDashboard')?.classList.remove('hidden');
+        if (typeof syncDashboardTopActionsForRole === 'function') {
+          syncDashboardTopActionsForRole('centre');
+        }
+        if (typeof refreshDashboardData === 'function') {
+          await refreshDashboardData();
+        }
+        if (typeof switchCentrePanelView === 'function') {
+          switchCentrePanelView('dashboard', document.querySelector('#centreDashboard .cp-nav-item'));
+        }
+        document.getElementById('activeDashboardSection')?.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        console.error('openCentrePanelDirectByCode error:', err);
+      }
+    }
+
+    function formatSupportDateAndTimeSplit(dtStr) {
+      const raw = String(dtStr || '').trim();
+      if (!raw) return { datePart: '-', timePart: '' };
+      if (raw.includes('•')) {
+        const parts = raw.split('•');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join('•').trim() };
+      }
+      if (raw.includes(',')) {
+        const parts = raw.split(',');
+        return { datePart: parts[0].trim(), timePart: parts.slice(1).join(',').trim() };
+      }
+      const m = raw.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+(.+)$/);
+      if (m) {
+        return { datePart: m[1].trim(), timePart: m[2].trim() };
+      }
+      const sp = raw.split(/\s+/);
+      if (sp.length > 3) {
+        return { datePart: sp.slice(0, 3).join(' '), timePart: sp.slice(3).join(' ') };
+      }
+      return { datePart: raw, timePart: '' };
+    }
+
+    function renderAdminSupportBoard() {
+      const tbody = document.getElementById('adminSupportBoardTableBody');
+      if (!tbody) return;
+      const storedRaw = safeParseStorage('nbce_support_tickets_list', null);
+      if (Array.isArray(storedRaw) && storedRaw.length > (nbceSupportTickets || []).length) {
+        nbceSupportTickets = storedRaw;
+      }
+      const all = (nbceSupportTickets || []).map(normalizeSupportTicketItem);
+
+      if (document.getElementById('supStatTotal')) {
+        document.getElementById('supStatTotal').textContent = String(all.length);
+        document.getElementById('supStatPending').textContent = String(all.filter(t => (t.status || 'Pending') === 'Pending').length);
+        document.getElementById('supStatAssigned').textContent = String(all.filter(t => t.status === 'Assigned').length);
+        document.getElementById('supStatApproved').textContent = String(all.filter(t => t.status === 'Approved').length);
+      }
+
+      const stFilter = document.getElementById('admSupStatusFilter')?.value || 'All';
+      const prFilter = document.getElementById('admSupPriorityFilter')?.value || 'All';
+      const q = (document.getElementById('admSupSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = all.filter(t => {
+        if (stFilter !== 'All' && String(t.status || 'Pending') !== stFilter) return false;
+        if (prFilter !== 'All' && String(t.priority || 'Normal') !== prFilter) return false;
+        if (!q) return true;
+        const rVal = t.referenceId || t.refId || '';
+        const hay = `${t.ticketId || ''} ${t.centreCode || ''} ${t.centreName || ''} ${t.category || ''} ${rVal} ${t.subject || ''} ${t.message || ''} ${t.replyText || ''} ${t.followUpText || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-xs text-slate-500">No support messages found matching your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((t, idx) => {
+        const prio = capitalizeFirstLetterOnly(t.priority || 'Normal');
+        const prioCls = prio === 'Urgent'
+          ? 'bg-red-100 text-red-800 border-red-200'
+          : prio === 'High'
+          ? 'bg-orange-100 text-orange-800 border-orange-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+        const st = capitalizeFirstLetterOnly(t.status || 'Pending');
+        const isAssigned = Boolean(t.assignedTo) || st === 'Assigned';
+        const isApproved = st === 'Approved';
+        const isRepliedAndApproved = Boolean((t.replyText || '').trim()) && isApproved;
+
+        const rVal = t.referenceId || t.refId || '';
+        const replyTextCap = capitalizeFirstLetterOnly(t.replyText || '');
+        const replySummary = replyTextCap
+          ? `<div class="space-y-1"><span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">Replied</span><p class="text-xs font-extrabold text-brand-950 whitespace-pre-line">${escapeProfileAttr(replyTextCap)}</p></div>`
+          : `<span class="text-xs font-extrabold text-slate-500 italic">No reply yet</span>`;
+
+        const followBadge = t.followUpText
+          ? `<div class="mt-1.5 p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-900"><strong>Follow-up:</strong> ${escapeProfileAttr(capitalizeFirstLetterOnly(t.followUpText))}</div>`
+          : '';
+
+        const assignBtnCls = isAssigned
+          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          : 'bg-sky-600 hover:bg-sky-700 text-white';
+
+        const replyBtnHtml = isRepliedAndApproved
+          ? ''
+          : `<button type="button" onclick="openAdminSupportReplyBox('${t.id}')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">
+               <i class="fa-solid fa-reply mr-1"></i>Reply
+             </button>`;
+
+        const actionCellHtml = isApproved
+          ? `<span class="text-emerald-600 font-extrabold text-xs">Approved</span>
+             <button type="button" onclick="deleteAdminSupportTicket('${t.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer" title="Delete">
+               <i class="fa-solid fa-trash"></i>
+             </button>`
+          : `<div class="flex flex-wrap gap-1">
+               ${replyBtnHtml}
+               <button type="button" onclick="assignAdminSupportTicket('${t.id}')" class="${assignBtnCls} font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">
+                 Assign
+               </button>
+               <button type="button" onclick="toggleApproveAdminSupportTicket('${t.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer">
+                 Approve
+               </button>
+               <button type="button" onclick="deleteAdminSupportTicket('${t.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] px-2 py-1 rounded-lg cursor-pointer" title="Delete">
+                 <i class="fa-solid fa-trash"></i>
+               </button>
+             </div>`;
+
+        const catStr = capitalizeFirstLetterOnly(t.category || 'General');
+        const subjStr = capitalizeFirstLetterOnly(t.subject || '');
+        const showSubjectLine = subjStr && subjStr.toLowerCase() !== catStr.toLowerCase();
+        const msgStr = capitalizeFirstLetterOnly(t.message || '');
+
+        const dtSplit = formatSupportDateAndTimeSplit(t.createdAt || '');
+        const dateTimeHtml = dtSplit.timePart
+          ? `<div>${escapeProfileAttr(dtSplit.datePart)}</div><div class="text-slate-600 font-bold mt-0.5">${escapeProfileAttr(dtSplit.timePart)}</div>`
+          : `<div>${escapeProfileAttr(dtSplit.datePart)}</div>`;
+
+        const cCodeStr = String(t.centreCode || '').trim();
+        const centreCodeLinkHtml = cCodeStr
+          ? `<button type="button" onclick="openCentrePanelDirectByCode('${escapeProfileAttr(cCodeStr)}')" title="Open ${escapeProfileAttr(cCodeStr)} Centre Panel" class="font-extrabold text-red-600 hover:text-red-700 underline decoration-red-400/60 hover:decoration-red-700 mt-0.5 cursor-pointer text-left">${escapeProfileAttr(cCodeStr)}</button>`
+          : '';
+
+        return `
+          <tr class="text-xs align-top">
+            <td class="py-3 px-3 font-bold text-slate-700">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <div class="font-mono font-extrabold text-brand-950">${escapeProfileAttr(t.ticketId || t.id)}</div>
+              ${centreCodeLinkHtml}
+              ${t.assignedTo ? `<div class="mt-1 text-[10px] text-emerald-700 font-extrabold">${escapeProfileAttr(capitalizeFirstLetterOnly(t.assignedTo))}</div>` : ''}
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${prioCls}">${escapeProfileAttr(prio)}</span>
+            </td>
+            <td class="py-3 px-3 min-w-[180px] max-w-[240px] w-1/5">
+              <div class="text-[10px] font-bold text-brand-700">${escapeProfileAttr(catStr)}${rVal ? ' • Ref: ' + escapeProfileAttr(rVal) : ''}</div>
+              ${showSubjectLine ? `<div class="font-extrabold text-brand-950 mt-0.5">${escapeProfileAttr(subjStr)}</div>` : ''}
+              <p class="font-extrabold text-brand-950 mt-1 whitespace-pre-line">${escapeProfileAttr(msgStr)}</p>
+              ${followBadge}
+            </td>
+            <td class="py-3 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">${dateTimeHtml}</td>
+            <td class="py-3 px-3 min-w-[240px] max-w-md w-1/4">${replySummary}</td>
+            <td class="py-3 px-3 no-print whitespace-nowrap space-y-1">
+              ${actionCellHtml}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'nbce_support_tickets_list' && ev.newValue) {
+        try {
+          nbceSupportTickets = JSON.parse(ev.newValue) || [];
+          renderAdminSupportBoard();
+          renderCentreSupportTicketsList();
+        } catch (err) {}
+      }
+    });
     function renderEmployeeDirectoryTable() {
       const tbody = document.getElementById('employeeDirectoryTableBody');
       if (!tbody) return;
@@ -10752,10 +12289,14 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function updateEmployeeScore(id) {
       const val = parseInt(document.getElementById(`empScoreInput_${id}`)?.value || '0', 10);
       const clamped = Math.max(0, Math.min(100, isNaN(val) ? 0 : val));
+      const targetEmp = (nbceEmployeesList || []).find(emp => String(emp.id) === String(id));
       nbceEmployeesList = (nbceEmployeesList || []).map(emp =>
         String(emp.id) === String(id) ? { ...emp, score: clamped } : emp
       );
       localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      if (targetEmp) {
+        recordStaffActionStatus(targetEmp, 'Performance Updated', `Performance score updated to ${clamped}%`);
+      }
       renderEmployeePerformanceTable();
     }
 
@@ -10782,19 +12323,31 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     }
 
     function toggleEmployeeStatus(id) {
-      nbceEmployeesList = (nbceEmployeesList || []).map(emp =>
-        String(emp.id) === String(id)
-          ? { ...emp, status: (emp.status || 'Active') === 'Active' ? 'Inactive' : 'Active' }
-          : emp
-      );
+      let nextSt = 'Inactive';
+      let loggedEmp = null;
+      nbceEmployeesList = (nbceEmployeesList || []).map(emp => {
+        if (String(emp.id) === String(id)) {
+          nextSt = (emp.status || 'Active') === 'Active' ? 'Inactive' : 'Active';
+          loggedEmp = { ...emp, status: nextSt };
+          return loggedEmp;
+        }
+        return emp;
+      });
       localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      if (loggedEmp) {
+        recordStaffActionStatus(loggedEmp, nextSt === 'Active' ? 'Account Activated' : 'Account Deactivated', `Employee status changed to ${nextSt}`);
+      }
       renderEmployeeDirectoryTable();
       renderEmployeeActionTable();
     }
 
     function deleteEmployeeAccount(id) {
+      const removedEmp = (nbceEmployeesList || []).find(emp => String(emp.id) === String(id));
       nbceEmployeesList = (nbceEmployeesList || []).filter(emp => String(emp.id) !== String(id));
       localStorage.setItem('nbce_employees_list', JSON.stringify(nbceEmployeesList));
+      if (removedEmp) {
+        recordStaffActionStatus(removedEmp, 'Account Deleted', `Removed employee account ${removedEmp.name} (${removedEmp.empId})`);
+      }
       updateEmployeeBadgeCount();
       renderEmployeeDirectoryTable();
       renderEmployeePerformanceTable();
