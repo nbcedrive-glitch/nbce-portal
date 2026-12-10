@@ -443,6 +443,12 @@
                   <button type="button" onclick="openAdminWorkspace('account-deduct-balance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-circle-minus w-3.5 text-red-400"></i> Deduct Balance
                   </button>
+                  <button type="button" onclick="openAdminWorkspace('account-franchise-report', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-file-invoice w-3.5 text-amber-300"></i> Franchise Report
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-report', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-chart-column w-3.5 text-sky-300"></i> Report
+                  </button>
                 </div>
               </div>
 
@@ -1508,6 +1514,170 @@
                     </tr>
                   </thead>
                   <tbody id="adminAccDeductTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5F: Account Panel - Franchise Report -->
+            <div id="ws-account-franchise-report" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Franchise Account Summary Report</p>
+                  <p class="text-slate-500 mt-0.5">Main Balance, SRB Balance, Total In, and Total Out across study centres.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <select id="frReportFranchiseFilter" onchange="renderFranchiseAccountReportTable()" class="px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 sm:w-64">
+                    <option value="ALL">All Franchises</option>
+                  </select>
+                  <input id="frReportSearchInput" type="text" onkeyup="renderFranchiseAccountReportTable()" placeholder="Search centre name, code, city or state..." class="px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-64">
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-600 text-xs font-semibold">
+                      <th class="py-3.5 px-4 w-16">Sl No</th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleFranchiseReportSort('franchise')" class="inline-flex items-center gap-1.5 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Franchise</span>
+                          <span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleFranchiseReportSort('main')" class="inline-flex items-center gap-1.5 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Main Balance</span>
+                          <span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleFranchiseReportSort('srb')" class="inline-flex items-center gap-1.5 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>SRB Balance</span>
+                          <span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleFranchiseReportSort('totalIn')" class="inline-flex items-center gap-1.5 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Total In</span>
+                          <span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleFranchiseReportSort('totalOut')" class="inline-flex items-center gap-1.5 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Total Out</span>
+                          <span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="franchiseAccountReportTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5G: Account Panel - Report -->
+            <div id="ws-account-report" class="admin-ws-panel hidden space-y-5 text-sm">
+              <!-- Top Filter Card -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+                  <div>
+                    <label for="accRepFromDate" class="block font-bold text-slate-800 mb-1.5">From</label>
+                    <input id="accRepFromDate" type="date" onchange="markAccountReportNeedsGenerate()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="accRepToDate" class="block font-bold text-slate-800 mb-1.5">To</label>
+                    <input id="accRepToDate" type="date" onchange="markAccountReportNeedsGenerate()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="accRepStateSelect" class="block font-bold text-slate-800 mb-1.5">State</label>
+                    <select id="accRepStateSelect" onchange="handleAccountReportStateChange()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">All states</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="accRepDistrictSelect" class="block font-bold text-slate-800 mb-1.5">District</label>
+                    <select id="accRepDistrictSelect" onchange="markAccountReportNeedsGenerate()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">All districts</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="accRepFranchiseSelect" class="block font-bold text-slate-800 mb-1.5">Franchise</label>
+                    <select id="accRepFranchiseSelect" onchange="markAccountReportNeedsGenerate()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">All franchises</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="accRepCategorySelect" class="block font-bold text-slate-800 mb-1.5">Category</label>
+                    <select id="accRepCategorySelect" onchange="markAccountReportNeedsGenerate()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">All categories</option>
+                      <option value="Deposit">Deposit</option>
+                      <option value="Refund">Refund</option>
+                      <option value="Student Fees">Student Fees</option>
+                      <option value="Kit Order">Kit Order</option>
+                      <option value="Courier Charge">Courier Charge</option>
+                      <option value="Purchase Item">Purchase Item</option>
+                      <option value="Adjustment">Adjustment</option>
+                      <option value="Transfer to SRB">Transfer to SRB</option>
+                      <option value="Document Print">Document Print</option>
+                    </select>
+                  </div>
+                  <div>
+                    <button type="button" id="accRepGenerateBtn" onclick="triggerGenerateAccountReport()" class="w-full bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer transition inline-flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-gear"></i>
+                      <span>Generate</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary Row + Export CSV -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center gap-5 font-bold">
+                  <span id="accRepCreditedText" class="text-emerald-600">Credited Rs. 0</span>
+                  <span id="accRepDebitedText" class="text-rose-500">Debited Rs. 0</span>
+                  <span id="accRepNetText" class="text-slate-900">Net Rs. 0</span>
+                </div>
+                <button type="button" id="accRepExportCsvBtn" onclick="exportAccountPanelReportCsv()" disabled aria-disabled="true" class="bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs px-3.5 py-2 rounded-lg inline-flex items-center gap-2 cursor-not-allowed opacity-65 transition w-fit">
+                  <i class="fa-solid fa-download text-xs"></i>
+                  <span>Download CSV</span>
+                </button>
+              </div>
+
+              <!-- Report Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-600 text-xs font-semibold">
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleAccountReportSort('date')" class="inline-flex items-center gap-1 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Date</span><span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">Franchise</th>
+                      <th class="py-3.5 px-4">Location</th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleAccountReportSort('category')" class="inline-flex items-center gap-1 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Category</span><span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleAccountReportSort('amount')" class="inline-flex items-center gap-1 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Amount</span><span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleAccountReportSort('reference')" class="inline-flex items-center gap-1 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Reference</span><span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                      <th class="py-3.5 px-4">
+                        <button type="button" onclick="toggleAccountReportSort('description')" class="inline-flex items-center gap-1 hover:text-brand-950 cursor-pointer font-semibold">
+                          <span>Description</span><span class="text-slate-400 text-[11px] font-mono">↑↓</span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="accountPanelReportTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
             </div>
@@ -4902,6 +5072,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       'account-deposit-balance': ['05. Account Panel', 'Deposit Balance'],
       'account-refund-balance': ['05. Account Panel', 'Refund Balance'],
       'account-deduct-balance': ['05. Account Panel', 'Deduct Balance'],
+      'account-franchise-report': ['05. Account Panel', 'Franchise Report'],
+      'account-report': ['05. Account Panel', 'Report'],
       'employee-add': ['Employee', 'Add New Employee'],
       'employee-view': ['Employee', 'View Employee'],
       'employee-performance': ['Employee', 'Performance'],
@@ -5025,6 +5197,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         }
         if (key === 'admin-dashboard') {
           syncAdminOverviewDashboardCards();
+        }
+        if (key === 'account-report') {
+          if (typeof initAccountPanelReportDefaults === 'function') initAccountPanelReportDefaults();
+          if (typeof renderAccountPanelReportTable === 'function') renderAccountPanelReportTable();
+        }
+        if (key === 'account-franchise-report') {
+          if (typeof renderFranchiseAccountReportTable === 'function') renderFranchiseAccountReportTable();
         }
         if (key === 'account-refund-balance') {
           if (typeof populateRefundBalanceDropdown === 'function') populateRefundBalanceDropdown();
@@ -5406,6 +5585,551 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           <i class="fa-solid fa-print mr-1"></i> Print Hall Ticket
         </button>
       `;
+    }
+
+    let franchiseReportSortKey = 'franchise';
+    let franchiseReportSortAsc = true;
+
+    function formatRsWholeNumber(numVal) {
+      const n = Math.round(Number(numVal || 0));
+      return `Rs. ${n.toLocaleString('en-IN')}`;
+    }
+
+    function toggleFranchiseReportSort(sortKey) {
+      if (franchiseReportSortKey === sortKey) {
+        franchiseReportSortAsc = !franchiseReportSortAsc;
+      } else {
+        franchiseReportSortKey = sortKey;
+        franchiseReportSortAsc = sortKey === 'franchise';
+      }
+      renderFranchiseAccountReportTable();
+    }
+
+    function computeCentreReportMetrics(centreCode, fallbackMain, fallbackSrb, fallbackIn, fallbackOut) {
+      const codeNorm = String(centreCode || '').trim().toUpperCase();
+      const txList = (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions))
+        ? accountTransactions
+        : safeParseStorage('nbce_account_transactions', []);
+
+      let hasCustomTxn = false;
+      let mainBal = Number(fallbackMain || 0);
+      let srbBal = Number(fallbackSrb || 0);
+      let totalIn = Number(fallbackIn || 0);
+      let totalOut = Number(fallbackOut || 0);
+
+      const matchingTxns = txList.filter(t => String(t.centreCode || '').trim().toUpperCase() === codeNorm);
+      if (matchingTxns.length > 0) {
+        hasCustomTxn = true;
+        mainBal = 0;
+        srbBal = 0;
+        totalIn = 0;
+        totalOut = 0;
+        matchingTxns.forEach(t => {
+          const amt = Number(t.amount || 0);
+          const st = String(t.status || 'Pending');
+          const typ = String(t.type || 'Deposit');
+          const acc = String(t.accountType || 'Main');
+
+          if (typ === 'Deposit' && st === 'Approved') {
+            if (acc === 'SRB') srbBal += amt;
+            else mainBal += amt;
+            totalIn += amt;
+          } else if (typ === 'Refund') {
+            if (acc === 'SRB') srbBal += amt;
+            else mainBal += amt;
+            totalIn += amt;
+          } else if (typ === 'Deduct') {
+            if (acc === 'SRB') srbBal = Math.max(0, srbBal - amt);
+            else mainBal = Math.max(0, mainBal - amt);
+            totalOut += amt;
+          }
+        });
+      }
+
+      if (!hasCustomTxn) {
+        const stList = (typeof cachedStudents !== 'undefined' && Array.isArray(cachedStudents) && cachedStudents.length)
+          ? cachedStudents
+          : safeParseStorage('nbce_local_students', []);
+        const stCountForCentre = (stList || []).filter(s => String(s.centre_code || '').trim().toUpperCase() === codeNorm).length;
+        if (stCountForCentre > 0 && fallbackOut === 0) {
+          totalOut = stCountForCentre * 450;
+          mainBal = Math.max(0, mainBal - totalOut);
+        }
+      }
+
+      return {
+        mainBalance: Math.round(mainBal),
+        srbBalance: Math.round(srbBal),
+        totalIn: Math.round(totalIn),
+        totalOut: Math.round(totalOut)
+      };
+    }
+
+    function renderFranchiseAccountReportTable() {
+      const tbody = document.getElementById('franchiseAccountReportTableBody');
+      if (!tbody) return;
+
+      const filterSelect = document.getElementById('frReportFranchiseFilter');
+      const prevSelectedVal = filterSelect ? filterSelect.value : 'ALL';
+      const q = (document.getElementById('frReportSearchInput')?.value || '').trim().toLowerCase();
+      const baseList = (typeof cachedFranchises !== 'undefined' && Array.isArray(cachedFranchises) && cachedFranchises.length)
+        ? cachedFranchises
+        : getMergedFranchises([]);
+
+      const allMapped = (baseList || []).map((row, idx) => {
+        const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(row) : {};
+        const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(row.id)]) || {};
+        const code = String(ov.centreCode || m.centreCode || `NBCE${String(idx + 1).padStart(4, '0')}`).trim().toUpperCase();
+        const name = String(ov.instituteName || row.institute_name || 'NBCE Study Centre').trim();
+        const locParts = [ov.city || m.city, ov.district || m.district, ov.state || m.state].filter(x => x && x !== '-');
+        const locationLine = locParts.length ? `${code} • ${locParts.join(', ')}` : code;
+        const filterKey = `${code}::${name}`;
+
+        const seedPresets = [
+          { main: 2053, srb: 0, tin: 22500, tout: 20447 },
+          { main: 2360, srb: 10000, tin: 31153, tout: 18793 },
+          { main: 0, srb: 0, tin: 0, tout: 0 },
+          { main: 2850, srb: 0, tin: 3250, tout: 400 },
+          { main: 2400, srb: 0, tin: 7500, tout: 5100 }
+        ];
+        const preset = seedPresets[idx % seedPresets.length] || { main: 0, srb: 0, tin: 0, tout: 0 };
+        const metrics = computeCentreReportMetrics(code, preset.main, preset.srb, preset.tin, preset.tout);
+
+        return {
+          filterKey,
+          code,
+          name,
+          locationLine,
+          ...metrics
+        };
+      });
+
+      if (filterSelect) {
+        const optionsHtml = ['<option value="ALL">All Franchises</option>']
+          .concat(allMapped.map(item => `<option value="${escapeProfileAttr(item.filterKey)}">${escapeProfileAttr(item.code)} — ${escapeProfileAttr(item.name)}</option>`))
+          .join('');
+        filterSelect.innerHTML = optionsHtml;
+        if (prevSelectedVal && Array.from(filterSelect.options).some(o => o.value === prevSelectedVal)) {
+          filterSelect.value = prevSelectedVal;
+        } else {
+          filterSelect.value = 'ALL';
+        }
+      }
+
+      const activeFilterVal = filterSelect ? filterSelect.value : 'ALL';
+
+      const rows = allMapped.filter(item => {
+        if (activeFilterVal && activeFilterVal !== 'ALL' && item.filterKey !== activeFilterVal) {
+          return false;
+        }
+        if (!q) return true;
+        return `${item.name} ${item.code} ${item.locationLine}`.toLowerCase().includes(q);
+      });
+
+      rows.sort((a, b) => {
+        let cmp = 0;
+        if (franchiseReportSortKey === 'franchise') {
+          cmp = a.name.localeCompare(b.name);
+        } else if (franchiseReportSortKey === 'main') {
+          cmp = a.mainBalance - b.mainBalance;
+        } else if (franchiseReportSortKey === 'srb') {
+          cmp = a.srbBalance - b.srbBalance;
+        } else if (franchiseReportSortKey === 'totalIn') {
+          cmp = a.totalIn - b.totalIn;
+        } else if (franchiseReportSortKey === 'totalOut') {
+          cmp = a.totalOut - b.totalOut;
+        }
+        return franchiseReportSortAsc ? cmp : -cmp;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-500">No franchise account report rows found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const stripeCls = i % 2 === 1 ? 'bg-amber-50/45' : 'bg-white';
+        return `
+          <tr class="${stripeCls} hover:bg-amber-50/75 transition text-xs sm:text-sm align-middle">
+            <td class="py-3.5 px-4 font-medium text-slate-700">${i + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900">${escapeProfileAttr(r.name)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeProfileAttr(r.locationLine)}</div>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${formatRsWholeNumber(r.mainBalance)}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${formatRsWholeNumber(r.srbBalance)}</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-600 whitespace-nowrap">${formatRsWholeNumber(r.totalIn)}</td>
+            <td class="py-3.5 px-4 font-semibold text-rose-500 whitespace-nowrap">${formatRsWholeNumber(r.totalOut)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+        let accountReportSortKey = 'date';
+    let accountReportSortAsc = false;
+    let lastFilteredAccountReportRows = [];
+    let accountReportGeneratedReady = false;
+    let accountReportGeneratingTimer = null;
+
+    const ALL_INDIA_STATES = [
+      'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+      'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+      'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
+      'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+      'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+      'Andaman and Nicobar Islands', 'Chandigarh',
+      'Dadra and Nagar Haveli and Daman and Diu', 'Delhi',
+      'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'
+    ];
+
+    const DISTRICTS_BY_STATE = {
+      'West Bengal': [
+        'Alipurduar', 'Bankura', 'Birbhum', 'Cooch Behar', 'Dakshin Dinajpur',
+        'Darjeeling', 'Hooghly', 'Howrah', 'Jalpaiguri', 'Jhargram', 'Kalimpong',
+        'Kolkata', 'Malda', 'Murshidabad', 'Nadia', 'North 24 Parganas',
+        'Paschim Bardhaman', 'Paschim Medinipur', 'Purba Bardhaman',
+        'Purba Medinipur', 'Purulia', 'South 24 Parganas', 'Uttar Dinajpur'
+      ],
+      'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Darbhanga', 'Purnia'],
+      'Jharkhand': ['Ranchi', 'Dhanbad', 'East Singhbhum', 'Bokaro', 'Hazaribagh'],
+      'Odisha': ['Khordha', 'Cuttack', 'Puri', 'Sambalpur', 'Ganjam'],
+      'Assam': ['Kamrup Metropolitan', 'Dibrugarh', 'Silchar', 'Jorhat', 'Nagaon'],
+      'Uttar Pradesh': ['Lucknow', 'Varanasi', 'Noida', 'Kanpur Nagar', 'Prayagraj'],
+      'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Thane'],
+      'Delhi': ['New Delhi', 'Central Delhi', 'North Delhi', 'South Delhi', 'East Delhi'],
+      'Kerala': ['Ernakulam', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur'],
+      'Punjab': ['Faridkot', 'Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala'],
+      'Andhra Pradesh': ['Alluri Sitharama Raju', 'Visakhapatnam', 'Vijayawada', 'Guntur']
+    };
+
+    function syncDownloadCsvButtonState() {
+      const dlBtn = document.getElementById('accRepExportCsvBtn');
+      if (!dlBtn) return;
+      const canDownload = Boolean(accountReportGeneratedReady && lastFilteredAccountReportRows && lastFilteredAccountReportRows.length > 0);
+      if (canDownload) {
+        dlBtn.disabled = false;
+        dlBtn.removeAttribute('aria-disabled');
+        dlBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-lg inline-flex items-center gap-2 cursor-pointer shadow-2xs transition w-fit';
+      } else {
+        dlBtn.disabled = true;
+        dlBtn.setAttribute('aria-disabled', 'true');
+        dlBtn.className = 'bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs px-3.5 py-2 rounded-lg inline-flex items-center gap-2 cursor-not-allowed opacity-65 transition w-fit';
+      }
+    }
+
+    function markAccountReportNeedsGenerate() {
+      accountReportGeneratedReady = false;
+      syncDownloadCsvButtonState();
+    }
+
+    function initAccountPanelReportDefaults() {
+      const fromEl = document.getElementById('accRepFromDate');
+      const toEl = document.getElementById('accRepToDate');
+      const now = new Date();
+      const toIso = now.toISOString().slice(0, 10);
+      const fromDt = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+      const fromIso = fromDt.toISOString().slice(0, 10);
+      if (fromEl && !fromEl.value) fromEl.value = fromIso;
+      if (toEl && !toEl.value) toEl.value = toIso;
+      accountReportGeneratedReady = false;
+      syncDownloadCsvButtonState();
+    }
+
+    function toggleAccountReportSort(key) {
+      if (accountReportSortKey === key) {
+        accountReportSortAsc = !accountReportSortAsc;
+      } else {
+        accountReportSortKey = key;
+        accountReportSortAsc = true;
+      }
+      renderAccountPanelReportTable();
+    }
+
+    function handleAccountReportStateChange() {
+      const distEl = document.getElementById('accRepDistrictSelect');
+      if (distEl) distEl.value = 'ALL';
+      accountReportGeneratedReady = false;
+      populateAccountReportFilterDropdowns();
+      syncDownloadCsvButtonState();
+    }
+
+    function populateAccountReportFilterDropdowns() {
+      const stateSelect = document.getElementById('accRepStateSelect');
+      const distSelect = document.getElementById('accRepDistrictSelect');
+      const frSelect = document.getElementById('accRepFranchiseSelect');
+
+      const prevState = stateSelect ? stateSelect.value : 'ALL';
+      const prevDist = distSelect ? distSelect.value : 'ALL';
+      const prevFr = frSelect ? frSelect.value : 'ALL';
+
+      const baseList = (typeof cachedFranchises !== 'undefined' && Array.isArray(cachedFranchises) && cachedFranchises.length)
+        ? cachedFranchises
+        : getMergedFranchises([]);
+
+      const statesSet = new Set(ALL_INDIA_STATES);
+      const districtsSet = new Set();
+      const franchiseOptions = [];
+      const seenFrCodes = new Set();
+
+      (baseList || []).forEach((row, idx) => {
+        const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(row) : {};
+        const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(row.id)]) || {};
+        const code = String(ov.centreCode || m.centreCode || `NBCE${String(idx + 1).padStart(4, '0')}`).trim().toUpperCase();
+        const name = String(ov.instituteName || row.institute_name || 'NBCE Study Centre').trim();
+        const st = String(ov.state || m.state || '').trim();
+        const dist = String(ov.district || m.district || '').trim();
+        if (st && st !== '-') statesSet.add(st);
+        if (dist && dist !== '-') districtsSet.add(dist);
+        if (!seenFrCodes.has(code)) {
+          seenFrCodes.add(code);
+          franchiseOptions.push({ code, label: `${code} — ${name}` });
+        }
+      });
+
+      if (stateSelect) {
+        const sArr = Array.from(statesSet);
+        stateSelect.innerHTML = `<option value="ALL">All states</option>` + sArr.map(s => `<option value="${escapeProfileAttr(s)}">${escapeProfileAttr(s)}</option>`).join('');
+        stateSelect.value = sArr.includes(prevState) ? prevState : 'ALL';
+      }
+
+      const activeState = stateSelect ? stateSelect.value : 'ALL';
+      if (distSelect) {
+        const dSet = new Set();
+        if (activeState && activeState !== 'ALL') {
+          (DISTRICTS_BY_STATE[activeState] || []).forEach(d => dSet.add(d));
+          (baseList || []).forEach(row => {
+            const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(row) : {};
+            const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(row.id)]) || {};
+            const st = String(ov.state || m.state || '').trim();
+            const dist = String(ov.district || m.district || '').trim();
+            if (st === activeState && dist && dist !== '-') dSet.add(dist);
+          });
+        } else {
+          Object.values(DISTRICTS_BY_STATE).forEach(arr => arr.forEach(d => dSet.add(d)));
+          districtsSet.forEach(d => dSet.add(d));
+        }
+        const dArr = Array.from(dSet).sort((a, b) => a.localeCompare(b));
+        distSelect.innerHTML = `<option value="ALL">All districts</option>` + dArr.map(d => `<option value="${escapeProfileAttr(d)}">${escapeProfileAttr(d)}</option>`).join('');
+        distSelect.value = dArr.includes(prevDist) ? prevDist : 'ALL';
+      }
+
+      if (frSelect) {
+        frSelect.innerHTML = `<option value="ALL">All franchises</option>` + franchiseOptions.map(o => `<option value="${escapeProfileAttr(o.code)}">${escapeProfileAttr(o.label)}</option>`).join('');
+        frSelect.value = franchiseOptions.some(o => o.code === prevFr) ? prevFr : 'ALL';
+      }
+    }
+
+    function buildAccountReportEntries() {
+      const baseList = (typeof cachedFranchises !== 'undefined' && Array.isArray(cachedFranchises) && cachedFranchises.length)
+        ? cachedFranchises
+        : getMergedFranchises([]);
+
+      const centreMetaMap = new Map();
+      (baseList || []).forEach((row, idx) => {
+        const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(row) : {};
+        const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(row.id)]) || {};
+        const code = String(ov.centreCode || m.centreCode || `NBCE${String(idx + 1).padStart(4, '0')}`).trim().toUpperCase();
+        const name = String(ov.instituteName || row.institute_name || 'NBCE Study Centre').trim();
+        const state = String(ov.state || m.state || 'West Bengal').trim();
+        const district = String(ov.district || m.district || 'Nadia').trim();
+        const city = String(ov.city || m.city || '').trim();
+        const locStr = [city, district, state].filter(x => x && x !== '-').join(', ') || state || 'West Bengal';
+        centreMetaMap.set(code, { code, name, state, district, city, location: locStr });
+      });
+
+      const txList = (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions))
+        ? accountTransactions
+        : safeParseStorage('nbce_account_transactions', []);
+
+      return (txList || []).map((t, idx) => {
+        const cCode = String(t.centreCode || 'NBCE0001').trim().toUpperCase();
+        const cMeta = centreMetaMap.get(cCode) || {
+          code: cCode,
+          name: cCode,
+          state: 'West Bengal',
+          district: 'Nadia',
+          city: '',
+          location: 'West Bengal'
+        };
+
+        const rawType = String(t.type || 'Deposit');
+        const purposeStr = String(t.purpose || '').toLowerCase();
+        let category = rawType;
+        if (rawType === 'Deposit') category = 'Deposit';
+        else if (rawType === 'Refund') category = 'Refund';
+        else if (rawType === 'Deduct') {
+          if (purposeStr.includes('srb')) category = 'Transfer to SRB';
+          else if (purposeStr.includes('kit')) category = 'Kit Order';
+          else if (purposeStr.includes('courier')) category = 'Courier Charge';
+          else if (purposeStr.includes('print') || purposeStr.includes('cert')) category = 'Document Print';
+          else if (purposeStr.includes('fee')) category = 'Student Fees';
+          else category = 'Adjustment';
+        }
+
+        const amt = Number(t.amount || 0);
+        const isCredit = rawType === 'Deposit' || rawType === 'Refund';
+        const signedAmt = isCredit ? amt : -amt;
+        const isoDate = String(t.depositDate || t.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+
+        return {
+          id: t.id || idx + 1,
+          dateIso: isoDate,
+          dateDisplay: formatReadableDateText(isoDate),
+          centreCode: cCode,
+          franchiseName: cMeta.name,
+          state: cMeta.state,
+          district: cMeta.district,
+          location: cMeta.location,
+          category,
+          amount: amt,
+          signedAmount: signedAmt,
+          isCredit,
+          reference: String(t.txnNumber || t.id || '-'),
+          description: String(t.purpose || '-'),
+          status: String(t.status || 'Pending')
+        };
+      });
+    }
+
+    function triggerGenerateAccountReport() {
+      const genBtn = document.getElementById('accRepGenerateBtn');
+      const tbody = document.getElementById('accountPanelReportTableBody');
+      if (accountReportGeneratingTimer) {
+        clearTimeout(accountReportGeneratingTimer);
+        accountReportGeneratingTimer = null;
+      }
+
+      accountReportGeneratedReady = false;
+      syncDownloadCsvButtonState();
+
+      if (genBtn) {
+        genBtn.disabled = true;
+        genBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Generating...</span>';
+      }
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 px-4 text-center text-xs sm:text-sm font-semibold text-brand-800"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Generating report &amp; preparing CSV download...</td></tr>`;
+      }
+
+      accountReportGeneratingTimer = setTimeout(() => {
+        accountReportGeneratedReady = true;
+        renderAccountPanelReportTable();
+        if (genBtn) {
+          genBtn.disabled = false;
+          genBtn.innerHTML = '<i class="fa-solid fa-gear"></i><span>Generate</span>';
+        }
+      }, 650);
+    }
+
+    function renderAccountPanelReportTable() {
+      const tbody = document.getElementById('accountPanelReportTableBody');
+      if (!tbody) return;
+
+      populateAccountReportFilterDropdowns();
+
+      const allEntries = buildAccountReportEntries();
+      const stateSelect = document.getElementById('accRepStateSelect');
+      const distSelect = document.getElementById('accRepDistrictSelect');
+      const frSelect = document.getElementById('accRepFranchiseSelect');
+      const catSelect = document.getElementById('accRepCategorySelect');
+
+      const fromVal = (document.getElementById('accRepFromDate')?.value || '').trim();
+      const toVal = (document.getElementById('accRepToDate')?.value || '').trim();
+      const activeState = stateSelect ? stateSelect.value : 'ALL';
+      const activeDist = distSelect ? distSelect.value : 'ALL';
+      const activeFr = frSelect ? frSelect.value : 'ALL';
+      const activeCat = catSelect ? catSelect.value : 'ALL';
+
+      const filtered = allEntries.filter(item => {
+        if (fromVal && item.dateIso < fromVal) return false;
+        if (toVal && item.dateIso > toVal) return false;
+        if (activeState && activeState !== 'ALL' && item.state !== activeState) return false;
+        if (activeDist && activeDist !== 'ALL' && item.district !== activeDist) return false;
+        if (activeFr && activeFr !== 'ALL' && item.centreCode !== activeFr) return false;
+        if (activeCat && activeCat !== 'ALL' && item.category !== activeCat) return false;
+        return true;
+      });
+
+      let creditedSum = 0;
+      let debitedSum = 0;
+      filtered.forEach(r => {
+        if (r.isCredit) creditedSum += r.amount;
+        else debitedSum += r.amount;
+      });
+      const netVal = creditedSum - debitedSum;
+
+      if (document.getElementById('accRepCreditedText')) {
+        document.getElementById('accRepCreditedText').textContent = `Credited ${formatRsWholeNumber(creditedSum)}`;
+      }
+      if (document.getElementById('accRepDebitedText')) {
+        document.getElementById('accRepDebitedText').textContent = `Debited ${formatRsWholeNumber(debitedSum)}`;
+      }
+      if (document.getElementById('accRepNetText')) {
+        document.getElementById('accRepNetText').textContent = `Net ${formatRsWholeNumber(netVal)}`;
+      }
+
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (accountReportSortKey === 'date') cmp = a.dateIso.localeCompare(b.dateIso);
+        else if (accountReportSortKey === 'category') cmp = a.category.localeCompare(b.category);
+        else if (accountReportSortKey === 'amount') cmp = a.amount - b.amount;
+        else if (accountReportSortKey === 'reference') cmp = a.reference.localeCompare(b.reference);
+        else if (accountReportSortKey === 'description') cmp = a.description.localeCompare(b.description);
+        return accountReportSortAsc ? cmp : -cmp;
+      });
+
+      lastFilteredAccountReportRows = filtered;
+      syncDownloadCsvButtonState();
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 px-4 text-center text-xs sm:text-sm text-slate-500">No transactions match these filters</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const amtCls = r.isCredit ? 'text-emerald-600' : 'text-rose-500';
+        const signPrefix = r.isCredit ? '+' : '-';
+        return `
+          <tr class="hover:bg-slate-50/80 transition text-xs sm:text-sm align-middle">
+            <td class="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeProfileAttr(r.dateDisplay)}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">
+              <div>${escapeProfileAttr(r.franchiseName)}</div>
+              <div class="text-[11px] font-mono text-slate-500">${escapeProfileAttr(r.centreCode)}</div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${escapeProfileAttr(r.location)}</td>
+            <td class="py-3 px-4 font-semibold text-brand-950 whitespace-nowrap">${escapeProfileAttr(r.category)}</td>
+            <td class="py-3 px-4 font-bold ${amtCls} whitespace-nowrap">${signPrefix}${formatRsWholeNumber(r.amount)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeProfileAttr(r.reference)}</td>
+            <td class="py-3 px-4 text-xs text-slate-700">${escapeProfileAttr(r.description)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportAccountPanelReportCsv() {
+      if (!accountReportGeneratedReady || !lastFilteredAccountReportRows || !lastFilteredAccountReportRows.length) return;
+      const rows = lastFilteredAccountReportRows;
+      const header = ['Date', 'Centre Code', 'Franchise', 'Location', 'Category', 'Amount', 'Reference', 'Description'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        const vals = [
+          r.dateDisplay,
+          r.centreCode,
+          r.franchiseName,
+          r.location,
+          r.category,
+          (r.isCredit ? '' : '-') + r.amount,
+          r.reference,
+          r.description
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NBCE_Account_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function saveAdminCustomCountdowns() {
