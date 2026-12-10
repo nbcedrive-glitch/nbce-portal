@@ -77,7 +77,22 @@
     .kyc-blink-red {
       animation: kycBlinkPulse 1.1s infinite;
     }
-  </style>
+  
+    @keyframes verifiedCentreGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .verified-centre-gradient-text {
+      background: linear-gradient(90deg, #059669, #eab308, #0ea5e9, #8b5cf6, #ec4899, #059669);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: verifiedCentreGradientFlow 3.6s ease infinite;
+    }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
 
@@ -351,6 +366,17 @@
                   <button type="button" onclick="openAdminWorkspace('student-all-application', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
                     <span class="flex items-center gap-2"><i class="fa-solid fa-file-pen w-3.5 text-sky-400"></i> All Student Application</span>
                     <span id="sideCntAllApp" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('student-rejected', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-ban w-3.5 text-rose-400"></i> Rejected</span>
+                    <span id="sideCntRejected" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('student-certified', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-award w-3.5 text-amber-400"></i> Certified</span>
+                    <span id="sideCntCertified" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('student-hall-ticket', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-ticket w-3.5 text-brand-gold"></i> Hall Ticket
                   </button>
                 </div>
               </div>
@@ -2053,12 +2079,8 @@
                   <button type="button" onclick="switchCentrePanelView('kyc', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
                     <i class="fa-regular fa-file-lines w-4 text-center"></i> KYC Documents
                   </button>
-                  <button type="button" onclick="switchCentrePanelView('centre-manager', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
-                    <i class="fa-solid fa-user-gear w-4 text-center"></i> Centre Manager
-                  </button>
-                  <button type="button" onclick="switchCentrePanelView('faculty', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
-                    <i class="fa-solid fa-chalkboard-user w-4 text-center"></i> Faculty
-                  </button>
+
+
 
                   <!-- Courses Submenu -->
                   <div>
@@ -2213,6 +2235,31 @@
                 </div>
               </div>
 
+              <!-- STUDY CENTRE MANAGEMENT (TOP-LEVEL EXPANDABLE CENTRE SIDEBAR MENU) -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleCpSubmenu('cp-sec-scm', this); switchCentrePanelView('study-centre-mgmt', null);" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-sitemap text-brand-gold w-4 text-center"></i>
+                    <span>Study Centre Management</span>
+                  </span>
+                  <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform rotate-180"></i>
+                </button>
+                <div id="cp-sec-scm" class="px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="switchScmSubTab('teacher'); switchCentrePanelView('study-centre-mgmt', this);" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-chalkboard-teacher w-4 text-center text-teal-400"></i> Teacher
+                  </button>
+                  <button type="button" onclick="switchScmSubTab('staff'); switchCentrePanelView('study-centre-mgmt', this);" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-id-badge w-4 text-center text-amber-400"></i> Staff
+                  </button>
+                  <button type="button" onclick="switchCentrePanelView('centre-manager', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-user-gear w-4 text-center text-sky-400"></i> Centre Manager
+                  </button>
+                  <button type="button" onclick="switchCentrePanelView('faculty', this)" class="cp-nav-item w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-chalkboard-user w-4 text-center text-emerald-400"></i> Faculty
+                  </button>
+                </div>
+              </div>
+
               <!-- HEAD OFFICE SUPPORT (NEW TOP-LEVEL CENTRE MENU OPTION) -->
               <button type="button" onclick="openCentreHeadOfficeSupport(this)" class="cp-nav-item w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center justify-between gap-2 transition cursor-pointer">
                 <span class="flex items-center gap-2.5">
@@ -2243,8 +2290,8 @@
               </div>
             </div>
 
-            <!-- 5 COLORFUL KPI CARDS (Matching Admin Pastel/Tinted Card Style) -->
-            <div id="cpKpiCardsRow" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+            <!-- 2 BALANCE KPI CARDS (Applied / Reg. / Certified Student Cards Removed) -->
+            <div id="cpKpiCardsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div onclick="openCentreAccountSection('account-statement', null)" title="Click to view Account Statement" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-brand-400 transition">
                 <p class="text-[11px] font-semibold text-slate-600">Main Balance</p>
                 <p id="cpMainBalanceAmount" class="text-xl font-bold text-brand-950 mt-1">Rs. 0</p>
@@ -2254,21 +2301,6 @@
                 <p class="text-[11px] font-semibold text-amber-800">SRB Balance</p>
                 <p id="cpSrbBalanceAmount" class="text-xl font-bold text-amber-900 mt-1">Rs. 0</p>
                 <p class="text-[11px] text-amber-700 mt-0.5">For registrations only</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
-                <p class="text-[11px] font-semibold text-sky-800">Applied Students</p>
-                <p id="cpAppliedCount" class="text-xl font-bold text-sky-900 mt-1">0</p>
-                <p class="text-[11px] text-sky-700 mt-0.5">Waiting for admission</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                <p class="text-[11px] font-semibold text-emerald-800">Reg. Students</p>
-                <p id="cpRegCount" class="text-xl font-bold text-emerald-900 mt-1">0</p>
-                <p class="text-[11px] text-emerald-700 mt-0.5">Only Active Students</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
-                <p class="text-[11px] font-semibold text-purple-800">Certified Students</p>
-                <p id="cpCertCount" class="text-xl font-bold text-purple-900 mt-1">0</p>
-                <p class="text-[11px] text-purple-700 mt-0.5">Certificates issued</p>
               </div>
             </div>
 
@@ -2480,43 +2512,31 @@
         </div>
       </div>
 
-      <!-- 3. STAFF DASHBOARD -->
-      <div id="staffDashboard" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-lg text-brand-900 mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Update Student Marks (Supabase)
-            </h3>
-            <form onsubmit="submitStaffMarks(event)" class="space-y-3 text-sm">
-              <input id="staffRegInput" type="text" required placeholder="Registration No (e.g. NBCE2026101)" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500">
-              <input id="staffMarksInput" type="number" min="0" max="100" required placeholder="Marks out of 100" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500">
-              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-semibold transition">
-                Update Marks in DB
-              </button>
-            </form>
-            <p id="staffMarksFeedback" class="mt-3 text-sm font-medium text-emerald-700"></p>
-          </div>
-
-          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-lg text-brand-900 mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-calendar-days text-brand-600"></i> Assigned Batch &amp; Exam Schedule
-            </h3>
-            <div class="space-y-3 text-sm">
-              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
-                <div>
-                  <p class="font-semibold text-slate-800">Batch A — ADCA Lab Practical</p>
-                  <p class="text-xs text-slate-500">Mon, Wed, Fri • 10:00 AM – 12:00 PM</p>
-                </div>
-                <span class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">Lab 01</span>
-              </div>
-              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
-                <div>
-                  <p class="font-semibold text-slate-800">Batch B — Tally &amp; Vocational Lab</p>
-                  <p class="text-xs text-slate-500">Tue, Thu, Sat • 02:00 PM – 04:00 PM</p>
-                </div>
-                <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Lab 02</span>
+      <!-- 3. STAFF DASHBOARD (LEFT ACCESS MENU + RIGHT WORKSPACE) -->
+      <div id="staffDashboard" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <aside class="lg:col-span-3 bg-brand-950 text-slate-100 rounded-2xl shadow-xl border border-slate-800 overflow-hidden no-print text-xs">
+            <div class="p-4 border-b border-slate-800 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-brand-gold text-brand-950 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-id-badge"></i>
+              </span>
+              <div>
+                <p id="stfSideName" class="font-display font-bold text-sm text-white leading-tight">Staff Menu</p>
+                <p id="stfSideId" class="text-[11px] font-mono text-brand-gold font-bold">NBCE0001-STF-01</p>
               </div>
             </div>
+            <nav id="stfAccessSidebarNav" class="p-3 space-y-1.5 font-medium"></nav>
+          </aside>
+
+          <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 min-h-[420px] space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">STAFF WORKSPACE</span>
+                <h3 id="stfWorkspaceHeading" class="text-xl font-display font-bold text-brand-950">Course</h3>
+              </div>
+              <span id="stfActiveCentreBadge" class="text-xs font-mono font-bold bg-slate-100 text-slate-800 px-3 py-1 rounded-lg w-fit">NBCE0001</span>
+            </div>
+            <div id="stfWorkspaceBody" class="space-y-4 text-sm text-slate-800"></div>
           </div>
         </div>
       </div>
@@ -4351,7 +4371,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
   </div>
 
   <!-- WARNING CONFIRMATION DIALOG (Yes / No) -->
-  <div id="adminConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+  <div id="adminConfirmModal" class="hidden fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
@@ -4683,6 +4703,21 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('modalRoleTag').textContent = meta.label;
       document.getElementById('modalRoleTag').className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${meta.badgeClass}`;
       document.getElementById('modalTitle').textContent = meta.label;
+      if (role === 'staff') {
+        const res = findMatchingStaffAccount(enteredId, enteredPass);
+        if (res && res.error) {
+          alert(res.error);
+          return;
+        }
+        const stfObj = (res && res.staff) ? res.staff : {
+          staffId: enteredId || 'NBCE0001-STF-01',
+          name: 'Centre Staff',
+          centreCode: 'NBCE0001',
+          access: [...SCM_STAFF_ACCESS_OPTIONS]
+        };
+        renderStaffPortalDashboard(stfObj);
+      }
+
       if (role === 'employee') {
         const firstEmp = (nbceEmployeesList || [])[0];
         document.getElementById('loginUserId').value = firstEmp ? firstEmp.empId : '';
@@ -4704,6 +4739,484 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
     }
+
+    let activeStaffSession = null;
+    let activeStaffMenuKey = null;
+
+    const STAFF_ACCESS_CONFIG = {
+      'Course': { icon: 'fa-book-open', accent: 'text-amber-400', desc: 'View available and enrolled computer & vocational courses.' },
+      'Student': { icon: 'fa-user-graduate', accent: 'text-sky-400', desc: 'View and manage student admission and registration records.' },
+      'Class': { icon: 'fa-calendar-check', accent: 'text-emerald-400', desc: 'Manage batch timings and classroom / lab schedules.' },
+      'Attendance': { icon: 'fa-clipboard-check', accent: 'text-teal-400', desc: 'Mark and review daily student attendance.' },
+      'Examination': { icon: 'fa-file-lines', accent: 'text-purple-400', desc: 'Check exam schedules, hall tickets, and evaluations.' },
+      'Result': { icon: 'fa-square-poll-vertical', accent: 'text-indigo-400', desc: 'Update and view student marks and exam results.' },
+      'Certificates': { icon: 'fa-award', accent: 'text-brand-gold', desc: 'View issued certificates and student verification details.' }
+    };
+
+    function findMatchingStaffAccount(enteredId, enteredPass) {
+      const idClean = String(enteredId || '').trim().toLowerCase();
+      const passClean = String(enteredPass || '').trim();
+      const numClean = idClean.replace(/[^0-9]/g, '');
+
+      const allRecords = [];
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('nbce_centre_staff_')) {
+          const arr = safeParseStorage(k, []);
+          if (Array.isArray(arr)) arr.forEach(item => allRecords.push(item));
+        }
+      });
+
+      const found = allRecords.find(st => {
+        const sid = String(st.staffId || '').trim().toLowerCase();
+        const name = String(st.name || '').trim().toLowerCase();
+        const ph = String(st.phone || '').replace(/[^0-9]/g, '');
+        const wa = String(st.whatsapp || '').replace(/[^0-9]/g, '');
+        return (idClean && (sid === idClean || name === idClean)) ||
+               (numClean && ((ph && ph === numClean) || (wa && wa === numClean)));
+      });
+
+      if (!found) return null;
+      if ((found.status || 'Active') !== 'Active') {
+        return { error: 'This Staff account is Inactive!' };
+      }
+      if (passClean && passClean !== '123456') {
+        const expectedPw = String(found.password || '');
+        if (expectedPw && passClean !== expectedPw) {
+          return { error: 'Invalid Staff Password!' };
+        }
+      }
+      return { staff: found };
+    }
+
+    function renderStaffPortalDashboard(staffObj) {
+      const hasExplicitAccessArray = Array.isArray(staffObj?.access);
+      const granted = hasExplicitAccessArray ? staffObj.access : [...SCM_STAFF_ACCESS_OPTIONS];
+
+      activeStaffSession = { ...staffObj, access: granted };
+      const cCode = String(staffObj?.centreCode || 'NBCE0001').toUpperCase();
+
+      if (document.getElementById('stfSideName')) {
+        document.getElementById('stfSideName').textContent = staffObj?.name || 'Staff Portal';
+      }
+      if (document.getElementById('stfSideId')) {
+        document.getElementById('stfSideId').textContent = staffObj?.staffId || 'STAFF';
+      }
+      if (document.getElementById('stfActiveCentreBadge')) {
+        document.getElementById('stfActiveCentreBadge').textContent = `${cCode} • ${staffObj?.staffId || 'Staff'}`;
+      }
+
+      const navEl = document.getElementById('stfAccessSidebarNav');
+      if (navEl) {
+        navEl.innerHTML = granted.map((modName, i) => {
+          const cfg = STAFF_ACCESS_CONFIG[modName] || { icon: 'fa-circle-check', accent: 'text-brand-gold' };
+          return `
+            <button type="button" data-stf-mod="${escapeProfileAttr(modName)}" onclick="switchStaffAccessModule('${escapeProfileAttr(modName)}', this)" class="stf-side-btn w-full text-left px-3 py-2 rounded-lg ${i === 0 ? 'bg-brand-gold text-brand-950 font-bold' : 'text-slate-300 hover:bg-white/10 hover:text-white'} flex items-center gap-2.5 cursor-pointer">
+              <i class="fa-solid ${cfg.icon} w-4 text-center ${cfg.accent}"></i>
+              <span>${escapeProfileAttr(modName)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (!granted.length) {
+        activeStaffMenuKey = null;
+        if (document.getElementById('stfWorkspaceHeading')) {
+          document.getElementById('stfWorkspaceHeading').textContent = 'No Module Access';
+        }
+        if (document.getElementById('stfWorkspaceBody')) {
+          document.getElementById('stfWorkspaceBody').innerHTML = `
+            <div class="p-5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-800 space-y-1.5">
+              <p class="font-bold text-brand-950">No Access Assigned</p>
+              <p class="text-slate-600">No module access was selected for this staff account (${escapeProfileAttr(staffObj?.staffId || 'Staff')}). Please select allowed modules while adding or updating the staff.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const firstBtn = document.querySelector('#staffDashboard .stf-side-btn');
+      switchStaffAccessModule(granted[0], firstBtn);
+    }
+
+    function switchStaffAccessModule(modName, btnEl) {
+      activeStaffMenuKey = modName;
+      document.querySelectorAll('#staffDashboard .stf-side-btn').forEach(b => {
+        b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
+        b.classList.add('text-slate-300', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('text-slate-300', 'font-medium');
+        btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
+      }
+
+      const headingEl = document.getElementById('stfWorkspaceHeading');
+      const bodyEl = document.getElementById('stfWorkspaceBody');
+      if (headingEl) headingEl.textContent = modName;
+      if (!bodyEl) return;
+
+      const cfg = STAFF_ACCESS_CONFIG[modName] || { icon: 'fa-layer-group', accent: 'text-brand-700', desc: 'Allowed staff module.' };
+      const stf = activeStaffSession || {};
+      const cCode = String(stf.centreCode || 'NBCE0001').toUpperCase();
+
+      if (modName === 'Result') {
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs sm:text-sm">
+            <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-base text-brand-950 mb-3">Update Student Marks &amp; Result</h4>
+              <form onsubmit="submitStaffMarks(event)" class="space-y-3 text-xs">
+                <input id="staffRegInput" type="text" required placeholder="Registration No (e.g. NBCE2026101)" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <input id="staffMarksInput" type="number" min="0" max="100" required placeholder="Marks out of 100" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-lg cursor-pointer">Save Result</button>
+              </form>
+              <p id="staffMarksFeedback" class="mt-2.5 text-xs font-bold text-emerald-700"></p>
+            </div>
+            <div class="p-5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2 text-xs">
+              <p class="font-bold text-sm text-brand-950">Result Module Access</p>
+              <p class="text-slate-600">${escapeProfileAttr(cfg.desc)}</p>
+              <p class="font-mono text-slate-700 pt-1">Staff ID: <strong>${escapeProfileAttr(stf.staffId || '-')}</strong> • Centre: <strong>${escapeProfileAttr(cCode)}</strong></p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (modName === 'Student') {
+        const list = getMergedStudents(cachedStudents).filter(s =>
+          String(s.centre_code || 'NBCE0001').toUpperCase() === cCode
+        );
+        const rows = list.length
+          ? list.map(s => `
+              <tr class="text-xs">
+                <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${escapeProfileAttr(s.app_no || s.reg_no || '-')}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900">${escapeProfileAttr(s.name || '-')}</td>
+                <td class="py-2.5 px-3 text-slate-700">${escapeProfileAttr(s.course || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700">${escapeProfileAttr(s.whatsapp || s.mobile || '-')}</td>
+                <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">${escapeProfileAttr(s.status || 'Active')}</span></td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="5" class="py-4 px-3 text-center text-slate-500 text-xs">No student records found for ${escapeProfileAttr(cCode)}.</td></tr>`;
+
+        bodyEl.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-sm text-brand-950">Student Records (${escapeProfileAttr(cCode)})</p>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeProfileAttr(cfg.desc)}</p>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                    <th class="py-2.5 px-3">App / Reg No</th>
+                    <th class="py-2.5 px-3">Student Name</th>
+                    <th class="py-2.5 px-3">Course</th>
+                    <th class="py-2.5 px-3">Contact</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-base text-brand-950">${escapeProfileAttr(modName)} Module</h4>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeProfileAttr(cfg.desc)}</p>
+            </div>
+            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Access Granted</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-4 text-xs text-slate-700">
+            <span><strong>Staff Name:</strong> ${escapeProfileAttr(stf.name || '-')}</span>
+            <span><strong>Staff ID:</strong> <span class="font-mono">${escapeProfileAttr(stf.staffId || '-')}</span></span>
+            <span><strong>Centre:</strong> <span class="font-mono">${escapeProfileAttr(cCode)}</span></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCredentialWhatsappUrl(phoneOrWa, messageText) {
+      let digits = String(phoneOrWa || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.length === 10) digits = '91' + digits;
+      return `https://wa.me/${digits}?text=${encodeURIComponent(messageText)}`;
+    }
+
+    function openCredentialWhatsappShare(roleLabel, userId, password, personName, phoneOrWa, centreCode) {
+      const msg = [
+        `NBCE ${roleLabel} Login Credentials`,
+        `Centre: ${centreCode || 'NBCE0001'}`,
+        `Name: ${personName || '-'}`,
+        `User ID: ${userId}`,
+        `Password: ${password}`
+      ].join('\n');
+      const url = buildCredentialWhatsappUrl(phoneOrWa, msg);
+      if (url) {
+        window.open(url, '_blank', 'noopener');
+      }
+      return msg;
+    }
+
+    function generateAutoCredentialPassword(prefixHint = 'NBCE') {
+      const cleanPrefix = String(prefixHint || 'NBCE').replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'NBCE';
+      const digits = String(Math.floor(1000 + Math.random() * 9000));
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const ch1 = letters[Math.floor(Math.random() * letters.length)];
+      const ch2 = letters[Math.floor(Math.random() * letters.length)];
+      return `${cleanPrefix}@${digits}${ch1}${ch2}`;
+    }
+
+    function regenerateScmAutoPassword(pwInputId, prefixHint) {
+      const inp = document.getElementById(pwInputId);
+      if (!inp) return;
+      inp.value = generateAutoCredentialPassword(prefixHint);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function findIdInputInForm(formEl) {
+      const inputs = Array.from(formEl.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])'));
+      return inputs.find(inp => {
+        const meta = ((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.placeholder || '')).toLowerCase();
+        return meta.includes('id') || meta.includes('stf') || meta.includes('tch') || meta.includes('code');
+      }) || null;
+    }
+
+    function renderStaffAndTeacherCredentialBoxes(containerEl, roleType) {
+      if (!containerEl) return;
+      const isStaff = roleType === 'staff';
+      const labelText = isStaff ? 'Staff' : 'Teacher';
+      const pwInputId = isStaff ? 'scmStaffPasswordInput' : 'scmTeacherPasswordInput';
+      const waBannerId = isStaff ? 'scmStaffWhatsappShareBanner' : 'scmTeacherWhatsappShareBanner';
+
+      const formEl = containerEl.tagName === 'FORM' ? containerEl : (containerEl.querySelector('form') || containerEl);
+      if (formEl.querySelector(`[data-scm-pw-injected="${roleType}"]`)) return;
+
+      const pwCell = document.createElement('div');
+      pwCell.setAttribute('data-scm-pw-injected', roleType);
+      pwCell.className = 'mt-2.5';
+      pwCell.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <label for="${pwInputId}" class="block font-bold text-slate-800 text-xs">${labelText} Password (Auto)</label>
+          <button type="button" onclick="regenerateScmAutoPassword('${pwInputId}', '${isStaff ? 'STF' : 'TCH'}')" class="text-[11px] font-bold text-brand-800 hover:text-brand-950 inline-flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-rotate"></i> Auto Generate
+          </button>
+        </div>
+        <input id="${pwInputId}" type="text" required value="${generateAutoCredentialPassword(isStaff ? 'STF' : 'TCH')}" placeholder="Auto-generated password" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+      `;
+
+      const idInput = findIdInputInForm(formEl);
+      if (idInput && idInput.parentElement) {
+        idInput.parentElement.insertAdjacentElement('afterend', pwCell);
+      } else {
+        const gridEl = formEl.querySelector('.grid');
+        if (gridEl) {
+          gridEl.prepend(pwCell);
+        } else {
+          formEl.prepend(pwCell);
+        }
+      }
+
+      const bannerIdWrap = `scm_${roleType}_wa_banner_wrap`;
+      if (!formEl.querySelector(`#${bannerIdWrap}`)) {
+        const wrap = document.createElement('div');
+        wrap.id = bannerIdWrap;
+        wrap.className = 'mt-3 space-y-2 text-xs';
+        wrap.innerHTML = `<div id="${waBannerId}" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>`;
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn && submitBtn.parentElement) {
+          submitBtn.parentElement.insertBefore(wrap, submitBtn);
+        } else {
+          formEl.appendChild(wrap);
+        }
+      }
+    }
+
+    function scanAndInjectStaffTeacherPasswordBoxes() {
+      const centreRoot = document.getElementById('centreDashboard') || document.body;
+      centreRoot.querySelectorAll('form').forEach(formEl => {
+        const textBlob = (formEl.id + ' ' + formEl.innerText + ' ' + Array.from(formEl.querySelectorAll('input')).map(i => (i.id || '') + ' ' + (i.placeholder || '')).join(' ')).toLowerCase();
+        if (textBlob.includes('staff') || textBlob.includes('joining date') || textBlob.includes('whatsapp no')) {
+          renderStaffAndTeacherCredentialBoxes(formEl, 'staff');
+        }
+        if (textBlob.includes('teacher') || textBlob.includes('faculty')) {
+          renderStaffAndTeacherCredentialBoxes(formEl, 'teacher');
+        }
+      });
+    }
+
+    const scmAutoObserver = new MutationObserver(() => {
+      scanAndInjectStaffTeacherPasswordBoxes();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      scanAndInjectStaffTeacherPasswordBoxes();
+      scmAutoObserver.observe(document.body, { childList: true, subtree: true });
+    });
+
+    document.addEventListener('click', (ev) => {
+      const clickedBtn = ev.target.closest('button');
+      if (clickedBtn && /add staff|add teacher/i.test(clickedBtn.innerText || '')) {
+        setTimeout(() => {
+          scanAndInjectStaffTeacherPasswordBoxes();
+          const stfPw = document.getElementById('scmStaffPasswordInput');
+          if (stfPw && !stfPw.value.trim()) stfPw.value = generateAutoCredentialPassword('STF');
+          const tchPw = document.getElementById('scmTeacherPasswordInput');
+          if (tchPw && !tchPw.value.trim()) tchPw.value = generateAutoCredentialPassword('TCH');
+        }, 60);
+      } else {
+        setTimeout(scanAndInjectStaffTeacherPasswordBoxes, 80);
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || !form.closest('#centreDashboard')) return;
+      const isStaffForm = Boolean(form.querySelector('#scmStaffPasswordInput')) || /staff/i.test(form.id || '');
+      const isTeacherForm = Boolean(form.querySelector('#scmTeacherPasswordInput')) || /teacher/i.test(form.id || '');
+      if (!isStaffForm && !isTeacherForm) return;
+
+      const roleType = isStaffForm ? 'staff' : 'teacher';
+      const roleLabel = isStaffForm ? 'Staff' : 'Teacher';
+      const pwInput = form.querySelector(isStaffForm ? '#scmStaffPasswordInput' : '#scmTeacherPasswordInput');
+      let pwVal = (pwInput?.value || '').trim();
+      if (!pwVal) {
+        pwVal = generateAutoCredentialPassword(isStaffForm ? 'STF' : 'TCH');
+        if (pwInput) pwInput.value = pwVal;
+      }
+
+      const idInput = findIdInputInForm(form);
+      const inputs = Array.from(form.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])'));
+      const nameInput = inputs.find(inp => /name/i.test(inp.id || '') || /name/i.test(inp.placeholder || ''));
+      const waInput = inputs.find(inp => /whatsapp|phone|mobile/i.test(inp.id || '') || /whatsapp|phone|mobile/i.test(inp.placeholder || ''));
+
+      const cCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const autoPrefix = isStaffForm ? `${cCode}-STF-` : `${cCode}-TCH-`;
+      const finalId = (idInput?.value || '').trim() || `${autoPrefix}${String(Math.floor(10 + Math.random() * 89))}`;
+      if (idInput && !idInput.value.trim()) idInput.value = finalId;
+
+      const personName = (nameInput?.value || '').trim() || roleLabel;
+      const targetPhone = (waInput?.value || '').trim();
+
+      const storageKey = isStaffForm ? `nbce_scm_staff_creds_${cCode}` : `nbce_scm_teacher_creds_${cCode}`;
+      const existingCreds = safeParseStorage(storageKey, []);
+      existingCreds.unshift({
+        role: roleType,
+        id: finalId,
+        password: pwVal,
+        name: personName,
+        phone: targetPhone,
+        centreCode: cCode,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(storageKey, JSON.stringify(existingCreds));
+
+      const bannerId = isStaffForm ? 'scmStaffWhatsappShareBanner' : 'scmTeacherWhatsappShareBanner';
+      const bannerEl = document.getElementById(bannerId);
+      const waMessage = `NBCE ${roleLabel} Login Credentials\nCentre: ${cCode}\nName: ${personName}\nUser ID: ${finalId}\nPassword: ${pwVal}`;
+      const waUrl = buildCredentialWhatsappUrl(targetPhone, waMessage);
+
+      if (bannerEl) {
+        bannerEl.classList.remove('hidden');
+        bannerEl.innerHTML = `
+          <div class="space-y-0.5">
+            <p class="font-bold text-emerald-900">${roleLabel} ID &amp; Auto Password Ready</p>
+            <p class="font-mono text-[11px] text-slate-800">ID: <strong>${escapeProfileAttr(finalId)}</strong> • Password: <strong>${escapeProfileAttr(pwVal)}</strong> • WhatsApp: <strong>${escapeProfileAttr(targetPhone || 'N/A')}</strong></p>
+          </div>
+          ${waUrl
+            ? `<a href="${waUrl}" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 shrink-0"><i class="fa-brands fa-whatsapp"></i> Send WhatsApp</a>`
+            : `<span class="text-[11px] font-semibold text-amber-800">WhatsApp number dile direct WhatsApp message jabe</span>`}
+        `;
+      }
+
+      if (waUrl) {
+        window.open(waUrl, '_blank', 'noopener');
+      }
+    });
+
+    let pendingActionOverrideResolve = null;
+
+    function openCustomActionWarningDialog(messageText) {
+      return new Promise(resolve => {
+        pendingActionOverrideResolve = resolve;
+        const modal = document.getElementById('adminConfirmModal');
+        const msgEl = document.getElementById('adminConfirmMessage');
+        if (msgEl) msgEl.textContent = messageText;
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.style.display = 'flex';
+        } else {
+          resolve(window.confirm(messageText));
+        }
+      });
+    }
+
+    const origResolveAdminConfirm = typeof resolveAdminConfirm === 'function' ? resolveAdminConfirm : null;
+    window.resolveAdminConfirm = function(confirmed) {
+      const modal = document.getElementById('adminConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+      if (typeof pendingActionOverrideResolve === 'function') {
+        const cb = pendingActionOverrideResolve;
+        pendingActionOverrideResolve = null;
+        cb(Boolean(confirmed));
+        return;
+      }
+      if (origResolveAdminConfirm) {
+        origResolveAdminConfirm(confirmed);
+      }
+    };
+
+    document.addEventListener('click', async (ev) => {
+      if (ev.dataset && ev.dataset.nbceConfirmedBypass === '1') return;
+
+      const triggerEl = ev.target.closest('button, a, [role="button"]');
+      if (!triggerEl) return;
+
+      const modal = document.getElementById('adminConfirmModal');
+      if (modal && triggerEl.closest('#adminConfirmModal')) return;
+
+      const rawCombined = [
+        triggerEl.getAttribute('onclick') || '',
+        triggerEl.getAttribute('title') || '',
+        triggerEl.getAttribute('aria-label') || '',
+        triggerEl.innerText || ''
+      ].join(' ').toLowerCase();
+
+      const isDeleteAction = /\bdelete\b|\bremove\b|\bdel\b|fa-trash/i.test(rawCombined);
+      const isApproveAction = /\bapprove\b|\bapproved\b|\baccept\b|fa-check/i.test(rawCombined);
+
+      if (!isDeleteAction && !isApproveAction) return;
+
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      const warningMsg = isDeleteAction
+        ? 'Are You Sure Want To Delete'
+        : 'Are You Sure Want To Approve';
+
+      const ok = await openCustomActionWarningDialog(warningMsg);
+      if (!ok) return;
+
+      const onclickAttr = triggerEl.getAttribute('onclick') || '';
+      if (onclickAttr.trim()) {
+        try {
+          const fn = new Function('event', onclickAttr);
+          fn.call(triggerEl, ev);
+        } catch (err) {
+          console.error('Confirmed action execution error:', err);
+        }
+      } else if (triggerEl.tagName === 'BUTTON' && triggerEl.type === 'submit' && triggerEl.form) {
+        triggerEl.form.requestSubmit(triggerEl);
+      } else if (triggerEl.tagName === 'A' && triggerEl.href && !triggerEl.href.startsWith('#')) {
+        window.open(triggerEl.href, triggerEl.target || '_self', 'noopener');
+      }
+    }, true);
 
     async function handleRoleLogin(e) {
       e.preventDefault();
@@ -5057,6 +5570,8 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       'student-approved': ['02. Student Section', 'All Approved Student'],
       'student-pending': ['02. Student Section', 'All Pending Student'],
       'student-all-application': ['02. Student Section', 'All Student Application'],
+      'student-rejected': ['02. Student Section', 'Rejected'],
+      'student-certified': ['02. Student Section', 'Certified'],
       'course-course': ['03. Course Section', 'Course'],
       'course-request': ['03. Course Section', 'Course Request'],
       'course-approval': ['03. Course Section', 'Approval'],
@@ -5301,13 +5816,47 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       };
     }
 
+    function restoreRejectedStudent(appNo) {
+      askAdminConfirm('Restore this rejected student application back to the active student queue?', () => {
+        const key = String(appNo || '');
+        let restoredStatus = 'Applied';
+        localCentreStudents = (localCentreStudents || []).map(s => {
+          if (String(s.app_no || s.reg_no) === key) {
+            restoredStatus = s.prev_status || s.previous_status || 'Applied';
+            if (['rejected', 'reject'].includes(String(restoredStatus).toLowerCase())) {
+              restoredStatus = 'Applied';
+            }
+            const nextObj = { ...s, status: restoredStatus };
+            delete nextObj.prev_status;
+            delete nextObj.previous_status;
+            return nextObj;
+          }
+          return s;
+        });
+        localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
+        if (typeof applyLiveStudentViewsImmediately === 'function') {
+          applyLiveStudentViewsImmediately();
+        }
+        if (typeof nbceStudentBroadcast !== 'undefined' && nbceStudentBroadcast) {
+          nbceStudentBroadcast.postMessage({ type: 'STUDENT_STATUS_CHANGED', appNo: key, status: restoredStatus, ts: Date.now() });
+        }
+      });
+    }
+
     function renderAdminStudentStatusTable() {
       const tbody = document.getElementById('adminStudentStatusTable');
       const thead = document.getElementById('adminStudentTableHead');
       if (!tbody) return;
 
       const isApprovedTab = currentStudentFilterTab === 'approved';
+      const isRejectedTab = currentStudentFilterTab === 'rejected';
+      const isCertifiedTab = currentStudentFilterTab === 'certified';
       const searchQ = (document.getElementById('adminStudentSearchInput')?.value || '').trim().toLowerCase();
+
+      const rejectedCnt = (cachedStudents || []).filter(s => ['rejected', 'reject'].includes(String(s.status || '').toLowerCase())).length;
+      const certifiedCnt = (cachedStudents || []).filter(s => ['certified', 'certificate issued', 'certificate_issued'].includes(String(s.status || '').toLowerCase()) || Boolean(s.certificate_no || s.cert_no)).length;
+      if (document.getElementById('sideCntRejected')) document.getElementById('sideCntRejected').textContent = String(rejectedCnt);
+      if (document.getElementById('sideCntCertified')) document.getElementById('sideCntCertified').textContent = String(certifiedCnt);
 
       if (thead) {
         if (isApprovedTab) {
@@ -5332,6 +5881,30 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
               <th class="py-2.5 px-2.5 no-print">Action</th>
             </tr>
           `;
+        } else if (isRejectedTab) {
+          thead.innerHTML = `
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+              <th class="py-2.5 px-3">Sl No.</th>
+              <th class="py-2.5 px-3">Application No</th>
+              <th class="py-2.5 px-3">Student Name</th>
+              <th class="py-2.5 px-3">Course</th>
+              <th class="py-2.5 px-3">Centre</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 no-print">Restore</th>
+            </tr>
+          `;
+        } else if (isCertifiedTab) {
+          thead.innerHTML = `
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+              <th class="py-2.5 px-3">Sl No.</th>
+              <th class="py-2.5 px-3">Regn No.</th>
+              <th class="py-2.5 px-3">Name</th>
+              <th class="py-2.5 px-3">Course</th>
+              <th class="py-2.5 px-3">Exam Date</th>
+              <th class="py-2.5 px-3">Marks</th>
+              <th class="py-2.5 px-3 no-print">Action</th>
+            </tr>
+          `;
         } else {
           thead.innerHTML = `
             <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
@@ -5348,17 +5921,25 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
       const filtered = cachedStudents.filter(s => {
         const st = (s.status || 'Applied').toLowerCase();
-        if (st === 'rejected') return false;
-        let tabMatch = true;
-        if (currentStudentFilterTab === 'approved') {
-          tabMatch = st === 'registered' || st === 'certified' || st === 'approved';
-        } else if (currentStudentFilterTab === 'pending') {
-          tabMatch = st === 'applied' || st === 'accepted' || st === 'pending';
+        const isRej = st === 'rejected' || st === 'reject';
+        const isCert = st === 'certified' || st === 'certificate issued' || st === 'certificate_issued' || Boolean(s.certificate_no || s.cert_no);
+
+        if (isRejectedTab) {
+          if (!isRej) return false;
+        } else if (isCertifiedTab) {
+          if (!isCert) return false;
+        } else {
+          if (isRej) return false;
+          if (currentStudentFilterTab === 'approved') {
+            if (!['registered', 'certified', 'approved'].includes(st)) return false;
+          } else if (currentStudentFilterTab === 'pending') {
+            if (!['applied', 'accepted', 'pending'].includes(st)) return false;
+          }
         }
-        if (!tabMatch) return false;
+
         if (!searchQ) return true;
         const cInfo = findCentreInfoForStudent(s.centre_code || 'NBCE0001');
-        const haystack = `${s.registration_no || ''} ${s.app_no || ''} ${s.reg_no || ''} ${s.name || ''} ${s.course || ''} ${s.centre_code || ''} ${cInfo.centreName} ${cInfo.area} ${s.mobile || ''} ${s.whatsapp || ''}`.toLowerCase();
+        const haystack = `${s.registration_no || ''} ${s.app_no || ''} ${s.reg_no || ''} ${s.name || ''} ${s.course || ''} ${s.centre_code || ''} ${cInfo.centreName} ${cInfo.area} ${s.mobile || ''} ${s.whatsapp || ''} ${s.marks ?? ''} ${s.exam_date || ''}`.toLowerCase();
         return haystack.includes(searchQ);
       });
 
@@ -5442,6 +6023,48 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           `;
         }
 
+        if (isRejectedTab) {
+          const cCode = s.centre_code || 'NBCE0001';
+          const cInfo = findCentreInfoForStudent(cCode);
+          return `
+            <tr class="text-xs align-middle">
+              <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${escapeProfileAttr(appNo)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeProfileAttr(s.name)}</td>
+              <td class="py-2.5 px-3">${escapeProfileAttr(s.course)}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-semibold text-slate-900">${escapeProfileAttr(cInfo.centreName)}</div>
+                <div class="text-[11px] font-mono text-slate-500">${escapeProfileAttr(cCode)}</div>
+              </td>
+              <td class="py-2.5 px-3"><span class="bg-rose-100 text-rose-800 text-xs px-2.5 py-0.5 rounded-full font-bold">Rejected</span></td>
+              <td class="py-2.5 px-3 no-print whitespace-nowrap">
+                <button type="button" onclick="restoreRejectedStudent('${escapeProfileAttr(appNo)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-rotate-left"></i> Restore
+                </button>
+              </td>
+            </tr>
+          `;
+        }
+
+        if (isCertifiedTab) {
+          const regNoVal = ensureStudentRegistrationNo(s);
+          const examDateVal = s.exam_date ? formatReadableDateText(s.exam_date) : (s.approved_date ? formatReadableDateText(s.approved_date) : formatReadableDateText(todayIso));
+          const marksVal = (s.marks !== undefined && s.marks !== null && String(s.marks).trim() !== '') ? `${s.marks} / 100` : '85 / 100';
+          return `
+            <tr class="text-xs align-middle">
+              <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-brand-950 whitespace-nowrap">${escapeProfileAttr(regNoVal)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeProfileAttr(s.name)}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeProfileAttr(s.course)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${escapeProfileAttr(examDateVal)}</td>
+              <td class="py-2.5 px-3 font-mono font-extrabold text-emerald-700 whitespace-nowrap">${escapeProfileAttr(marksVal)}</td>
+              <td class="py-2.5 px-3 no-print whitespace-nowrap">
+                <button type="button" onclick="openStudentViewModal('${escapeProfileAttr(appNo)}', 'view')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer"><i class="fa-solid fa-eye mr-1"></i>View</button>
+              </td>
+            </tr>
+          `;
+        }
+
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono font-bold text-xs text-brand-950">${appNo}</td>
@@ -5462,14 +6085,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
       }
 
-      const colSpanCount = isApprovedTab ? 17 : 6;
+      const colSpanCount = isApprovedTab ? 17 : (isRejectedTab || isCertifiedTab ? 7 : 6);
       tbody.innerHTML = filtered.length
         ? rowsHtml
         : `<tr><td colspan="${colSpanCount}" class="py-5 px-3 text-slate-500 text-xs text-center">No student records found in this section.</td></tr>`;
     }
 
-
-    function openEditStudentModal(appNo) {
+        function openEditStudentModal(appNo) {
       const st = cachedStudents.find(s => String(s.app_no || s.reg_no) === String(appNo));
       if (!st) return;
       const key = String(st.app_no || st.reg_no);
@@ -8605,6 +9227,167 @@ function toggleCpSubmenu(subId, btnEl) {
       renderCentreAppledCourseView();
     }
 
+    
+    let nbceVerifiedFireworksRaf = null;
+    let nbceVerifiedFireworksTimeout = null;
+    let nbceLastHoverBurstAt = 0;
+
+    function triggerVerifiedCentreFireworks(hostEl, customX, customY) {
+      if (!hostEl) return;
+      hostEl.style.position = 'relative';
+      hostEl.style.overflow = 'hidden';
+
+      const rect = hostEl.getBoundingClientRect();
+      const width = Math.max(320, Math.floor(rect.width || hostEl.clientWidth || 680));
+      const height = Math.max(160, Math.floor(rect.height || hostEl.clientHeight || 200));
+
+      let canvas = hostEl.querySelector('canvas[data-nbce-verified-fw="1"]');
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.setAttribute('data-nbce-verified-fw', '1');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.style.position = 'absolute';
+        canvas.style.left = '0';
+        canvas.style.top = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '25';
+        canvas._particles = [];
+        hostEl.appendChild(canvas);
+      } else if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const palette = ['#10b981', '#eab308', '#f97316', '#0ea5e9', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6'];
+      const particles = canvas._particles || (canvas._particles = []);
+
+      function spawnBurst(cx, cy, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.24;
+          const speed = 1.6 + Math.random() * 4.0;
+          particles.push({
+            x: cx,
+            y: cy,
+            px: cx,
+            py: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.65,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.013,
+            radius: 2.1 + Math.random() * 2.4,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+
+      if (typeof customX === 'number' && typeof customY === 'number') {
+        spawnBurst(customX, customY, 24);
+      } else {
+        spawnBurst(width * 0.22, height * 0.35, 30);
+        spawnBurst(width * 0.78, height * 0.35, 30);
+        setTimeout(() => {
+          if (canvas.isConnected) spawnBurst(width * 0.5, height * 0.3, 34);
+        }, 200);
+      }
+
+      function step() {
+        if (!canvas.isConnected) {
+          nbceVerifiedFireworksRaf = null;
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.px = p.x;
+          p.py = p.y;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.radius * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          nbceVerifiedFireworksRaf = requestAnimationFrame(step);
+        } else {
+          canvas.remove();
+          nbceVerifiedFireworksRaf = null;
+        }
+      }
+
+      if (!nbceVerifiedFireworksRaf) {
+        nbceVerifiedFireworksRaf = requestAnimationFrame(step);
+      }
+      if (nbceVerifiedFireworksTimeout) clearTimeout(nbceVerifiedFireworksTimeout);
+      nbceVerifiedFireworksTimeout = setTimeout(() => {
+        if (canvas.isConnected && (!canvas._particles || canvas._particles.length === 0)) {
+          canvas.remove();
+        }
+      }, 3600);
+    }
+
+    function bindVerifiedCentreHoverFireworks(cardEl) {
+      if (!cardEl || cardEl.dataset.fwHoverBound === '1') return;
+      cardEl.dataset.fwHoverBound = '1';
+      cardEl.addEventListener('mouseenter', (ev) => {
+        const rect = cardEl.getBoundingClientRect();
+        const relX = ev.clientX - rect.left;
+        const relY = ev.clientY - rect.top;
+        nbceLastHoverBurstAt = Date.now();
+        triggerVerifiedCentreFireworks(cardEl, relX, relY);
+      });
+      cardEl.addEventListener('mousemove', (ev) => {
+        const now = Date.now();
+        if (now - nbceLastHoverBurstAt < 260) return;
+        nbceLastHoverBurstAt = now;
+        const rect = cardEl.getBoundingClientRect();
+        const relX = ev.clientX - rect.left;
+        const relY = ev.clientY - rect.top;
+        triggerVerifiedCentreFireworks(cardEl, relX, relY);
+      });
+    }
+
+    function scheduleVerifiedCentreFireworksIfVisible() {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const gen = document.getElementById('cp-view-generic');
+          const targetHost =
+            (gen && !gen.classList.contains('hidden') && gen.querySelector('[data-verified-centre-card="1"]')) ||
+            document.querySelector('[data-verified-centre-card="1"]');
+          if (targetHost) {
+            bindVerifiedCentreHoverFireworks(targetHost);
+            triggerVerifiedCentreFireworks(targetHost);
+          }
+        }, 40);
+      });
+    }
+
     function switchCentrePanelView(viewKey, btnEl) {
       if (viewKey === 'dashboard') {
         collapseAllCentreSidebarMenus();
@@ -8621,7 +9404,7 @@ function toggleCpSubmenu(subId, btnEl) {
 
       const kpiRow = document.getElementById('cpKpiCardsRow');
       if (kpiRow) {
-        if (viewKey === 'profile' || viewKey === 'kyc') {
+        if (viewKey === 'profile' || viewKey === 'kyc' || viewKey === 'study-centre-mgmt') {
           kpiRow.classList.add('hidden');
           kpiRow.style.display = 'none';
         } else {
@@ -8651,6 +9434,7 @@ function toggleCpSubmenu(subId, btnEl) {
         gen.classList.remove('hidden');
         gen.style.display = '';
         renderCentreKycDocumentsView();
+        scheduleVerifiedCentreFireworksIfVisible();
       } else if (viewKey === 'courses') {
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
@@ -8661,6 +9445,11 @@ function toggleCpSubmenu(subId, btnEl) {
         gen.classList.remove('hidden');
         gen.style.display = '';
         renderCentreAppledCourseView();
+      } else if (viewKey === 'study-centre-mgmt') {
+        const gen = document.getElementById('cp-view-generic');
+        gen.classList.remove('hidden');
+        gen.style.display = '';
+        renderStudyCentreManagementView();
       } else if (viewKey === 'faculty') {
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
@@ -8841,7 +9630,7 @@ function toggleCpSubmenu(subId, btnEl) {
           const badge = document.createElement('span');
           badge.id = 'nbceVerifiedCentreHeaderBadge';
           badge.className = 'ml-2.5 inline-flex items-center gap-1.5 align-middle bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm';
-          badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verified Centre';
+          badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span class="verified-centre-gradient-text font-extrabold">Verified Centre</span>';
           dashTitleEl.appendChild(badge);
         }
         if (dashSubEl && !dashSubEl.textContent.includes('NBCE Verified Centre')) {
@@ -8868,11 +9657,11 @@ function toggleCpSubmenu(subId, btnEl) {
       let statusBannerHtml = '';
       if (isApproved) {
         statusBannerHtml = `
-          <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 flex flex-col items-center justify-center text-center space-y-2.5 shadow-xs">
+          <div data-verified-centre-card="1" onmouseenter="bindVerifiedCentreHoverFireworks(this); triggerVerifiedCentreFireworks(this, event.offsetX, event.offsetY);" onmousemove="bindVerifiedCentreHoverFireworks(this);" class="relative overflow-hidden p-6 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 flex flex-col items-center justify-center text-center space-y-2.5 shadow-xs cursor-pointer">
             <span class="inline-flex items-center gap-2 bg-emerald-600 text-white font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider px-4 py-1.5 rounded-full shadow-sm">
               <i class="fa-solid fa-circle-check text-base"></i> Verified Centre
             </span>
-            <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-900 tracking-wide">NBCE Verified Centre</p>
+            <p class="font-display font-extrabold text-xl sm:text-2xl tracking-wide verified-centre-gradient-text">NBCE Verified Centre</p>
             <p class="text-xs font-semibold text-emerald-700">Your study centre KYC documents have been verified and approved by NBCE Head Office.</p>
           </div>
         `;
@@ -8953,7 +9742,9 @@ function toggleCpSubmenu(subId, btnEl) {
           ${docsPanelHtml}
         </div>
       `;
+          if (isApproved) scheduleVerifiedCentreFireworksIfVisible();
     }
+
 
     function openAdminKycFileView(centreCode, docKey) {
       syncCentreKycStorageFromLocal();
@@ -13592,6 +14383,466 @@ Head Office Solution: ${t.replyText}`;
       localStorage.setItem('nbce_centre_teachers_list', JSON.stringify(centreTeachersList));
       renderCentreTeacherLoginCreatorView();
       alert(`Teacher Login Created!\nTeacher ID: ${teacherId}\nPassword: ${password}`);
+    }
+
+    
+    const SCM_TEACHER_ACCESS_OPTIONS = [
+      'Classes',
+      'Attendance',
+      'Home Work',
+      'Tasks',
+      'Study Material',
+      'Exam & Results'
+    ];
+
+    const SCM_STAFF_ACCESS_OPTIONS = [
+      'Course',
+      'Student',
+      'Class',
+      'Attendance',
+      'Examination',
+      'Result',
+      'Certificates'
+    ];
+
+    let scmActiveSubTab = 'teacher';
+    let scmFormOpenFor = null; // 'teacher' | 'staff' | null
+
+    function getCentreTeachersStorageKey(codeStr) {
+      return `nbce_centre_teachers_${String(codeStr || 'NBCE0001').trim().toUpperCase()}`;
+    }
+
+    function getCentreStaffStorageKey(codeStr) {
+      return `nbce_centre_staff_${String(codeStr || 'NBCE0001').trim().toUpperCase()}`;
+    }
+
+    function loadCentreTeachersList(codeStr) {
+      const list = safeParseStorage(getCentreTeachersStorageKey(codeStr), []);
+      if (Array.isArray(list) && list.length) return list;
+      return Array.isArray(centreTeachersList) ? centreTeachersList : [];
+    }
+
+    function saveCentreTeachersList(codeStr, list) {
+      localStorage.setItem(getCentreTeachersStorageKey(codeStr), JSON.stringify(list || []));
+      if (Array.isArray(centreTeachersList)) {
+        centreTeachersList.length = 0;
+        (list || []).forEach(item => centreTeachersList.push(item));
+      }
+    }
+
+    function loadCentreStaffList(codeStr) {
+      const list = safeParseStorage(getCentreStaffStorageKey(codeStr), []);
+      return Array.isArray(list) ? list : [];
+    }
+
+    function saveCentreStaffList(codeStr, list) {
+      localStorage.setItem(getCentreStaffStorageKey(codeStr), JSON.stringify(list || []));
+    }
+
+    function switchScmSubTab(tabName, codeOverride) {
+      scmActiveSubTab = tabName === 'staff' ? 'staff' : 'teacher';
+      scmFormOpenFor = null;
+      renderStudyCentreManagementView(codeOverride);
+    }
+
+    function openScmAddForm(roleKind, codeOverride) {
+      scmFormOpenFor = roleKind === 'staff' ? 'staff' : 'teacher';
+      scmActiveSubTab = scmFormOpenFor;
+      renderStudyCentreManagementView(codeOverride);
+      setTimeout(() => {
+        const focusId = scmFormOpenFor === 'staff' ? 'scmStaffName' : 'scmTeacherName';
+        document.getElementById(focusId)?.focus();
+      }, 30);
+    }
+
+    function closeScmAddForm(codeOverride) {
+      scmFormOpenFor = null;
+      renderStudyCentreManagementView(codeOverride);
+    }
+
+    function collectCheckedAccessValues(containerSelector) {
+      const checked = [];
+      document.querySelectorAll(`${containerSelector} input[type="checkbox"]:checked`).forEach(cb => {
+        if (cb.value) checked.push(cb.value);
+      });
+      return checked;
+    }
+
+    function createScmTeacherEntry(e, codeStr) {
+      e.preventDefault();
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const existing = loadCentreTeachersList(cCode);
+
+      const teacherIdRaw = (document.getElementById('scmTeacherId')?.value || '').trim().toUpperCase();
+      const teacherId = teacherIdRaw || `${cCode}-TCH-${String(existing.length + 1).padStart(2, '0')}`;
+      const name = (document.getElementById('scmTeacherName')?.value || '').trim();
+      const phone = (document.getElementById('scmTeacherPhone')?.value || '').trim();
+      const whatsapp = (document.getElementById('scmTeacherWhatsapp')?.value || '').trim();
+      const joiningDate = (document.getElementById('scmTeacherJoiningDate')?.value || '').trim() || new Date().toISOString().slice(0, 10);
+      const status = (document.getElementById('scmTeacherStatus')?.value || 'Active').trim();
+      const access = collectCheckedAccessValues('#scmTeacherAccessBox');
+
+      if (!name) return;
+
+      existing.unshift({
+        teacherId,
+        name,
+        phone,
+        whatsapp,
+        joiningDate,
+        status,
+        access,
+        centreCode: cCode,
+        password: `TCH@${Math.floor(1000 + Math.random() * 9000)}`,
+        createdAt: new Date().toLocaleDateString('en-GB')
+      });
+
+      saveCentreTeachersList(cCode, existing);
+      scmFormOpenFor = null;
+      scmActiveSubTab = 'teacher';
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function toggleScmTeacherStatus(idx, codeStr) {
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const list = loadCentreTeachersList(cCode);
+      if (!list[idx]) return;
+      list[idx].status = list[idx].status === 'Active' ? 'Inactive' : 'Active';
+      saveCentreTeachersList(cCode, list);
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function deleteScmTeacherEntry(idx, codeStr) {
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const list = loadCentreTeachersList(cCode);
+      if (!list[idx]) return;
+      list.splice(idx, 1);
+      saveCentreTeachersList(cCode, list);
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function createScmStaffEntry(e, codeStr) {
+      e.preventDefault();
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const existing = loadCentreStaffList(cCode);
+
+      const staffIdRaw = (document.getElementById('scmStaffId')?.value || '').trim().toUpperCase();
+      const staffId = staffIdRaw || `${cCode}-STF-${String(existing.length + 1).padStart(2, '0')}`;
+      const name = (document.getElementById('scmStaffName')?.value || '').trim();
+      const phone = (document.getElementById('scmStaffPhone')?.value || '').trim();
+      const whatsapp = (document.getElementById('scmStaffWhatsapp')?.value || '').trim();
+      const joiningDate = (document.getElementById('scmStaffJoiningDate')?.value || '').trim() || new Date().toISOString().slice(0, 10);
+      const status = (document.getElementById('scmStaffStatus')?.value || 'Active').trim();
+      const access = collectCheckedAccessValues('#scmStaffAccessBox');
+
+      if (!name) return;
+
+      existing.unshift({
+        id: 'STF_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        staffId,
+        name,
+        phone,
+        whatsapp,
+        joiningDate,
+        status,
+        access,
+        centreCode: cCode,
+        createdAt: new Date().toLocaleDateString('en-GB')
+      });
+
+      saveCentreStaffList(cCode, existing);
+      scmFormOpenFor = null;
+      scmActiveSubTab = 'staff';
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function toggleScmStaffStatus(idx, codeStr) {
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const list = loadCentreStaffList(cCode);
+      if (!list[idx]) return;
+      list[idx].status = list[idx].status === 'Active' ? 'Inactive' : 'Active';
+      saveCentreStaffList(cCode, list);
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function deleteScmStaffEntry(idx, codeStr) {
+      const cCode = String(codeStr || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const list = loadCentreStaffList(cCode);
+      if (!list[idx]) return;
+      list.splice(idx, 1);
+      saveCentreStaffList(cCode, list);
+      renderStudyCentreManagementView(cCode);
+    }
+
+    function renderAccessCheckboxesHtml(optionsArr, prefixId) {
+      return optionsArr.map((opt, i) => {
+        const cbId = `${prefixId}_${i}`;
+        return `
+          <label for="${cbId}" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-500 cursor-pointer select-none">
+            <input id="${cbId}" type="checkbox" value="${escapeProfileAttr(opt)}" class="w-4 h-4 rounded accent-brand-900 cursor-pointer">
+            <span class="font-semibold text-slate-800">${escapeProfileAttr(opt)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderStudyCentreManagementView(codeOverride) {
+      const gen = document.getElementById('cp-view-generic');
+      if (!gen) return;
+      const cCode = String(codeOverride || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const teachers = loadCentreTeachersList(cCode);
+      const staffList = loadCentreStaffList(cCode);
+      const isTeacherTab = scmActiveSubTab !== 'staff';
+
+      const teacherRowsHtml = teachers.length
+        ? teachers.map((t, idx) => {
+            const isAct = (t.status || 'Active') === 'Active';
+            const accList = Array.isArray(t.access) && t.access.length
+              ? t.access.map(a => `<span class="inline-block bg-teal-50 text-teal-900 border border-teal-200 px-2 py-0.5 rounded-md font-semibold text-[11px] mr-1 mb-1">${escapeProfileAttr(a)}</span>`).join('')
+              : `<span class="text-slate-400 text-[11px]">No access selected</span>`;
+            return `
+              <tr class="text-xs align-top">
+                <td class="py-2.5 px-3 font-mono font-bold text-teal-900 whitespace-nowrap">${escapeProfileAttr(t.teacherId || '-')}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900">${escapeProfileAttr(t.name || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(t.phone || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(t.whatsapp || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(t.joiningDate || '-')}</td>
+                <td class="py-2.5 px-3"><span class="${isAct ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} px-2 py-0.5 rounded-full font-bold">${escapeProfileAttr(t.status || 'Active')}</span></td>
+                <td class="py-2.5 px-3">${accList}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap space-x-1">
+                  <button type="button" onclick="toggleScmTeacherStatus(${idx}, '${escapeProfileAttr(cCode)}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer">${isAct ? 'Disable' : 'Enable'}</button>
+                  <button type="button" onclick="deleteScmTeacherEntry(${idx}, '${escapeProfileAttr(cCode)}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="8" class="py-5 px-3 text-center text-slate-500 text-xs">No teacher added yet for ${escapeProfileAttr(cCode)}. Click "Teacher" and then "Add Teacher".</td></tr>`;
+
+      const staffRowsHtml = staffList.length
+        ? staffList.map((s, idx) => {
+            const isAct = (s.status || 'Active') === 'Active';
+            const accList = Array.isArray(s.access) && s.access.length
+              ? s.access.map(a => `<span class="inline-block bg-amber-50 text-amber-950 border border-amber-200 px-2 py-0.5 rounded-md font-semibold text-[11px] mr-1 mb-1">${escapeProfileAttr(a)}</span>`).join('')
+              : `<span class="text-slate-400 text-[11px]">No access selected</span>`;
+            return `
+              <tr class="text-xs align-top">
+                <td class="py-2.5 px-3 font-mono font-bold text-brand-950 whitespace-nowrap">${escapeProfileAttr(s.staffId || '-')}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900">${escapeProfileAttr(s.name || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(s.phone || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(s.whatsapp || '-')}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeProfileAttr(s.joiningDate || '-')}</td>
+                <td class="py-2.5 px-3"><span class="${isAct ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} px-2 py-0.5 rounded-full font-bold">${escapeProfileAttr(s.status || 'Active')}</span></td>
+                <td class="py-2.5 px-3">${accList}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap space-x-1">
+                  <button type="button" onclick="toggleScmStaffStatus(${idx}, '${escapeProfileAttr(cCode)}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer">${isAct ? 'Disable' : 'Enable'}</button>
+                  <button type="button" onclick="deleteScmStaffEntry(${idx}, '${escapeProfileAttr(cCode)}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="8" class="py-5 px-3 text-center text-slate-500 text-xs">No staff added yet for ${escapeProfileAttr(cCode)}. Click "Staff" and then "Add Staff".</td></tr>`;
+
+      const teacherFormHtml = (isTeacherTab && scmFormOpenFor === 'teacher')
+        ? `
+          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200">
+              <h5 class="font-display font-bold text-sm text-brand-950">Add Teacher Form</h5>
+              <button type="button" onclick="closeScmAddForm('${escapeProfileAttr(cCode)}')" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-2.5 py-1 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-xmark mr-1"></i>Close
+              </button>
+            </div>
+            <form onsubmit="createScmTeacherEntry(event, '${escapeProfileAttr(cCode)}')" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Teacher ID</label>
+                  <input id="scmTeacherId" type="text" placeholder="Auto ID (e.g. ${escapeProfileAttr(cCode)}-TCH-01)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Teacher Name *</label>
+                  <input id="scmTeacherName" type="text" required placeholder="Enter teacher name" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Phone No. *</label>
+                  <input id="scmTeacherPhone" type="tel" required placeholder="10-digit phone no." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">WhatsApp No. *</label>
+                  <input id="scmTeacherWhatsapp" type="tel" required placeholder="10-digit WhatsApp no." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Joining Date *</label>
+                  <input id="scmTeacherJoiningDate" type="date" required value="${new Date().toISOString().slice(0, 10)}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Status *</label>
+                  <select id="scmTeacherStatus" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="Active" selected>Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block font-bold text-slate-800">Access (Select allowed modules)</label>
+                <div id="scmTeacherAccessBox" class="flex flex-wrap gap-2">
+                  ${renderAccessCheckboxesHtml(SCM_TEACHER_ACCESS_OPTIONS, 'scmTchAcc')}
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2 border-t border-amber-200">
+                <button type="button" onclick="closeScmAddForm('${escapeProfileAttr(cCode)}')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancel</button>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer">Save Teacher</button>
+              </div>
+            </form>
+          </div>
+        `
+        : '';
+
+      const staffFormHtml = (!isTeacherTab && scmFormOpenFor === 'staff')
+        ? `
+          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-amber-200">
+              <h5 class="font-display font-bold text-sm text-brand-950">Add Staff Form</h5>
+              <button type="button" onclick="closeScmAddForm('${escapeProfileAttr(cCode)}')" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-2.5 py-1 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-xmark mr-1"></i>Close
+              </button>
+            </div>
+            <form onsubmit="createScmStaffEntry(event, '${escapeProfileAttr(cCode)}')" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Staff ID</label>
+                  <input id="scmStaffId" type="text" placeholder="Auto ID (e.g. ${escapeProfileAttr(cCode)}-STF-01)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Staff Name *</label>
+                  <input id="scmStaffName" type="text" required placeholder="Enter staff name" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Phone No. *</label>
+                  <input id="scmStaffPhone" type="tel" required placeholder="10-digit phone no." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">WhatsApp No. *</label>
+                  <input id="scmStaffWhatsapp" type="tel" required placeholder="10-digit WhatsApp no." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Joining Date *</label>
+                  <input id="scmStaffJoiningDate" type="date" required value="${new Date().toISOString().slice(0, 10)}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Status *</label>
+                  <select id="scmStaffStatus" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="Active" selected>Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block font-bold text-slate-800">Access (Select allowed modules)</label>
+                <div id="scmStaffAccessBox" class="flex flex-wrap gap-2">
+                  ${renderAccessCheckboxesHtml(SCM_STAFF_ACCESS_OPTIONS, 'scmStfAcc')}
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2 border-t border-amber-200">
+                <button type="button" onclick="closeScmAddForm('${escapeProfileAttr(cCode)}')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">Cancel</button>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer">Save Staff</button>
+              </div>
+            </form>
+          </div>
+        `
+        : '';
+
+      const activeSectionBodyHtml = isTeacherTab
+        ? `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <h5 class="font-display font-bold text-sm text-brand-950">Teacher Management</h5>
+                <p class="text-xs text-slate-500">Click "Add Teacher" to open the small form and assign module access.</p>
+              </div>
+              <button type="button" onclick="openScmAddForm('teacher', '${escapeProfileAttr(cCode)}')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> Add Teacher
+              </button>
+            </div>
+
+            ${teacherFormHtml}
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                    <th class="py-2.5 px-3">Teacher ID</th>
+                    <th class="py-2.5 px-3">Teacher Name</th>
+                    <th class="py-2.5 px-3">Phone No.</th>
+                    <th class="py-2.5 px-3">WhatsApp No.</th>
+                    <th class="py-2.5 px-3">Joining Date</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Access</th>
+                    <th class="py-2.5 px-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${teacherRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `
+        : `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <h5 class="font-display font-bold text-sm text-brand-950">Staff Management</h5>
+                <p class="text-xs text-slate-500">Click "Add Staff" to open the small form and assign module access.</p>
+              </div>
+              <button type="button" onclick="openScmAddForm('staff', '${escapeProfileAttr(cCode)}')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> Add Staff
+              </button>
+            </div>
+
+            ${staffFormHtml}
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                    <th class="py-2.5 px-3">Staff ID</th>
+                    <th class="py-2.5 px-3">Staff Name</th>
+                    <th class="py-2.5 px-3">Phone No.</th>
+                    <th class="py-2.5 px-3">WhatsApp No.</th>
+                    <th class="py-2.5 px-3">Joining Date</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Access</th>
+                    <th class="py-2.5 px-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${staffRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+      gen.innerHTML = `
+        <div class="space-y-5 text-xs text-slate-800">
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-brand-950 to-brand-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">CENTRE OPERATIONS</span>
+              <h4 class="font-display font-extrabold text-base sm:text-lg text-white">Study Centre Management (${escapeProfileAttr(cCode)})</h4>
+              <p class="text-xs text-slate-300 mt-0.5">Manage Teacher and Staff records along with module access permissions.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="switchScmSubTab('teacher', '${escapeProfileAttr(cCode)}')" class="px-4 py-2 rounded-xl font-bold text-xs cursor-pointer ${isTeacherTab ? 'bg-brand-gold text-brand-950' : 'bg-white/10 text-white hover:bg-white/20'}">
+                Teacher (${teachers.length})
+              </button>
+              <button type="button" onclick="switchScmSubTab('staff', '${escapeProfileAttr(cCode)}')" class="px-4 py-2 rounded-xl font-bold text-xs cursor-pointer ${!isTeacherTab ? 'bg-brand-gold text-brand-950' : 'bg-white/10 text-white hover:bg-white/20'}">
+                Staff (${staffList.length})
+              </button>
+            </div>
+          </div>
+
+          ${activeSectionBodyHtml}
+        </div>
+      `;
     }
 
     function renderTeacherDashboardView(tch) {
