@@ -641,21 +641,15 @@
             </div>
 
             <!-- WORKSPACE 1D: Authorization -->
-            <div id="ws-centre-authorization" class="admin-ws-panel hidden space-y-3 text-sm">
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div id="ws-centre-authorization" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <p class="font-bold text-brand-950">NBCE Central Skill Hub (Code: NBCE-WB-042)</p>
-                  <p class="text-xs text-slate-500">Kolkata, West Bengal • ISO 9001:2015 Affiliated Centre</p>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Centre KYC &amp; Authorization Verification</p>
+                  <p class="text-xs text-slate-500">Review uploaded KYC documents submitted by study centres, view or download files, and approve centres.</p>
                 </div>
-                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Authorized</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full w-fit">Head Office Authorization</span>
               </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                  <p class="font-bold text-brand-950">Nadia Digital Training Centre (Code: NBCE-WB-089)</p>
-                  <p class="text-xs text-slate-500">Ranaghat, West Bengal • Authorized Training Partner</p>
-                </div>
-                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Authorized</span>
-              </div>
+              <div id="adminAuthorizationListBody" class="space-y-4"></div>
             </div>
 
             <!-- WORKSPACE 1E: Download -->
@@ -4375,6 +4369,30 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     </div>
   </div>
 
+  <!-- ADMIN KYC FILE VIEW MODAL -->
+  <div id="adminKycPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">KYC DOCUMENT PREVIEW</span>
+          <h4 id="admKycPreviewTitle" class="font-display font-extrabold text-base text-brand-950">Document Preview</h4>
+        </div>
+        <button type="button" onclick="closeAdminKycPreviewModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="admKycPreviewBody" class="min-h-[240px] max-h-[70vh] overflow-auto rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="admKycPreviewDownloadBtn" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Download File
+        </button>
+        <button type="button" onclick="closeAdminKycPreviewModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
@@ -4992,6 +5010,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           if (typeof populateFranchiseNoticeCentreDropdown === 'function') populateFranchiseNoticeCentreDropdown();
           if (typeof renderAdminFranchiseNoticeList === 'function') renderAdminFranchiseNoticeList();
         }
+        if (key === 'centre-authorization') {
+          if (typeof renderAdminAuthorizationList === 'function') renderAdminAuthorizationList();
+        }
         if (key === 'centre-our-franchise') {
           if (!cachedFranchises.length && localFranchiseRecords.length) {
             cachedFranchises = getMergedFranchises([]);
@@ -5582,6 +5603,14 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     }
 
     window.addEventListener('storage', (ev) => {
+      if (ev.key === 'nbce_centre_kyc_submissions' || ev.key === 'nbce_centre_kyc_uploads') {
+        syncCentreKycStorageFromLocal();
+        if (typeof renderAdminAuthorizationList === 'function') renderAdminAuthorizationList();
+        if (typeof syncCentreVerifiedHeaderBadge === 'function') syncCentreVerifiedHeaderBadge();
+        if (document.getElementById('cpActiveHeading')?.textContent?.toLowerCase().includes('kyc')) {
+          renderCentreKycDocumentsView();
+        }
+      }
       if (ev.key === 'nbce_custom_countdowns_list' && ev.newValue) {
         try {
           adminCustomCountdowns = JSON.parse(ev.newValue) || [];
@@ -7940,7 +7969,7 @@ function toggleCpSubmenu(subId, btnEl) {
       { key: 'gst_certificate', label: 'GST Certificate', required: false },
       { key: 'aadhar_card', label: 'Aadhar Card', required: true },
       { key: 'pan_card', label: 'PAN Card', required: true },
-      { key: 'centre_video', label: 'Centre Video', required: false }
+      { key: 'centre_photo', label: 'Centre Photo', required: false }
     ];
 
     function formatTitleCasePreserveAcronyms(str) {
@@ -7957,13 +7986,32 @@ function toggleCpSubmenu(subId, btnEl) {
 
     let centreKycFormExpanded = false;
     let localCentreKycUploads = safeParseStorage('nbce_centre_kyc_uploads', {});
+    let localCentreKycSubmissions = safeParseStorage('nbce_centre_kyc_submissions', {});
+
+    function syncCentreKycStorageFromLocal() {
+      const u = safeParseStorage('nbce_centre_kyc_uploads', null);
+      if (u && typeof u === 'object') localCentreKycUploads = u;
+      const s = safeParseStorage('nbce_centre_kyc_submissions', null);
+      if (s && typeof s === 'object') localCentreKycSubmissions = s;
+    }
+
+    function saveCentreKycState() {
+      try {
+        localStorage.setItem('nbce_centre_kyc_uploads', JSON.stringify(localCentreKycUploads));
+      } catch (e) {}
+      try {
+        localStorage.setItem('nbce_centre_kyc_submissions', JSON.stringify(localCentreKycSubmissions));
+      } catch (e) {}
+    }
 
     function getActiveCentreKycStorage() {
+      syncCentreKycStorageFromLocal();
       const codeStr = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
       if (!localCentreKycUploads[codeStr]) {
         localCentreKycUploads[codeStr] = {};
       }
-      return { codeStr, docs: localCentreKycUploads[codeStr] };
+      const subMeta = localCentreKycSubmissions[codeStr] || { submitted: false, status: 'Not Submitted', submittedAt: '', approvedAt: '' };
+      return { codeStr, docs: localCentreKycUploads[codeStr], subMeta };
     }
 
     function openCentreUpdateKycPanel() {
@@ -7976,26 +8024,116 @@ function toggleCpSubmenu(subId, btnEl) {
       if (inputEl) inputEl.click();
     }
 
-    function handleKycDocFileSelected(docKey, inputEl) {
+    function readKycFileDataUrl(fileObj) {
+      return new Promise((resolve) => {
+        if (!fileObj || fileObj.size > 1500000) {
+          resolve('');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(fileObj);
+      });
+    }
+
+    async function handleKycDocFileSelected(docKey, inputEl) {
       const file = inputEl?.files?.[0];
       if (!file) return;
+      const dataUrl = await readKycFileDataUrl(file);
       const { codeStr, docs } = getActiveCentreKycStorage();
       docs[docKey] = {
         fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
         sizeKb: Math.max(1, Math.round(file.size / 1024)),
-        uploadedAt: new Date().toISOString().slice(0, 10)
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        dataUrl
       };
       localCentreKycUploads[codeStr] = docs;
-      localStorage.setItem('nbce_centre_kyc_uploads', JSON.stringify(localCentreKycUploads));
+      saveCentreKycState();
       renderCentreKycDocumentsView();
+    }
+
+    function resolveCentreNameForCode(codeStr) {
+      const norm = String(codeStr || '').trim().toUpperCase();
+      if (Array.isArray(cachedFranchises)) {
+        const found = cachedFranchises.find(f => {
+          const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(f) : {};
+          const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(f.id)]) || {};
+          const c = String(ov.centreCode || m.centreCode || '').trim().toUpperCase();
+          return c === norm;
+        });
+        if (found) {
+          const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(found.id)]) || {};
+          return ov.instituteName || found.institute_name || 'NBCE Authorized Study Centre';
+        }
+      }
+      return 'NBCE Authorized Study Centre';
+    }
+
+    function submitCentreKycToHeadOffice() {
+      const { codeStr, docs } = getActiveCentreKycStorage();
+      const uploadedKeys = CENTRE_KYC_DOCS_CONFIG.filter(d => Boolean(docs[d.key] && docs[d.key].fileName));
+      if (!uploadedKeys.length) {
+        alert('Please upload at least one KYC document before submitting to Head Office.');
+        return;
+      }
+      const requiredDocs = CENTRE_KYC_DOCS_CONFIG.filter(d => d.required);
+      const missingReq = requiredDocs.filter(d => !(docs[d.key] && docs[d.key].fileName));
+      if (missingReq.length) {
+        alert('Please upload all required documents: ' + missingReq.map(d => d.label).join(', '));
+        return;
+      }
+
+      const centreName = resolveCentreNameForCode(codeStr);
+      const nowStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      localCentreKycSubmissions[codeStr] = {
+        centreCode: codeStr,
+        centreName,
+        submitted: true,
+        status: 'Pending Approval',
+        submittedAt: nowStr,
+        approvedAt: ''
+      };
+      saveCentreKycState();
+      centreKycFormExpanded = false;
+      renderCentreKycDocumentsView();
+      syncCentreVerifiedHeaderBadge();
+      if (typeof renderAdminAuthorizationList === 'function') renderAdminAuthorizationList();
+      alert('KYC documents submitted to NBCE Head Office successfully!');
+    }
+
+    function syncCentreVerifiedHeaderBadge() {
+      const { subMeta } = getActiveCentreKycStorage();
+      const isApproved = subMeta && subMeta.status === 'Approved';
+      const dashSubEl = document.getElementById('dashSubtitle');
+      const dashTitleEl = document.getElementById('dashTitle');
+      const centreDashVisible = document.getElementById('centreDashboard') && !document.getElementById('centreDashboard').classList.contains('hidden');
+      if (!centreDashVisible) return;
+
+      const existingBadge = document.getElementById('nbceVerifiedCentreHeaderBadge');
+      if (isApproved) {
+        if (!existingBadge && dashTitleEl) {
+          const badge = document.createElement('span');
+          badge.id = 'nbceVerifiedCentreHeaderBadge';
+          badge.className = 'ml-2.5 inline-flex items-center gap-1.5 align-middle bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm';
+          badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verified Centre';
+          dashTitleEl.appendChild(badge);
+        }
+        if (dashSubEl && !dashSubEl.textContent.includes('NBCE Verified Centre')) {
+          dashSubEl.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-300 font-bold"><i class="fa-solid fa-shield-check"></i> NBCE Verified Centre</span> • ${escapeProfileAttr(dashSubEl.textContent)}`;
+        }
+      } else if (existingBadge) {
+        existingBadge.remove();
+      }
     }
 
     function renderCentreKycDocumentsView() {
       const gen = document.getElementById('cp-view-generic');
       if (!gen) return;
-      const { codeStr, docs } = getActiveCentreKycStorage();
-      const requiredDocs = CENTRE_KYC_DOCS_CONFIG.filter(d => d.required);
-      const allRequiredUploaded = requiredDocs.every(d => Boolean(docs[d.key] && docs[d.key].fileName));
+      const { codeStr, docs, subMeta } = getActiveCentreKycStorage();
+      const isApproved = subMeta && subMeta.status === 'Approved';
+      const isSubmitted = Boolean(subMeta && subMeta.submitted);
 
       const updateKycGreenBoxBtn = `
         <button type="button" onclick="openCentreUpdateKycPanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider px-5 py-2.5 rounded-xl shadow-sm cursor-pointer transition">
@@ -8003,20 +8141,37 @@ function toggleCpSubmenu(subId, btnEl) {
         </button>
       `;
 
-      const statusBannerHtml = allRequiredUploaded
-        ? `<div class="p-6 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col items-center justify-center text-center space-y-3">
-             <p class="font-display font-extrabold text-xl text-emerald-700">KYC Submitted</p>
-             ${updateKycGreenBoxBtn}
-           </div>`
-        : `<div class="p-6 rounded-2xl bg-red-50/70 border border-red-200 flex flex-col items-center justify-center text-center space-y-3">
-             <p class="kyc-blink-red font-display font-extrabold text-xl sm:text-2xl text-red-600 tracking-wide">KYC Pending</p>
-             ${updateKycGreenBoxBtn}
-           </div>`;
+      let statusBannerHtml = '';
+      if (isApproved) {
+        statusBannerHtml = `
+          <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 flex flex-col items-center justify-center text-center space-y-2.5 shadow-xs">
+            <span class="inline-flex items-center gap-2 bg-emerald-600 text-white font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider px-4 py-1.5 rounded-full shadow-sm">
+              <i class="fa-solid fa-circle-check text-base"></i> Verified Centre
+            </span>
+            <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-900 tracking-wide">NBCE Verified Centre</p>
+            <p class="text-xs font-semibold text-emerald-700">Your study centre KYC documents have been verified and approved by NBCE Head Office.</p>
+          </div>
+        `;
+      } else if (isSubmitted) {
+        statusBannerHtml = `
+          <div class="p-6 rounded-2xl bg-amber-50/80 border border-amber-300 flex flex-col items-center justify-center text-center space-y-3">
+            <p class="font-display font-extrabold text-xl text-amber-800">KYC Submitted — Pending Head Office Approval</p>
+            ${updateKycGreenBoxBtn}
+          </div>
+        `;
+      } else {
+        statusBannerHtml = `
+          <div class="p-6 rounded-2xl bg-red-50/70 border border-red-200 flex flex-col items-center justify-center text-center space-y-3">
+            <p class="kyc-blink-red font-display font-extrabold text-xl sm:text-2xl text-red-600 tracking-wide">KYC Pending</p>
+            ${updateKycGreenBoxBtn}
+          </div>
+        `;
+      }
 
       const docRowsHtml = CENTRE_KYC_DOCS_CONFIG.map(item => {
         const up = docs[item.key];
         const isUploaded = Boolean(up && up.fileName);
-        const acceptAttr = item.key === 'centre_video' ? 'video/*,image/*,.pdf' : 'image/*,.pdf';
+        const acceptAttr = item.key === 'centre_photo' ? 'image/*,.pdf' : 'image/*,.pdf';
         const formattedTitle = formatTitleCasePreserveAcronyms(item.label);
         const statusPill = isUploaded
           ? `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-1 rounded-full">Uploaded</span>`
@@ -8048,7 +8203,7 @@ function toggleCpSubmenu(subId, btnEl) {
         `;
       }).join('');
 
-      const docsPanelHtml = centreKycFormExpanded
+      const docsPanelHtml = (!isApproved && centreKycFormExpanded)
         ? `<div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-5 space-y-4">
              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
                <div>
@@ -8059,6 +8214,11 @@ function toggleCpSubmenu(subId, btnEl) {
              </div>
              <div class="space-y-3">
                ${docRowsHtml}
+             </div>
+             <div class="pt-3 border-t border-slate-200 flex items-center justify-end">
+               <button type="button" onclick="submitCentreKycToHeadOffice()" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-display font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md cursor-pointer inline-flex items-center gap-2 transition">
+                 <i class="fa-solid fa-paper-plane"></i> Submit to Head Office
+               </button>
              </div>
            </div>`
         : '';
@@ -8071,7 +8231,230 @@ function toggleCpSubmenu(subId, btnEl) {
       `;
     }
 
-    let centreProfileEditUnlocked = false;
+    function openAdminKycFileView(centreCode, docKey) {
+      syncCentreKycStorageFromLocal();
+      const cCode = String(centreCode || '').trim().toUpperCase();
+      const docs = localCentreKycUploads[cCode] || {};
+      const docObj = docs[docKey];
+      const cfg = CENTRE_KYC_DOCS_CONFIG.find(d => d.key === docKey);
+      const docLabel = cfg ? cfg.label : docKey;
+      if (!docObj || !docObj.fileName) {
+        alert('File not uploaded yet.');
+        return;
+      }
+
+      const modal = document.getElementById('adminKycPreviewModal');
+      const titleEl = document.getElementById('admKycPreviewTitle');
+      const bodyEl = document.getElementById('admKycPreviewBody');
+      const dlBtn = document.getElementById('admKycPreviewDownloadBtn');
+      if (!modal || !bodyEl) return;
+
+      if (titleEl) {
+        titleEl.textContent = `${cCode} — ${docLabel} (${docObj.fileName})`;
+      }
+
+      if (docObj.dataUrl && docObj.dataUrl.startsWith('data:image/')) {
+        bodyEl.innerHTML = `<img src="${docObj.dataUrl}" alt="${escapeProfileAttr(docObj.fileName)}" class="max-h-[62vh] max-w-full rounded-lg shadow-sm object-contain">`;
+      } else if (docObj.dataUrl && docObj.dataUrl.startsWith('data:application/pdf')) {
+        bodyEl.innerHTML = `<iframe src="${docObj.dataUrl}" class="w-full h-[62vh] rounded-lg border-0"></iframe>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="text-center space-y-2 p-6">
+            <div class="w-14 h-14 rounded-2xl bg-brand-900 text-brand-gold flex items-center justify-center text-2xl mx-auto">
+              <i class="fa-solid fa-file-shield"></i>
+            </div>
+            <p class="font-bold text-sm text-brand-950">${escapeProfileAttr(docObj.fileName)}</p>
+            <p class="text-xs text-slate-500">Document: ${escapeProfileAttr(docLabel)} • Size: ${docObj.sizeKb || 1} KB • Uploaded: ${escapeProfileAttr(docObj.uploadedAt || '')}</p>
+          </div>
+        `;
+      }
+
+      if (dlBtn) {
+        dlBtn.onclick = () => downloadAdminKycFile(cCode, docKey);
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeAdminKycPreviewModal() {
+      document.getElementById('adminKycPreviewModal')?.classList.add('hidden');
+    }
+
+    function downloadAdminKycFile(centreCode, docKey) {
+      syncCentreKycStorageFromLocal();
+      const cCode = String(centreCode || '').trim().toUpperCase();
+      const docs = localCentreKycUploads[cCode] || {};
+      const docObj = docs[docKey];
+      const cfg = CENTRE_KYC_DOCS_CONFIG.find(d => d.key === docKey);
+      const docLabel = cfg ? cfg.label : docKey;
+      if (!docObj || !docObj.fileName) {
+        alert('File not uploaded yet.');
+        return;
+      }
+
+      const a = document.createElement('a');
+      if (docObj.dataUrl) {
+        a.href = docObj.dataUrl;
+        a.download = docObj.fileName;
+        a.click();
+      } else {
+        const textContent = `NATIONAL BOARD OF COMPUTER EDUCATION\nCentre Code: ${cCode}\nDocument: ${docLabel}\nFile Name: ${docObj.fileName}\nSize: ${docObj.sizeKb || 1} KB\nUploaded On: ${docObj.uploadedAt || ''}`;
+        const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = `${cCode}_${docKey}_${docObj.fileName}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function approveAdminCentreKyc(centreCode, docKey = '') {
+      syncCentreKycStorageFromLocal();
+      const cCode = String(centreCode || '').trim().toUpperCase();
+      const docs = localCentreKycUploads[cCode] || {};
+      const uploadedDocs = CENTRE_KYC_DOCS_CONFIG.filter(d => Boolean(docs[d.key] && docs[d.key].fileName));
+      const existing = localCentreKycSubmissions[cCode] || {
+        centreCode: cCode,
+        centreName: resolveCentreNameForCode(cCode),
+        submitted: true,
+        submittedAt: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        docStatuses: {}
+      };
+
+      const nextDocStatuses = { ...(existing.docStatuses || {}) };
+      if (docKey) {
+        nextDocStatuses[docKey] = 'Approved';
+      } else {
+        const allDocsApprovedBefore = uploadedDocs.length > 0 && uploadedDocs.every(d => nextDocStatuses[d.key] === 'Approved');
+        if (!allDocsApprovedBefore) {
+          alert('Please approve all pending documents first before approving Centre KYC.');
+          return;
+        }
+      }
+
+      const allDocsApprovedNow = uploadedDocs.length > 0 && uploadedDocs.every(d => nextDocStatuses[d.key] === 'Approved');
+
+      localCentreKycSubmissions[cCode] = {
+        ...existing,
+        centreCode: cCode,
+        centreName: existing.centreName || resolveCentreNameForCode(cCode),
+        submitted: true,
+        docStatuses: nextDocStatuses,
+        status: allDocsApprovedNow ? 'Approved' : 'Pending',
+        approvedAt: allDocsApprovedNow
+          ? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+          : ''
+      };
+      saveCentreKycState();
+      renderAdminAuthorizationList();
+      syncCentreVerifiedHeaderBadge();
+      if (document.getElementById('cpActiveHeading')?.textContent?.toLowerCase().includes('kyc')) {
+        renderCentreKycDocumentsView();
+      }
+    }
+
+    function renderAdminAuthorizationList() {
+      const container = document.getElementById('adminAuthorizationListBody');
+      if (!container) return;
+      syncCentreKycStorageFromLocal();
+
+      const allCodes = new Set([
+        ...Object.keys(localCentreKycSubmissions || {}),
+        ...Object.keys(localCentreKycUploads || {})
+      ]);
+
+      const entries = Array.from(allCodes).map(cCode => {
+        const docs = localCentreKycUploads[cCode] || {};
+        const uploadedList = CENTRE_KYC_DOCS_CONFIG.filter(d => Boolean(docs[d.key] && docs[d.key].fileName));
+        const sub = localCentreKycSubmissions[cCode] || {};
+        const docStatuses = sub.docStatuses || {};
+        const allDocsApproved = uploadedList.length > 0 && uploadedList.every(d => docStatuses[d.key] === 'Approved');
+        const effectiveStatus = (sub.status === 'Approved' && allDocsApproved) ? 'Approved' : 'Pending';
+        return {
+          centreCode: cCode,
+          centreName: sub.centreName || resolveCentreNameForCode(cCode),
+          submitted: Boolean(sub.submitted) || uploadedList.length > 0,
+          status: effectiveStatus,
+          allDocsApproved,
+          docStatuses,
+          submittedAt: sub.submittedAt || '',
+          uploadedList,
+          docs
+        };
+      }).filter(item => item.uploadedList.length > 0 || item.submitted);
+
+      if (!entries.length) {
+        container.innerHTML = `
+          <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            No KYC documents submitted by any study centre yet. Once a centre uploads KYC files and clicks "Submit to Head Office", their documents will appear here.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = entries.map(entry => {
+        const isCentreApproved = entry.status === 'Approved';
+        const canApproveCentreKyc = Boolean(entry.allDocsApproved);
+        const statusBadge = isCentreApproved
+          ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid fa-circle-check"></i> Verified &amp; Approved</span>`
+          : `<span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">Pending</span>`;
+
+        const approveCentreBtnHtml = isCentreApproved
+          ? ''
+          : `<button type="button" onclick="approveAdminCentreKyc('${escapeProfileAttr(entry.centreCode)}')" ${!canApproveCentreKyc ? 'disabled aria-disabled="true" title="Approve all pending documents first"' : ''} class="${canApproveCentreKyc ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed opacity-65'} font-bold text-xs px-3.5 py-1.5 rounded-lg transition">Approve Centre KYC</button>`;
+
+        const filesRows = entry.uploadedList.map(cfg => {
+          const fObj = entry.docs[cfg.key];
+          const isDocApproved = entry.docStatuses[cfg.key] === 'Approved';
+          const actionBtnHtml = isDocApproved
+            ? `<button type="button" disabled class="bg-emerald-100 text-emerald-800 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-default inline-flex items-center gap-1">
+                 <i class="fa-solid fa-check"></i> Approved
+               </button>`
+            : `<button type="button" onclick="approveAdminCentreKyc('${escapeProfileAttr(entry.centreCode)}', '${cfg.key}')" class="bg-amber-500 hover:bg-emerald-600 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1 transition">
+                 <i class="fa-solid fa-clock"></i> Pending
+               </button>`;
+
+          return `
+            <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div>
+                <p class="font-bold text-slate-900">${escapeProfileAttr(cfg.label)}</p>
+                <p class="text-[11px] text-slate-500">${escapeProfileAttr(fObj.fileName)} • ${fObj.sizeKb || 1} KB</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openAdminKycFileView('${escapeProfileAttr(entry.centreCode)}', '${cfg.key}')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                  <i class="fa-solid fa-eye"></i> View
+                </button>
+                <button type="button" onclick="downloadAdminKycFile('${escapeProfileAttr(entry.centreCode)}', '${cfg.key}')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                  <i class="fa-solid fa-download"></i> Download
+                </button>
+                ${actionBtnHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-extrabold text-xs bg-brand-900 text-brand-gold px-2.5 py-0.5 rounded-md">${escapeProfileAttr(entry.centreCode)}</span>
+                  <h4 class="font-display font-bold text-sm sm:text-base text-brand-950">${escapeProfileAttr(entry.centreName)}</h4>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">${entry.uploadedList.length} document(s) uploaded${entry.submittedAt ? ' • Submitted on ' + escapeProfileAttr(entry.submittedAt) : ''}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${statusBadge}
+                ${approveCentreBtnHtml}
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${filesRows}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
     function getActiveCentreProfileData() {
       const codeStr = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
@@ -9170,6 +9553,7 @@ function toggleCpSubmenu(subId, btnEl) {
           </button>
         `;
         updateCentreNoticeBellBadge();
+        if (typeof syncCentreVerifiedHeaderBadge === 'function') syncCentreVerifiedHeaderBadge();
       } else if (isStudent) {
         box.innerHTML = `
           <button type="button" onclick="openStudentNotificationAlert()" title="Student Notifications" class="relative bg-white/10 hover:bg-white/20 text-brand-gold px-3.5 py-2.5 rounded-lg text-base transition flex items-center justify-center cursor-pointer">
