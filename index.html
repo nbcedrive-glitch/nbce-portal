@@ -507,6 +507,37 @@
                 </div>
               </div>
 
+              <!-- 08. Project Management Section -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleAdminAccordion('acc-project-mgmt')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-diagram-project text-brand-gold w-4 text-center"></i>
+                    <span>Project Management</span>
+                  </span>
+                  <i id="icon-acc-project-mgmt" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="acc-project-mgmt" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('pm-project-list', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-list-ul w-3.5 text-emerald-400"></i> Project List
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('pm-add-project', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle w-3.5 text-brand-gold"></i> Add Project
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('pm-edit-project', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-pen-to-square w-3.5 text-sky-400"></i> Edit Project
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('pm-delete-project', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-trash-can w-3.5 text-rose-400"></i> Delete Project
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('pm-toggle-project', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-toggle-on w-3.5 text-amber-400"></i> Activate / Deactivate Project
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('pm-wallet-mgmt', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-wallet w-3.5 text-purple-400"></i> Project Wallet Management
+                  </button>
+                </div>
+              </div>
+
               <!-- 07. Support Section -->
               <button type="button" onclick="openAdminWorkspace('admin-support', this)" class="admin-side-link w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center gap-2.5 transition cursor-pointer">
                 <i class="fa-solid fa-headset text-amber-400 w-4 text-center"></i>
@@ -1896,6 +1927,218 @@
               </div>
             </div>
 
+            <!-- WORKSPACE 08: PROJECT MANAGEMENT (LIST / ADD / EDIT / DELETE / ACTIVATE-DEACTIVATE / WALLET MGMT) -->
+            <div id="ws-pm-project-list" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-brand-950 text-white border border-slate-800">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">PROJECT MANAGEMENT</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">Project List</h4>
+                </div>
+                <button type="button" onclick="openAdminWorkspace('pm-add-project', null)" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 w-fit">
+                  <i class="fa-solid fa-plus"></i> Add Project
+                </button>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3 w-16">SL No.</th>
+                      <th class="py-3 px-3">Project Name</th>
+                      <th class="py-3 px-3">Duration</th>
+                      <th class="py-3 px-3">Date</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pmProjectListTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="ws-pm-add-project" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <div class="bg-brand-950 text-white px-5 py-4 flex items-center justify-between border-b-2 border-brand-gold">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">NBCE • PROJECT MANAGEMENT</span>
+                    <h4 id="pmFormHeadingTitle" class="font-display font-extrabold text-lg text-white">Add New Project</h4>
+                  </div>
+                  <span class="text-[11px] font-bold bg-emerald-100 text-emerald-950 px-3 py-1 rounded-full">Live Project</span>
+                </div>
+
+                <form id="pmAddProjectForm" onsubmit="handlePmPreviewSubmit(event)" class="p-5 sm:p-6 space-y-5">
+                  <input id="pmEditingProjectId" type="hidden" value="">
+
+                  <!-- 1. Project Name -->
+                  <div>
+                    <label for="pmProjectNameInput" class="block font-bold text-brand-950 mb-1.5">1. Project Name *</label>
+                    <input id="pmProjectNameInput" type="text" required placeholder="e.g. NBCE Star Project" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <!-- 2. Project Duration -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <label class="block font-bold text-brand-950">2. Project Duration</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="pmFromDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">From Date</label>
+                        <input id="pmFromDateInput" type="date" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                      </div>
+                      <div>
+                        <label for="pmToDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">To Date</label>
+                        <input id="pmToDateInput" type="date" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Select Course -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <label class="block font-bold text-brand-950">3. Select Course</label>
+                      <button type="button" onclick="addPmCourseRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> Add Another Course
+                      </button>
+                    </div>
+                    <div id="pmCoursesContainer" class="space-y-2">
+                      <div class="flex items-center gap-2">
+                        <select class="pm-course-select flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+                          <option value="">Select Course</option>
+                          <option value="ADCA (1 Year Diploma)">ADCA (1 Year Diploma)</option>
+                          <option value="DCA (6 Months Certificate)">DCA (6 Months Certificate)</option>
+                          <option value="Tally Prime & GST">Tally Prime &amp; GST</option>
+                          <option value="Web & Python">Web &amp; Python</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4. Use Balance Permission -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <label class="block font-bold text-brand-950">4. Use Balance Permission</label>
+                    <p class="text-[11px] text-slate-500">Project Wallet থেকে কোন Balance ব্যবহার করা যাবে?</p>
+                    <div class="flex flex-wrap items-center gap-5 pt-1">
+                      <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                        <input id="pmPermMainBalance" type="checkbox" checked class="w-4 h-4 accent-brand-900 rounded">
+                        <span>Main Balance</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                        <input id="pmPermSrbBalance" type="checkbox" checked class="w-4 h-4 accent-brand-900 rounded">
+                        <span>SRB Balance</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- 5. Achievement Setup -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <label class="block font-bold text-brand-950">5. Achievement Setup</label>
+                      <button type="button" onclick="addPmAchievementRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> Add Achievement
+                      </button>
+                    </div>
+                    <div id="pmAchievementsContainer" class="space-y-2">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" value="Star Student" placeholder="Achievement title" class="pm-ach-title px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+                        <input type="number" value="100" placeholder="Points" class="pm-ach-pts px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 6. Bonus Point Setup -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <label class="block font-bold text-brand-950">6. Bonus Point Setup</label>
+                        <span class="text-[11px] text-slate-500">Example: 10 Students = 100 Bonus Points</span>
+                      </div>
+                      <button type="button" onclick="addPmBonusRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> Add Bonus Condition
+                      </button>
+                    </div>
+                    <div id="pmBonusContainer" class="space-y-2">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" placeholder="Condition (e.g. 10 Students)" class="pm-bonus-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+                        <input type="text" placeholder="Bonus Points (e.g. 100 Bonus Points)" class="pm-bonus-pts px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 7. Cash Back -->
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <label class="block font-bold text-brand-950">7. Cash Back</label>
+                    <div class="flex items-center gap-5">
+                      <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                        <input type="radio" name="pmCashBackEnabled" value="Yes" checked onchange="togglePmCashBackSection()" class="w-4 h-4 accent-brand-900">
+                        <span>Yes</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                        <input type="radio" name="pmCashBackEnabled" value="No" onchange="togglePmCashBackSection()" class="w-4 h-4 accent-brand-900">
+                        <span>No</span>
+                      </label>
+                    </div>
+
+                    <div id="pmCashBackDetailsBox" class="pt-2 space-y-2.5 border-t border-slate-200">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-slate-700">Main Balance</span>
+                        <button type="button" onclick="addPmCashBackRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                          <i class="fa-solid fa-plus"></i> Add Cash Back Condition
+                        </button>
+                      </div>
+                      <div id="pmCashBackContainer" class="space-y-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input type="text" placeholder="Condition (e.g. ₹5,000 Wallet Spend)" class="pm-cb-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+                          <input type="text" placeholder="Cash Back (e.g. ₹250 Main Balance)" class="pm-cb-amt px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                    <p id="pmPreviewNoticeMsg" class="text-[11px] font-bold text-emerald-700"></p>
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-6 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-2 w-fit">
+                      <i class="fa-solid fa-check-circle"></i> Submit Project
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div id="ws-pm-edit-project" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-sm text-brand-950">Edit Project</p>
+                  <p class="text-slate-500 mt-0.5">Click Edit (✏️) on any project in the list below to open it in the form.</p>
+                </div>
+              </div>
+              <div id="pmEditQuickCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div id="ws-pm-delete-project" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                <p class="font-bold text-sm text-rose-950">Delete Project</p>
+                <p class="text-rose-800 mt-0.5">Click Delete (🗑️) on any project below — confirmation warning (`Are You Sure Want To Delete`) will appear.</p>
+              </div>
+              <div id="pmDeleteQuickList" class="space-y-2.5"></div>
+            </div>
+
+            <div id="ws-pm-toggle-project" class="admin-ws-panel hidden space-y-4 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-sm text-brand-950">Activate / Deactivate Project</p>
+                <p class="text-slate-500 mt-0.5">🟢 Toggle = Active • 🔴 Toggle = Deactivate</p>
+              </div>
+              <div id="pmToggleQuickList" class="space-y-2.5"></div>
+            </div>
+
+            <div id="ws-pm-wallet-mgmt" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-sm text-brand-950">Project Wallet Management &amp; Separate Ledger</p>
+                  <p class="text-slate-500 mt-0.5">Manage centre balance permissions (Main / SRB) and inspect per-project wallet transactions.</p>
+                </div>
+                <select id="pmLedgerProjectSelect" onchange="renderAdminProjectWalletMgmt()" class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-brand-950 outline-none"></select>
+              </div>
+              <div id="pmAdminWalletMgmtBody" class="space-y-4"></div>
+            </div>
+
             <!-- WORKSPACE 07: NBCE MESSAGE BOARD (ADMIN SUPPORT) -->
             <div id="ws-admin-support" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-brand-950 via-brand-900 to-brand-800 text-white border border-slate-800 shadow-sm">
@@ -2304,6 +2547,20 @@
               </div>
             </div>
 
+            <!-- CENTRE PROJECT WALLET CARDS (AUTO-SYNCED FROM PROJECT LIST) -->
+            <div id="cpProjectWalletSection" class="space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">CENTRE DASHBOARD</span>
+                  <h4 class="font-display font-bold text-base text-brand-950">Project Wallet</h4>
+                </div>
+                <select id="cpWalletProjectFilter" onchange="renderCentreProjectWallets()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-brand-950 outline-none w-fit">
+                  <option value="ALL">All Projects</option>
+                </select>
+              </div>
+              <div id="cpProjectWalletCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
             <!-- DEFAULT VIEW: Dashboard -->
             <div id="cp-view-dashboard" class="cp-workspace-panel space-y-4">
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2616,6 +2873,98 @@
             </div>
 
             <div id="stWorkspaceContentBody" class="space-y-4 text-sm text-slate-800"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. EMPLOYEE DASHBOARD -->
+      <div id="employeeDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3 text-sm">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div class="w-12 h-12 rounded-xl bg-indigo-900 text-brand-gold flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div>
+                <h3 id="empDashName" class="font-bold text-base text-brand-950">NBCE Executive</h3>
+                <p id="empDashId" class="text-xs font-mono text-slate-500">EMP001</p>
+                <span id="empDashRole" class="inline-block mt-1 text-[11px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">Coordinator</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Email:</span><strong id="empDashEmail">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Phone:</span><strong id="empDashPhone">-</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Performance Score:</span><strong id="empDashScore" class="text-emerald-700">90%</strong></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4 text-sm">
+            <h3 class="font-bold text-base text-brand-950">Assigned Module Permissions (C / R / U / D)</h3>
+            <div id="empDashPermissionsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. TEACHER DASHBOARD (DEDICATED TEACHER PANEL ONLY) -->
+      <div id="teacherDashboard" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- LEFT SIDEBAR -->
+          <aside class="lg:col-span-3 bg-brand-950 text-slate-100 rounded-2xl shadow-xl border border-slate-800 overflow-hidden no-print text-xs">
+            <div class="p-4 border-b border-slate-800 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-teal-500 text-brand-950 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-chalkboard-teacher"></i>
+              </span>
+              <div>
+                <p id="tchSideName" class="font-display font-bold text-sm text-white leading-tight">Teacher Panel</p>
+                <p id="tchSideIdBadge" class="text-[11px] font-mono text-brand-gold font-bold">TCH001</p>
+              </div>
+            </div>
+
+            <nav class="p-3 space-y-1.5 font-medium">
+              <button type="button" onclick="switchTeacherPanelSection('overview', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg bg-brand-gold text-brand-950 font-bold flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-gauge-high w-4 text-center"></i> Dashboard
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('profile', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-regular fa-user w-4 text-center text-teal-400"></i> My Profile
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('classes', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-regular fa-calendar-check w-4 text-center text-emerald-400"></i> Class Schedule
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('attendance', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-clipboard-check w-4 text-center text-sky-400"></i> Attendance
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('students', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-user-graduate w-4 text-center text-amber-400"></i> Batch Students
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('homework', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-book w-4 text-center text-indigo-400"></i> Homework &amp; Tasks
+              </button>
+              <button type="button" onclick="switchTeacherPanelSection('marks', this)" class="tch-side-btn w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-square-poll-vertical w-4 text-center text-purple-400"></i> Lab &amp; Marks
+              </button>
+            </nav>
+          </aside>
+
+          <!-- RIGHT WORKSPACE -->
+          <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 min-h-[420px] space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">TEACHER PANEL</span>
+                <h3 id="tchWorkspaceHeading" class="text-xl font-display font-bold text-brand-950">Dashboard</h3>
+              </div>
+              <span id="tchTopCentrePill" class="text-xs font-mono font-bold bg-teal-50 text-teal-900 border border-teal-200 px-3 py-1 rounded-lg w-fit">NBCE0001</span>
+            </div>
+
+            <!-- Hidden compatibility nodes so existing functions never fail -->
+            <div class="hidden">
+              <span id="tchDashName"></span>
+              <span id="tchDashId"></span>
+              <span id="tchDashCentre"></span>
+              <span id="tchDashSubject"></span>
+              <span id="tchDashPhone"></span>
+            </div>
+
+            <div id="tchWorkspaceBody" class="space-y-4 text-sm text-slate-800"></div>
           </div>
         </div>
       </div>
@@ -4985,6 +5334,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }) || null;
     }
 
+    function cleanupWrongRoleInjections(formEl, expectedRole) {
+      if (!formEl) return;
+      const otherRole = expectedRole === 'staff' ? 'teacher' : 'staff';
+      formEl.querySelectorAll(`[data-scm-pw-injected="${otherRole}"]`).forEach(el => el.remove());
+    }
+
     function renderStaffAndTeacherCredentialBoxes(containerEl, roleType) {
       if (!containerEl) return;
       const isStaff = roleType === 'staff';
@@ -4993,6 +5348,7 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       const waBannerId = isStaff ? 'scmStaffWhatsappShareBanner' : 'scmTeacherWhatsappShareBanner';
 
       const formEl = containerEl.tagName === 'FORM' ? containerEl : (containerEl.querySelector('form') || containerEl);
+      cleanupWrongRoleInjections(formEl, roleType);
       if (formEl.querySelector(`[data-scm-pw-injected="${roleType}"]`)) return;
 
       const pwCell = document.createElement('div');
@@ -5035,15 +5391,30 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       }
     }
 
+    function detectFormRoleType(formEl) {
+      const formTitleOrId = ((formEl.id || '') + ' ' + (formEl.dataset.role || '')).toLowerCase();
+      const headingText = ((formEl.closest('[id*="scm"], [class*="scm"], .bg-amber-50, .rounded-2xl')?.querySelector('h3, h4, h5')?.textContent) || '').toLowerCase();
+      const inputMeta = Array.from(formEl.querySelectorAll('input, select, textarea'))
+        .map(i => ((i.id || '') + ' ' + (i.name || '') + ' ' + (i.placeholder || '') + ' ' + (i.ariaLabel || '')).toLowerCase())
+        .join(' ');
+
+      if (formTitleOrId.includes('teacher') || headingText.includes('teacher') || inputMeta.includes('teacher') || inputMeta.includes('-tch-')) {
+        return 'teacher';
+      }
+      if (formTitleOrId.includes('staff') || headingText.includes('staff') || inputMeta.includes('staff') || inputMeta.includes('-stf-') || inputMeta.includes('joining')) {
+        return 'staff';
+      }
+      return null;
+    }
+
     function scanAndInjectStaffTeacherPasswordBoxes() {
       const centreRoot = document.getElementById('centreDashboard') || document.body;
       centreRoot.querySelectorAll('form').forEach(formEl => {
-        const textBlob = (formEl.id + ' ' + formEl.innerText + ' ' + Array.from(formEl.querySelectorAll('input')).map(i => (i.id || '') + ' ' + (i.placeholder || '')).join(' ')).toLowerCase();
-        if (textBlob.includes('staff') || textBlob.includes('joining date') || textBlob.includes('whatsapp no')) {
-          renderStaffAndTeacherCredentialBoxes(formEl, 'staff');
-        }
-        if (textBlob.includes('teacher') || textBlob.includes('faculty')) {
+        const detectedRole = detectFormRoleType(formEl);
+        if (detectedRole === 'teacher') {
           renderStaffAndTeacherCredentialBoxes(formEl, 'teacher');
+        } else if (detectedRole === 'staff') {
+          renderStaffAndTeacherCredentialBoxes(formEl, 'staff');
         }
       });
     }
@@ -5075,11 +5446,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     document.addEventListener('submit', (e) => {
       const form = e.target;
       if (!form || !form.closest('#centreDashboard')) return;
-      const isStaffForm = Boolean(form.querySelector('#scmStaffPasswordInput')) || /staff/i.test(form.id || '');
-      const isTeacherForm = Boolean(form.querySelector('#scmTeacherPasswordInput')) || /teacher/i.test(form.id || '');
-      if (!isStaffForm && !isTeacherForm) return;
+      const detectedRole = detectFormRoleType(form);
+      if (detectedRole !== 'staff' && detectedRole !== 'teacher') return;
 
-      const roleType = isStaffForm ? 'staff' : 'teacher';
+      const isStaffForm = detectedRole === 'staff';
+      const roleType = detectedRole;
       const roleLabel = isStaffForm ? 'Staff' : 'Teacher';
       const pwInput = form.querySelector(isStaffForm ? '#scmStaffPasswordInput' : '#scmTeacherPasswordInput');
       let pwVal = (pwInput?.value || '').trim();
@@ -5116,7 +5487,11 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
       const bannerId = isStaffForm ? 'scmStaffWhatsappShareBanner' : 'scmTeacherWhatsappShareBanner';
       const bannerEl = document.getElementById(bannerId);
-      const waMessage = `NBCE ${roleLabel} Login Credentials\nCentre: ${cCode}\nName: ${personName}\nUser ID: ${finalId}\nPassword: ${pwVal}`;
+      const waMessage = `NBCE ${roleLabel} Login Credentials
+Centre: ${cCode}
+Name: ${personName}
+User ID: ${finalId}
+Password: ${pwVal}`;
       const waUrl = buildCredentialWhatsappUrl(targetPhone, waMessage);
 
       if (bannerEl) {
@@ -5189,16 +5564,13 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       ].join(' ').toLowerCase();
 
       const isDeleteAction = /\bdelete\b|\bremove\b|\bdel\b|fa-trash/i.test(rawCombined);
-      const isApproveAction = /\bapprove\b|\bapproved\b|\baccept\b|fa-check/i.test(rawCombined);
 
-      if (!isDeleteAction && !isApproveAction) return;
+      if (!isDeleteAction) return;
 
       ev.preventDefault();
       ev.stopImmediatePropagation();
 
-      const warningMsg = isDeleteAction
-        ? 'Are You Sure Want To Delete'
-        : 'Are You Sure Want To Approve';
+      const warningMsg = 'Are You Sure Want To Delete';
 
       const ok = await openCustomActionWarningDialog(warningMsg);
       if (!ok) return;
@@ -5217,6 +5589,829 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
         window.open(triggerEl.href, triggerEl.target || '_self', 'noopener');
       }
     }, true);
+
+    let activeLoggedInTeacher = null;
+    let activeTeacherPanelTab = 'overview';
+
+    function renderTeacherDashboardView(tchObj) {
+      const safeTch = tchObj || {
+        teacherId: 'TCH001',
+        name: 'Centre Faculty',
+        centreCode: 'NBCE0001',
+        subject: 'Computer Applications',
+        phone: '-',
+        status: 'Active'
+      };
+      activeLoggedInTeacher = safeTch;
+
+      if (document.getElementById('tchSideName')) {
+        document.getElementById('tchSideName').textContent = safeTch.name || 'Teacher Panel';
+      }
+      if (document.getElementById('tchSideIdBadge')) {
+        document.getElementById('tchSideIdBadge').textContent = safeTch.teacherId || 'TCH001';
+      }
+      if (document.getElementById('tchTopCentrePill')) {
+        document.getElementById('tchTopCentrePill').textContent = `${String(safeTch.centreCode || 'NBCE0001').toUpperCase()} • ${safeTch.subject || 'Faculty'}`;
+      }
+      if (document.getElementById('tchDashName')) document.getElementById('tchDashName').textContent = safeTch.name || '-';
+      if (document.getElementById('tchDashId')) document.getElementById('tchDashId').textContent = safeTch.teacherId || '-';
+      if (document.getElementById('tchDashCentre')) document.getElementById('tchDashCentre').textContent = safeTch.centreCode || 'NBCE0001';
+      if (document.getElementById('tchDashSubject')) document.getElementById('tchDashSubject').textContent = safeTch.subject || '-';
+      if (document.getElementById('tchDashPhone')) document.getElementById('tchDashPhone').textContent = safeTch.phone || '-';
+
+      const firstBtn = document.querySelector('#teacherDashboard .tch-side-btn');
+      switchTeacherPanelSection('overview', firstBtn);
+    }
+
+    function switchTeacherPanelSection(tabKey, btnEl) {
+      activeTeacherPanelTab = tabKey;
+      const tch = activeLoggedInTeacher || {
+        teacherId: 'TCH001',
+        name: 'Centre Faculty',
+        centreCode: 'NBCE0001',
+        subject: 'Computer Applications',
+        phone: '-',
+        status: 'Active'
+      };
+      const cCode = String(tch.centreCode || 'NBCE0001').toUpperCase();
+      const bodyEl = document.getElementById('tchWorkspaceBody');
+      const headingEl = document.getElementById('tchWorkspaceHeading');
+      if (!bodyEl) return;
+
+      document.querySelectorAll('#teacherDashboard .tch-side-btn').forEach(b => {
+        b.classList.remove('bg-brand-gold', 'text-brand-950', 'font-bold');
+        b.classList.add('text-slate-300', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('text-slate-300', 'font-medium');
+        btnEl.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
+      }
+
+      const titleMap = {
+        overview: 'Dashboard',
+        profile: 'My Profile',
+        classes: 'Class Schedule',
+        attendance: 'Attendance',
+        students: 'Batch Students',
+        homework: 'Homework & Tasks',
+        marks: 'Lab & Marks'
+      };
+      if (headingEl) headingEl.textContent = titleMap[tabKey] || 'Dashboard';
+
+      const centreStudents = (typeof getMergedStudents === 'function' ? getMergedStudents(cachedStudents) : (cachedStudents || []))
+        .filter(s => String(s.centre_code || 'NBCE0001').toUpperCase() === cCode);
+
+      if (tabKey === 'overview') {
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+              <p class="text-xs text-teal-800 font-semibold">Teacher</p>
+              <p class="text-lg font-bold text-teal-950 mt-1">${escapeProfileAttr(tch.name || 'Teacher')}</p>
+              <p class="text-xs font-mono text-teal-800 mt-0.5">ID: ${escapeProfileAttr(tch.teacherId || 'TCH001')}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs text-slate-500 font-semibold">Subject &amp; Centre</p>
+              <p class="text-lg font-bold text-brand-950 mt-1">${escapeProfileAttr(tch.subject || 'IT & Computer')}</p>
+              <p class="text-xs font-mono text-slate-500 mt-0.5">Centre: ${escapeProfileAttr(cCode)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+              <p class="text-xs text-amber-800 font-semibold">Centre Students</p>
+              <p class="text-lg font-bold text-amber-950 mt-1">${centreStudents.length}</p>
+              <p class="text-xs text-amber-800 mt-0.5">Active batch learners</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-sm text-brand-950">Daily Class &amp; Lab Schedule</p>
+                <p class="text-slate-600 mt-0.5">Morning &amp; Evening theory/practical batches.</p>
+              </div>
+              <button type="button" onclick="switchTeacherPanelSection('classes', document.querySelectorAll('#teacherDashboard .tch-side-btn')[2])" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-3.5 py-2 rounded-lg cursor-pointer shrink-0">Open</button>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-sm text-brand-950">Student Attendance</p>
+                <p class="text-slate-600 mt-0.5">Mark present/absent for today's batch.</p>
+              </div>
+              <button type="button" onclick="switchTeacherPanelSection('attendance', document.querySelectorAll('#teacherDashboard .tch-side-btn')[3])" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-3.5 py-2 rounded-lg cursor-pointer shrink-0">Mark</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabKey === 'profile') {
+        bodyEl.innerHTML = `
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs sm:text-sm max-w-2xl">
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Teacher Name:</span><strong class="text-brand-950">${escapeProfileAttr(tch.name || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Teacher ID:</span><strong class="font-mono">${escapeProfileAttr(tch.teacherId || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Subject / Course:</span><strong>${escapeProfileAttr(tch.subject || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Centre Code:</span><strong class="font-mono">${escapeProfileAttr(cCode)}</strong></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Phone / WhatsApp:</span><strong class="font-mono">${escapeProfileAttr(tch.phone || tch.whatsapp || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-500">Status:</span><span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold text-xs">${escapeProfileAttr(tch.status || 'Active')}</span></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabKey === 'classes') {
+        bodyEl.innerHTML = `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                  <th class="py-3 px-3">Batch</th>
+                  <th class="py-3 px-3">Timing</th>
+                  <th class="py-3 px-3">Topic / Lab</th>
+                  <th class="py-3 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                <tr><td class="py-2.5 px-3 font-bold">Batch A (Morning)</td><td class="py-2.5 px-3 font-mono">09:00 AM - 11:00 AM</td><td class="py-2.5 px-3">${escapeProfileAttr(tch.subject || 'Theory & Lab')}</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Scheduled</span></td></tr>
+                <tr><td class="py-2.5 px-3 font-bold">Batch B (Afternoon)</td><td class="py-2.5 px-3 font-mono">02:00 PM - 04:00 PM</td><td class="py-2.5 px-3">Practical Lab Session</td><td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Scheduled</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabKey === 'attendance') {
+        const rows = centreStudents.length
+          ? centreStudents.map((s, idx) => `
+              <tr class="text-xs">
+                <td class="py-2.5 px-3 font-mono font-bold">${escapeProfileAttr(s.app_no || s.reg_no || ('ST-' + (idx + 1)))}</td>
+                <td class="py-2.5 px-3 font-bold">${escapeProfileAttr(s.name || 'Student')}</td>
+                <td class="py-2.5 px-3">${escapeProfileAttr(s.course || '-')}</td>
+                <td class="py-2.5 px-3">
+                  <select class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                  </select>
+                </td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="py-4 px-3 text-center text-slate-500 text-xs">No students found under ${escapeProfileAttr(cCode)}.</td></tr>`;
+
+        bodyEl.innerHTML = `
+          <div class="space-y-3">
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                    <th class="py-3 px-3">Reg / App No</th>
+                    <th class="py-3 px-3">Student Name</th>
+                    <th class="py-3 px-3">Course</th>
+                    <th class="py-3 px-3">Attendance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              </table>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="alert('Attendance saved for ${escapeProfileAttr(cCode)}!')" class="bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer">Save Attendance</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabKey === 'students') {
+        const rows = centreStudents.length
+          ? centreStudents.map(s => `
+              <tr class="text-xs">
+                <td class="py-2.5 px-3 font-mono font-bold">${escapeProfileAttr(s.app_no || s.reg_no || '-')}</td>
+                <td class="py-2.5 px-3 font-bold">${escapeProfileAttr(s.name || '-')}</td>
+                <td class="py-2.5 px-3">${escapeProfileAttr(s.course || '-')}</td>
+                <td class="py-2.5 px-3 font-mono">${escapeProfileAttr(s.whatsapp || s.mobile || '-')}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="py-4 px-3 text-center text-slate-500 text-xs">No students found under ${escapeProfileAttr(cCode)}.</td></tr>`;
+
+        bodyEl.innerHTML = `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                  <th class="py-3 px-3">Reg / App No</th>
+                  <th class="py-3 px-3">Student Name</th>
+                  <th class="py-3 px-3">Course</th>
+                  <th class="py-3 px-3">Contact</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rows}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (tabKey === 'homework') {
+        bodyEl.innerHTML = `
+          <form onsubmit="event.preventDefault(); alert('Homework assigned to batch!');" class="max-w-xl p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+            <div><label class="block font-bold mb-1">Homework Title *</label><input type="text" required placeholder="e.g. Lab Assignment 01" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none"></div>
+            <div><label class="block font-bold mb-1">Instructions *</label><textarea rows="3" required placeholder="Enter homework details..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg outline-none"></textarea></div>
+            <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-lg cursor-pointer">Assign Homework</button>
+          </form>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <form onsubmit="event.preventDefault(); alert('Lab / internal marks saved!');" class="max-w-md p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+          <div><label class="block font-bold mb-1">Student Reg / App No *</label><input type="text" required placeholder="e.g. NBCE2026101" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none"></div>
+          <div><label class="block font-bold mb-1">Marks (out of 100) *</label><input type="number" min="0" max="100" required placeholder="e.g. 85" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none"></div>
+          <button type="submit" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-5 py-2 rounded-lg cursor-pointer">Save Marks</button>
+        </form>
+      `;
+    }
+
+    const DEFAULT_PM_PROJECTS = [
+      {
+        id: 'PRJ-001',
+        name: 'NBCE Star Project',
+        duration: '1 Year',
+        date: '01-01-26',
+        fromDate: '2026-01-01',
+        toDate: '2026-12-31',
+        active: true,
+        courses: ['ADCA (1 Year Diploma)', 'DCA (6 Months Certificate)'],
+        allowMainBalance: true,
+        allowSrbBalance: true,
+        totalPoints: 2500,
+        availableWallet: 5000,
+        achievements: [
+          { title: 'Star Student', points: 100 },
+          { title: 'Champion', points: 250 },
+          { title: 'Mega Champion', points: 500 }
+        ],
+        bonusConditions: [{ condition: '10 Students', bonus: '100 Bonus Points' }],
+        cashBackEnabled: true,
+        cashBackConditions: [{ condition: '₹5,000 Wallet Spend', cashback: '₹250 Main Balance' }],
+        ledger: [
+          { date: '10-12-26', centre: 'NBCE0001', type: 'Main Balance Used', amount: '₹1,200', points: '+100', cashback: '₹60', note: 'Student Registration Batch A' },
+          { date: '11-12-26', centre: 'NBCE0001', type: 'SRB Balance Used', amount: '₹800', points: '+250', cashback: '₹0', note: 'SRB Registration Entry' }
+        ]
+      },
+      {
+        id: 'PRJ-002',
+        name: 'SRB Champion',
+        duration: '6 Months',
+        date: '01-06-26',
+        fromDate: '2026-06-01',
+        toDate: '2026-11-30',
+        active: true,
+        courses: ['Tally Prime & GST', 'DCA (6 Months Certificate)'],
+        allowMainBalance: false,
+        allowSrbBalance: true,
+        totalPoints: 1450,
+        availableWallet: 3200,
+        achievements: [
+          { title: 'Star Student', points: 100 },
+          { title: 'Champion', points: 250 }
+        ],
+        bonusConditions: [{ condition: '15 Students', bonus: '150 Bonus Points' }],
+        cashBackEnabled: false,
+        cashBackConditions: [],
+        ledger: [
+          { date: '09-12-26', centre: 'NBCE0001', type: 'SRB Balance Used', amount: '₹650', points: '+150', cashback: '₹0', note: 'SRB Champion Quota' }
+        ]
+      },
+      {
+        id: 'PRJ-003',
+        name: 'Mega Achievement',
+        duration: '3 Months',
+        date: '01-09-26',
+        fromDate: '2026-09-01',
+        toDate: '2026-11-30',
+        active: false,
+        courses: ['Web & Python'],
+        allowMainBalance: true,
+        allowSrbBalance: false,
+        totalPoints: 900,
+        availableWallet: 1500,
+        achievements: [
+          { title: 'Mega Champion', points: 500 }
+        ],
+        bonusConditions: [{ condition: '10 Students', bonus: '100 Bonus Points' }],
+        cashBackEnabled: true,
+        cashBackConditions: [{ condition: '₹3,000 Wallet Spend', cashback: '₹150 Main Balance' }],
+        ledger: []
+      }
+    ];
+
+    let nbceProjectsList = safeParseStorage('nbce_pm_projects_v1', null);
+    if (!Array.isArray(nbceProjectsList) || !nbceProjectsList.length) {
+      nbceProjectsList = JSON.parse(JSON.stringify(DEFAULT_PM_PROJECTS));
+      localStorage.setItem('nbce_pm_projects_v1', JSON.stringify(nbceProjectsList));
+    }
+
+    function saveNbceProjectsList() {
+      localStorage.setItem('nbce_pm_projects_v1', JSON.stringify(nbceProjectsList));
+      renderAllProjectViews();
+    }
+
+    function addPmCourseRow() {
+      const box = document.getElementById('pmCoursesContainer');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <select class="pm-course-select flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+          <option value="">Select Course</option>
+          <option value="ADCA (1 Year Diploma)">ADCA (1 Year Diploma)</option>
+          <option value="DCA (6 Months Certificate)">DCA (6 Months Certificate)</option>
+          <option value="Tally Prime & GST">Tally Prime &amp; GST</option>
+          <option value="Web & Python">Web &amp; Python</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      box.appendChild(row);
+    }
+
+    function addPmAchievementRow() {
+      const box = document.getElementById('pmAchievementsContainer');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Achievement title (e.g. Champion)" class="pm-ach-title px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+        <div class="flex gap-2">
+          <input type="number" placeholder="Points" class="pm-ach-pts flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+          <button type="button" onclick="this.closest('.grid').remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+      box.appendChild(row);
+    }
+
+    function addPmBonusRow() {
+      const box = document.getElementById('pmBonusContainer');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Condition (e.g. 10 Students)" class="pm-bonus-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+        <div class="flex gap-2">
+          <input type="text" placeholder="Bonus Points (e.g. 100 Bonus Points)" class="pm-bonus-pts flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+          <button type="button" onclick="this.closest('.grid').remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+      box.appendChild(row);
+    }
+
+    function togglePmCashBackSection() {
+      const val = document.querySelector('input[name="pmCashBackEnabled"]:checked')?.value || 'Yes';
+      const box = document.getElementById('pmCashBackDetailsBox');
+      if (box) box.classList.toggle('hidden', val !== 'Yes');
+    }
+
+    function addPmCashBackRow() {
+      const box = document.getElementById('pmCashBackContainer');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Condition" class="pm-cb-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
+        <div class="flex gap-2">
+          <input type="text" placeholder="Cash Back Amount" class="pm-cb-amt flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+          <button type="button" onclick="this.closest('.grid').remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+      box.appendChild(row);
+    }
+
+    function computeDurationLabel(fromDateStr, toDateStr) {
+      if (!fromDateStr || !toDateStr) return 'Custom Duration';
+      const d1 = new Date(fromDateStr);
+      const d2 = new Date(toDateStr);
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 <= d1) return 'Custom Duration';
+      const days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      if (days >= 330) {
+        const yrs = Math.max(1, Math.round(days / 365));
+        return yrs === 1 ? '1 Year' : `${yrs} Years`;
+      }
+      const mos = Math.max(1, Math.round(days / 30));
+      return mos === 1 ? '1 Month' : `${mos} Months`;
+    }
+
+    function formatDateDdmmyy(isoDateStr) {
+      if (!isoDateStr) {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yy = String(now.getFullYear()).slice(-2);
+        return `${dd}-${mm}-${yy}`;
+      }
+      const parts = String(isoDateStr).split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0].slice(-2)}`;
+      }
+      return String(isoDateStr);
+    }
+
+    async function handlePmPreviewSubmit(e) {
+      e.preventDefault();
+      const nameVal = (document.getElementById('pmProjectNameInput')?.value || '').trim();
+      if (!nameVal) return;
+
+      const fromDateVal = (document.getElementById('pmFromDateInput')?.value || '').trim();
+      const toDateVal = (document.getElementById('pmToDateInput')?.value || '').trim();
+      const editIdVal = (document.getElementById('pmEditingProjectId')?.value || '').trim();
+
+      const courses = Array.from(document.querySelectorAll('#pmCoursesContainer .pm-course-select'))
+        .map(s => (s.value || '').trim())
+        .filter(Boolean);
+
+      const allowMain = Boolean(document.getElementById('pmPermMainBalance')?.checked);
+      const allowSrb = Boolean(document.getElementById('pmPermSrbBalance')?.checked);
+
+      const achievements = [];
+      document.querySelectorAll('#pmAchievementsContainer .grid').forEach(row => {
+        const title = (row.querySelector('.pm-ach-title')?.value || '').trim();
+        const ptsRaw = (row.querySelector('.pm-ach-pts')?.value || '').trim();
+        const ptsNum = Number(ptsRaw);
+        if (title) {
+          achievements.push({ title, points: isNaN(ptsNum) ? (ptsRaw || 0) : ptsNum });
+        }
+      });
+
+      const bonusConditions = [];
+      document.querySelectorAll('#pmBonusContainer .grid').forEach(row => {
+        const cond = (row.querySelector('.pm-bonus-cond')?.value || '').trim();
+        const bonus = (row.querySelector('.pm-bonus-pts')?.value || '').trim();
+        if (cond || bonus) bonusConditions.push({ condition: cond, bonus });
+      });
+
+      const cashBackEnabled = (document.querySelector('input[name="pmCashBackEnabled"]:checked')?.value || 'Yes') === 'Yes';
+      const cashBackConditions = [];
+      if (cashBackEnabled) {
+        document.querySelectorAll('#pmCashBackContainer .grid').forEach(row => {
+          const cond = (row.querySelector('.pm-cb-cond')?.value || '').trim();
+          const cb = (row.querySelector('.pm-cb-amt')?.value || '').trim();
+          if (cond || cb) cashBackConditions.push({ condition: cond, cashback: cb });
+        });
+      }
+
+      const achPointsSum = achievements.reduce((acc, a) => acc + (Number(a.points) || 0), 0);
+
+      if (editIdVal) {
+        const idx = nbceProjectsList.findIndex(p => p.id === editIdVal);
+        if (idx !== -1) {
+          nbceProjectsList[idx] = {
+            ...nbceProjectsList[idx],
+            name: nameVal,
+            duration: computeDurationLabel(fromDateVal, toDateVal),
+            date: formatDateDdmmyy(fromDateVal || nbceProjectsList[idx].fromDate),
+            fromDate: fromDateVal || nbceProjectsList[idx].fromDate,
+            toDate: toDateVal || nbceProjectsList[idx].toDate,
+            courses,
+            allowMainBalance: allowMain,
+            allowSrbBalance: allowSrb,
+            totalPoints: achPointsSum || nbceProjectsList[idx].totalPoints || 0,
+            achievements: achievements.length ? achievements : nbceProjectsList[idx].achievements,
+            bonusConditions,
+            cashBackEnabled,
+            cashBackConditions
+          };
+        }
+      } else {
+        const newId = `PRJ-${String(Date.now()).slice(-6)}`;
+        nbceProjectsList.unshift({
+          id: newId,
+          name: nameVal,
+          duration: computeDurationLabel(fromDateVal, toDateVal),
+          date: formatDateDdmmyy(fromDateVal),
+          fromDate: fromDateVal,
+          toDate: toDateVal,
+          active: true,
+          courses,
+          allowMainBalance: allowMain,
+          allowSrbBalance: allowSrb,
+          totalPoints: achPointsSum,
+          availableWallet: 5000,
+          achievements: achievements.length ? achievements : [{ title: 'Star Student', points: 100 }],
+          bonusConditions,
+          cashBackEnabled,
+          cashBackConditions,
+          ledger: []
+        });
+      }
+
+      try {
+        if (typeof db !== 'undefined' && db && typeof db.from === 'function') {
+          await db.from('projects').upsert({
+            name: nameVal,
+            from_date: fromDateVal || null,
+            to_date: toDateVal || null,
+            allow_main_balance: allowMain,
+            allow_srb_balance: allowSrb,
+            cashback_enabled: cashBackEnabled,
+            status: 'Active'
+          });
+        }
+      } catch (err) {
+        // Local storage remains primary source of truth if table isn't created yet
+      }
+
+      if (document.getElementById('pmEditingProjectId')) {
+        document.getElementById('pmEditingProjectId').value = '';
+      }
+      if (document.getElementById('pmFormHeadingTitle')) {
+        document.getElementById('pmFormHeadingTitle').textContent = 'Add New Project';
+      }
+      document.getElementById('pmAddProjectForm')?.reset();
+      if (document.getElementById('pmPermMainBalance')) document.getElementById('pmPermMainBalance').checked = true;
+      if (document.getElementById('pmPermSrbBalance')) document.getElementById('pmPermSrbBalance').checked = true;
+      togglePmCashBackSection();
+
+      saveNbceProjectsList();
+      openAdminWorkspace('pm-project-list', null);
+    }
+
+    function openEditProjectInForm(projectId) {
+      const prj = nbceProjectsList.find(p => p.id === projectId);
+      if (!prj) return;
+      openAdminWorkspace('pm-add-project', null);
+      if (document.getElementById('pmFormHeadingTitle')) {
+        document.getElementById('pmFormHeadingTitle').textContent = `Edit Project (${prj.name})`;
+      }
+      if (document.getElementById('pmEditingProjectId')) {
+        document.getElementById('pmEditingProjectId').value = prj.id;
+      }
+      if (document.getElementById('pmProjectNameInput')) {
+        document.getElementById('pmProjectNameInput').value = prj.name || '';
+      }
+      if (document.getElementById('pmFromDateInput') && prj.fromDate) {
+        document.getElementById('pmFromDateInput').value = prj.fromDate;
+      }
+      if (document.getElementById('pmToDateInput') && prj.toDate) {
+        document.getElementById('pmToDateInput').value = prj.toDate;
+      }
+      if (document.getElementById('pmPermMainBalance')) {
+        document.getElementById('pmPermMainBalance').checked = Boolean(prj.allowMainBalance);
+      }
+      if (document.getElementById('pmPermSrbBalance')) {
+        document.getElementById('pmPermSrbBalance').checked = Boolean(prj.allowSrbBalance);
+      }
+    }
+
+    function deleteProjectById(projectId) {
+      nbceProjectsList = nbceProjectsList.filter(p => p.id !== projectId);
+      saveNbceProjectsList();
+    }
+
+    function toggleProjectActiveState(projectId) {
+      const prj = nbceProjectsList.find(p => p.id === projectId);
+      if (!prj) return;
+      prj.active = !prj.active;
+      saveNbceProjectsList();
+    }
+
+    function toggleProjectBalancePermission(projectId, kind) {
+      const prj = nbceProjectsList.find(p => p.id === projectId);
+      if (!prj) return;
+      if (kind === 'main') prj.allowMainBalance = !prj.allowMainBalance;
+      if (kind === 'srb') prj.allowSrbBalance = !prj.allowSrbBalance;
+      saveNbceProjectsList();
+    }
+
+    function renderAdminProjectListTable() {
+      const tbody = document.getElementById('pmProjectListTableBody');
+      if (!tbody) return;
+      if (!nbceProjectsList.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 px-3 text-center text-slate-500 text-xs">No projects found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = nbceProjectsList.map((prj, idx) => {
+        const isAct = Boolean(prj.active);
+        return `
+          <tr class="text-xs sm:text-sm">
+            <td class="py-3 px-3 font-mono font-bold">${idx + 1}</td>
+            <td class="py-3 px-3 font-bold text-brand-950">${escapeProfileAttr(prj.name)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-700">${escapeProfileAttr(prj.duration || '-')}</td>
+            <td class="py-3 px-3 font-mono text-slate-600">${escapeProfileAttr(prj.date || '-')}</td>
+            <td class="py-3 px-3">
+              <button type="button" onclick="toggleProjectActiveState('${escapeProfileAttr(prj.id)}')" title="${isAct ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer ${isAct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                <span>${isAct ? '🟢' : '🔴'}</span>
+                <span>${isAct ? 'Active' : 'Inactive'}</span>
+              </button>
+            </td>
+            <td class="py-3 px-3 no-print">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openEditProjectInForm('${escapeProfileAttr(prj.id)}')" title="Edit Project" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold text-xs cursor-pointer">✏️</button>
+                <button type="button" onclick="deleteProjectById('${escapeProfileAttr(prj.id)}')" title="Delete Project" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 font-bold text-xs cursor-pointer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAdminProjectSubViews() {
+      const editBox = document.getElementById('pmEditQuickCards');
+      if (editBox) {
+        editBox.innerHTML = nbceProjectsList.map(prj => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-brand-950">${escapeProfileAttr(prj.name)}</p>
+              <p class="text-[11px] text-slate-500">${escapeProfileAttr(prj.duration || '')} • ${escapeProfileAttr(prj.date || '')}</p>
+            </div>
+            <button type="button" onclick="openEditProjectInForm('${escapeProfileAttr(prj.id)}')" class="bg-brand-900 text-brand-gold font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">✏️ Edit</button>
+          </div>
+        `).join('');
+      }
+
+      const delBox = document.getElementById('pmDeleteQuickList');
+      if (delBox) {
+        delBox.innerHTML = nbceProjectsList.map(prj => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div>
+              <span class="font-bold text-brand-950">${escapeProfileAttr(prj.name)}</span>
+              <span class="text-xs text-slate-500 ml-2">(${escapeProfileAttr(prj.duration || '')})</span>
+            </div>
+            <button type="button" onclick="deleteProjectById('${escapeProfileAttr(prj.id)}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg cursor-pointer">🗑️ Delete</button>
+          </div>
+        `).join('');
+      }
+
+      const tglBox = document.getElementById('pmToggleQuickList');
+      if (tglBox) {
+        tglBox.innerHTML = nbceProjectsList.map(prj => {
+          const isAct = Boolean(prj.active);
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+              <div>
+                <span class="font-bold text-brand-950">${escapeProfileAttr(prj.name)}</span>
+                <span class="ml-2 text-xs font-bold ${isAct ? 'text-emerald-700' : 'text-rose-700'}">${isAct ? '🟢 Active' : '🔴 Inactive'}</span>
+              </div>
+              <button type="button" onclick="toggleProjectActiveState('${escapeProfileAttr(prj.id)}')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer ${isAct ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'}">
+                ${isAct ? '🔴 Deactivate' : '🟢 Activate'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderAdminProjectWalletMgmt();
+    }
+
+    function renderAdminProjectWalletMgmt() {
+      const sel = document.getElementById('pmLedgerProjectSelect');
+      const body = document.getElementById('pmAdminWalletMgmtBody');
+      if (!sel || !body) return;
+
+      const prevVal = sel.value;
+      sel.innerHTML = nbceProjectsList.map(p => `<option value="${escapeProfileAttr(p.id)}">${escapeProfileAttr(p.name)}</option>`).join('');
+      if (prevVal && nbceProjectsList.some(p => p.id === prevVal)) {
+        sel.value = prevVal;
+      }
+
+      const activePrj = nbceProjectsList.find(p => p.id === sel.value) || nbceProjectsList[0];
+      if (!activePrj) {
+        body.innerHTML = '<p class="text-slate-500">No project available.</p>';
+        return;
+      }
+
+      const ledgerRows = (activePrj.ledger || []).length
+        ? activePrj.ledger.map(item => `
+            <tr class="text-xs">
+              <td class="py-2 px-3 font-mono">${escapeProfileAttr(item.date || '-')}</td>
+              <td class="py-2 px-3 font-mono font-bold">${escapeProfileAttr(item.centre || 'NBCE0001')}</td>
+              <td class="py-2 px-3 font-bold text-brand-950">${escapeProfileAttr(item.type || '-')}</td>
+              <td class="py-2 px-3 font-mono">${escapeProfileAttr(item.amount || '₹0')}</td>
+              <td class="py-2 px-3 font-mono text-emerald-700">${escapeProfileAttr(item.points || '0')}</td>
+              <td class="py-2 px-3 font-mono text-amber-800">${escapeProfileAttr(item.cashback || '₹0')}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeProfileAttr(item.note || '-')}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="7" class="py-4 px-3 text-center text-slate-500 text-xs">No wallet ledger transactions recorded for this project yet.</td></tr>';
+
+      body.innerHTML = `
+        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-brand-950">${escapeProfileAttr(activePrj.name)} — Balance Use Permission</p>
+            <p class="text-[11px] text-slate-600">Select which balances can be used from this Project Wallet at Study Centres.</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" ${activePrj.allowMainBalance ? 'checked' : ''} onchange="toggleProjectBalancePermission('${escapeProfileAttr(activePrj.id)}', 'main')" class="w-4 h-4 accent-brand-900">
+              <span>Main Balance</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" ${activePrj.allowSrbBalance ? 'checked' : ''} onchange="toggleProjectBalancePermission('${escapeProfileAttr(activePrj.id)}', 'srb')" class="w-4 h-4 accent-brand-900">
+              <span>SRB Balance</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h5 class="font-bold text-sm text-brand-950">Project Wallet Ledger (${escapeProfileAttr(activePrj.name)})</h5>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                  <th class="py-2.5 px-3">Date</th>
+                  <th class="py-2.5 px-3">Centre</th>
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3">Balance Used</th>
+                  <th class="py-2.5 px-3">Bonus / Pts</th>
+                  <th class="py-2.5 px-3">Cash Back</th>
+                  <th class="py-2.5 px-3">Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${ledgerRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCentreProjectWallets() {
+      const grid = document.getElementById('cpProjectWalletCardsGrid');
+      const filterSel = document.getElementById('cpWalletProjectFilter');
+      if (!grid) return;
+
+      const activeProjects = nbceProjectsList.filter(p => p.active);
+      if (filterSel) {
+        const cur = filterSel.value;
+        filterSel.innerHTML = '<option value="ALL">All Projects</option>' +
+          activeProjects.map(p => `<option value="${escapeProfileAttr(p.id)}">${escapeProfileAttr(p.name)}</option>`).join('');
+        if (cur && (cur === 'ALL' || activeProjects.some(p => p.id === cur))) {
+          filterSel.value = cur;
+        }
+      }
+
+      const selectedId = filterSel ? filterSel.value : 'ALL';
+      const listToShow = selectedId === 'ALL' ? activeProjects : activeProjects.filter(p => p.id === selectedId);
+
+      if (!listToShow.length) {
+        grid.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">No active Project Wallets available right now.</div>';
+        return;
+      }
+
+      grid.innerHTML = listToShow.map(prj => {
+        const achRows = (prj.achievements || []).map(a => `
+          <tr class="text-xs">
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeProfileAttr(a.title)}</td>
+            <td class="py-2 px-3 font-mono font-bold text-brand-950 text-right">${escapeProfileAttr(a.points)}</td>
+          </tr>
+        `).join('');
+
+        const perms = [];
+        if (prj.allowMainBalance) perms.push('Main Balance');
+        if (prj.allowSrbBalance) perms.push('SRB Balance');
+
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-2xs space-y-4 text-xs">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 block">PROJECT WALLET</span>
+                <h5 class="font-display font-extrabold text-base text-brand-950">${escapeProfileAttr(prj.name)}</h5>
+                <p class="text-[11px] text-slate-500 mt-0.5">Allowed Balance: <strong>${escapeProfileAttr(perms.join(' + ') || 'None')}</strong></p>
+              </div>
+              <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">Active</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-[11px] font-semibold text-amber-800 block">Total Project Points</span>
+                <strong class="text-lg font-extrabold font-mono text-amber-950 mt-0.5 block">${Number(prj.totalPoints || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-[11px] font-semibold text-emerald-800 block">Available Wallet</span>
+                <strong class="text-lg font-extrabold font-mono text-emerald-950 mt-0.5 block">₹${Number(prj.availableWallet || 0).toLocaleString()}</strong>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="font-bold text-brand-950 text-xs">Project Achievement Points</p>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[10px] uppercase">
+                      <th class="py-2 px-3">Achievement</th>
+                      <th class="py-2 px-3 text-right">Points</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">${achRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllProjectViews() {
+      renderAdminProjectListTable();
+      renderAdminProjectSubViews();
+      renderCentreProjectWallets();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAllProjectViews();
+    });
 
     async function handleRoleLogin(e) {
       e.preventDefault();
@@ -5675,6 +6870,9 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           return;
         }
 
+        if (key.startsWith('pm-')) {
+          renderAllProjectViews();
+        }
         const target = document.getElementById(`ws-${key}`);
         if (target) {
           if (key === 'centre-download') renderAdminUploadedDownloadsList();
