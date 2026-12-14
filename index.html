@@ -2002,10 +2002,6 @@
                       <div class="flex items-center gap-2">
                         <select class="pm-course-select flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none">
                           <option value="">Select Course</option>
-                          <option value="ADCA (1 Year Diploma)">ADCA (1 Year Diploma)</option>
-                          <option value="DCA (6 Months Certificate)">DCA (6 Months Certificate)</option>
-                          <option value="Tally Prime & GST">Tally Prime &amp; GST</option>
-                          <option value="Web & Python">Web &amp; Python</option>
                         </select>
                       </div>
                     </div>
@@ -2043,21 +2039,38 @@
                     </div>
                   </div>
 
-                  <!-- 6. Bonus Point Setup -->
+                  <!-- 6. Bonus Point Setup (Manual Condition & Bonus Point Setup) -->
                   <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <label class="block font-bold text-brand-950">6. Bonus Point Setup</label>
-                        <span class="text-[11px] text-slate-500">Example: 10 Students = 100 Bonus Points</span>
+                        <span class="text-[11px] text-slate-500">Manually set condition &amp; bonus points (e.g. 100 Students = 1000 Points, 101-200 Students = 20 Points Per Student, 200-500 Students = 30 Points Per Student)</span>
                       </div>
-                      <button type="button" onclick="addPmBonusRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                      <button type="button" onclick="addPmBonusRow()" class="bg-white hover:bg-slate-100 text-brand-950 border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1 w-fit">
                         <i class="fa-solid fa-plus"></i> Add Bonus Condition
                       </button>
                     </div>
-                    <div id="pmBonusContainer" class="space-y-2">
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input type="text" placeholder="Condition (e.g. 10 Students)" class="pm-bonus-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
-                        <input type="text" placeholder="Bonus Points (e.g. 100 Bonus Points)" class="pm-bonus-pts px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
+                    <div id="pmBonusContainer" class="space-y-2.5">
+                      <div class="pm-bonus-row p-3 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <div class="sm:col-span-3">
+                          <label class="block text-[10px] font-bold text-slate-500 mb-1">Student Condition</label>
+                          <input type="text" placeholder="e.g. 100 or 101-200" class="pm-bonus-cond w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Type</label>
+                          <select class="pm-bonus-type w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Fixed Points" selected>Fixed Points</option>
+                            <option value="Per Student">Per Student</option>
+                          </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Points</label>
+                          <input type="text" placeholder="e.g. 1000 or 10" class="pm-bonus-pts w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Add Date</label>
+                          <input type="date" class="pm-bonus-date w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2092,6 +2105,23 @@
                     </div>
                   </div>
 
+                  <!-- 8. Project Deposit Point Rule (Per Student Amount & Point) -->
+                  <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+                    <div>
+                      <label class="block font-bold text-brand-950">8. Project Wallet Deposit Point Rule (Dynamic)</label>
+                      <span class="text-[11px] text-slate-600">When Main Balance is not chosen and deposit goes to this Project Wallet, points are added automatically based on Per Student Amount &amp; Point (e.g. Amount ₹500 per student = 100 Points → ₹1,000 = 200 Points).</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="pmPerStudentAmountInput" class="block text-[11px] font-bold text-slate-700 mb-1">Per Student Amount (₹)</label>
+                        <input id="pmPerStudentAmountInput" type="number" min="1" step="any" placeholder="e.g. 500" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      </div>
+                      <div>
+                        <label for="pmPerStudentPointInput" class="block text-[11px] font-bold text-slate-700 mb-1">Point Per Unit / Student</label>
+                        <input id="pmPerStudentPointInput" type="number" min="0" step="any" placeholder="e.g. 100" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      </div>
+                    </div>
+                  </div>
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                     <p id="pmPreviewNoticeMsg" class="text-[11px] font-bold text-emerald-700"></p>
                     <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-6 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-2 w-fit">
@@ -2667,12 +2697,42 @@
                   </div>
                   <div>
                     <label class="block font-bold text-slate-700 mb-1">Amount (₹) *</label>
-                    <input id="cpPayAmount" type="number" min="1" step="0.01" required placeholder="e.g. 5000" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    <input id="cpPayAmount" type="number" min="1" step="1" required oninput="handlePayRequestTotalAmountChange()" placeholder="e.g. 5000" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500">
                   </div>
-                  <div class="sm:col-span-2 lg:col-span-3">
-                    <label class="block font-bold text-slate-700 mb-1">Purpose / Reason *</label>
-                    <input id="cpPayPurpose" type="text" required placeholder="Enter purpose or deposit narration..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+
+                  <!-- Upload Payment Slip (JPG/PNG up to 100 KB) -->
+                  <div class="sm:col-span-2 lg:col-span-3 p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label for="cpPaySlipFile" class="font-bold text-slate-800">Upload Payment Slip * <span class="text-[11px] font-semibold text-brand-700">(JPG / PNG only • Max 100 KB)</span></label>
+                      <span id="cpPaySlipStatusText" class="text-[11px] font-mono font-semibold text-slate-500">No slip selected</span>
+                    </div>
+                    <input id="cpPaySlipFile" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required onchange="handlePaymentSlipFileChange(this)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-900 file:text-brand-gold hover:file:bg-brand-800 cursor-pointer">
+                    <img id="cpPaySlipPreviewImg" src="" alt="Payment Slip Preview" class="hidden max-h-28 rounded-lg border border-slate-300 object-contain bg-slate-50 p-1">
                   </div>
+
+                  <!-- Purpose / Reason + Colorful Active Wallet Checkboxes & Numeric Split Boxes -->
+                  <div class="sm:col-span-2 lg:col-span-3 p-4 rounded-xl bg-white border border-slate-200 space-y-3.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                      <div class="flex-1">
+                        <label for="cpPayPurpose" class="block font-bold text-slate-700 mb-1">Purpose / Reason *</label>
+                        <input id="cpPayPurpose" type="text" required placeholder="Enter purpose or deposit narration..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      </div>
+                      <div class="lg:w-7/12">
+                        <span class="block font-bold text-slate-700 mb-1.5">Active Wallets (Select Wallet &amp; Enter Numeric Amount)</span>
+                        <div id="cpActiveWalletCheckboxes" class="flex flex-wrap gap-2"></div>
+                      </div>
+                    </div>
+
+                    <!-- Dynamic Numeric Boxes for Selected Wallets -->
+                    <div id="cpSelectedWalletInputsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1"></div>
+
+                    <!-- Live Allocation Summary -->
+                    <div id="cpWalletAllocationSummary" class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs font-bold">
+                      <span id="cpAllocatedSumText" class="text-brand-950 font-mono">Allocated: ₹0 / Total: ₹0</span>
+                      <span id="cpRemainingAllocText" class="text-emerald-700 font-mono">Remaining: ₹0</span>
+                    </div>
+                  </div>
+
                   <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
                     <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-sm cursor-pointer">
                       <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Payment Request
@@ -5052,20 +5112,6 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       document.getElementById('modalRoleTag').textContent = meta.label;
       document.getElementById('modalRoleTag').className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${meta.badgeClass}`;
       document.getElementById('modalTitle').textContent = meta.label;
-      if (role === 'staff') {
-        const res = findMatchingStaffAccount(enteredId, enteredPass);
-        if (res && res.error) {
-          alert(res.error);
-          return;
-        }
-        const stfObj = (res && res.staff) ? res.staff : {
-          staffId: enteredId || 'NBCE0001-STF-01',
-          name: 'Centre Staff',
-          centreCode: 'NBCE0001',
-          access: [...SCM_STAFF_ACCESS_OPTIONS]
-        };
-        renderStaffPortalDashboard(stfObj);
-      }
 
       if (role === 'employee') {
         const firstEmp = (nbceEmployeesList || [])[0];
@@ -5840,7 +5886,7 @@ Password: ${pwVal}`;
         allowMainBalance: true,
         allowSrbBalance: true,
         totalPoints: 2500,
-        availableWallet: 5000,
+        availableWallet: 0,
         achievements: [
           { title: 'Star Student', points: 100 },
           { title: 'Champion', points: 250 },
@@ -5866,7 +5912,7 @@ Password: ${pwVal}`;
         allowMainBalance: false,
         allowSrbBalance: true,
         totalPoints: 1450,
-        availableWallet: 3200,
+        availableWallet: 0,
         achievements: [
           { title: 'Star Student', points: 100 },
           { title: 'Champion', points: 250 }
@@ -5890,7 +5936,7 @@ Password: ${pwVal}`;
         allowMainBalance: true,
         allowSrbBalance: false,
         totalPoints: 900,
-        availableWallet: 1500,
+        availableWallet: 0,
         achievements: [
           { title: 'Mega Champion', points: 500 }
         ],
@@ -5912,6 +5958,40 @@ Password: ${pwVal}`;
       renderAllProjectViews();
     }
 
+    function getApprovedCourseOptionsHtml(selectedVal = '') {
+      const rawList = Array.isArray(adminCoursesList) ? adminCoursesList : safeParseStorage('nbce_admin_courses_list', []);
+      const normalized = rawList.map((c, idx) =>
+        typeof normalizeCourseItem === 'function' ? normalizeCourseItem(c, idx) : c
+      );
+      const approved = normalized.filter(c => {
+        const st = String(c?.status || 'Active').toLowerCase();
+        return st === 'active' || st === 'approved';
+      });
+      const source = approved.length ? approved : normalized;
+
+      const options = source
+        .map(c => {
+          const cname = String(c?.name || c?.course_name || '').trim();
+          const ccode = String(c?.code || c?.course_code || '').trim();
+          if (!cname) return '';
+          const label = ccode ? `${cname} (${ccode})` : cname;
+          const isSel = selectedVal && (selectedVal === cname || selectedVal === label);
+          return `<option value="${escapeProfileAttr(cname)}" ${isSel ? 'selected' : ''}>${escapeProfileAttr(label)}</option>`;
+        })
+        .filter(Boolean);
+
+      return `<option value="">Select Course</option>` + options.join('');
+    }
+
+    function refreshProjectCourseDropdowns() {
+      const htmlOpts = getApprovedCourseOptionsHtml();
+      document.querySelectorAll('#pmCoursesContainer .pm-course-select').forEach(sel => {
+        const cur = sel.value || '';
+        sel.innerHTML = getApprovedCourseOptionsHtml(cur);
+      });
+      return htmlOpts;
+    }
+
     function addPmCourseRow() {
       const box = document.getElementById('pmCoursesContainer');
       if (!box) return;
@@ -5919,11 +5999,7 @@ Password: ${pwVal}`;
       row.className = 'flex items-center gap-2';
       row.innerHTML = `
         <select class="pm-course-select flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none">
-          <option value="">Select Course</option>
-          <option value="ADCA (1 Year Diploma)">ADCA (1 Year Diploma)</option>
-          <option value="DCA (6 Months Certificate)">DCA (6 Months Certificate)</option>
-          <option value="Tally Prime & GST">Tally Prime &amp; GST</option>
-          <option value="Web & Python">Web &amp; Python</option>
+          ${getApprovedCourseOptionsHtml()}
         </select>
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       `;
@@ -5945,16 +6021,87 @@ Password: ${pwVal}`;
       box.appendChild(row);
     }
 
+    function formatBonusConditionSummary(cond, bonusType, bonusVal) {
+      const cClean = String(cond || '').trim();
+      const bClean = String(bonusVal || '').trim();
+      const tClean = String(bonusType || 'Fixed Points').trim();
+      if (!cClean && !bClean) return '';
+      const ptsLabel = /point/i.test(bClean) ? bClean : `${bClean} Points`;
+      const condLabel = /student/i.test(cClean) ? cClean : `${cClean} Students`;
+      if (tClean === 'Per Student') {
+        return `${condLabel} = ${ptsLabel} Per Student`;
+      }
+      return `${condLabel} = ${ptsLabel}`;
+    }
+
+    function renderPmBonusRows(rowsData = []) {
+      const box = document.getElementById('pmBonusContainer');
+      if (!box) return;
+      const sourceRows = (Array.isArray(rowsData) && rowsData.length)
+        ? rowsData
+        : [{ condition: '', bonusType: 'Fixed Points', points: '', bonus: '', bonusDate: '' }];
+
+      box.innerHTML = sourceRows.map((item, idx) => {
+        const rawBonus = String(item?.points ?? item?.bonus ?? '').replace(/Bonus\s*Points?/i, '').replace(/Points?/i, '').replace(/Per\s*Student/i, '').trim();
+        const inferredType = item?.bonusType || (/per\s*student/i.test(String(item?.bonus || '')) ? 'Per Student' : 'Fixed Points');
+        const condVal = String(item?.condition || '').replace(/\s*Students?$/i, '').trim();
+        const dateVal = String(item?.bonusDate || '').trim();
+        return `
+          <div class="pm-bonus-row p-3 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Student Condition</label>
+              <input type="text" value="${escapeProfileAttr(condVal)}" placeholder="e.g. 100 or 101-200" class="pm-bonus-cond w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Type</label>
+              <select class="pm-bonus-type w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Fixed Points" ${inferredType === 'Fixed Points' ? 'selected' : ''}>Fixed Points</option>
+                <option value="Per Student" ${inferredType === 'Per Student' ? 'selected' : ''}>Per Student</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Points</label>
+              <input type="text" value="${escapeProfileAttr(rawBonus)}" placeholder="e.g. 1000 or 10" class="pm-bonus-pts w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Add Date</label>
+              <div class="flex gap-1.5">
+                <input type="date" value="${escapeProfileAttr(dateVal)}" class="pm-bonus-date flex-1 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                ${idx > 0 ? `<button type="button" onclick="this.closest('.pm-bonus-row').remove()" title="Remove Condition" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function addPmBonusRow() {
       const box = document.getElementById('pmBonusContainer');
       if (!box) return;
       const row = document.createElement('div');
-      row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      row.className = 'pm-bonus-row p-3 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
       row.innerHTML = `
-        <input type="text" placeholder="Condition (e.g. 10 Students)" class="pm-bonus-cond px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none">
-        <div class="flex gap-2">
-          <input type="text" placeholder="Bonus Points (e.g. 100 Bonus Points)" class="pm-bonus-pts flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none">
-          <button type="button" onclick="this.closest('.grid').remove()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <div class="sm:col-span-3">
+          <label class="block text-[10px] font-bold text-slate-500 mb-1">Student Condition</label>
+          <input type="text" placeholder="e.g. 101-200" class="pm-bonus-cond w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Type</label>
+          <select class="pm-bonus-type w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="Fixed Points">Fixed Points</option>
+            <option value="Per Student" selected>Per Student</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Points</label>
+          <input type="text" placeholder="e.g. 10" class="pm-bonus-pts w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-[10px] font-bold text-slate-500 mb-1">Bonus Add Date</label>
+          <div class="flex gap-1.5">
+            <input type="date" class="pm-bonus-date flex-1 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+            <button type="button" onclick="this.closest('.pm-bonus-row').remove()" title="Remove Condition" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+          </div>
         </div>
       `;
       box.appendChild(row);
@@ -6037,10 +6184,20 @@ Password: ${pwVal}`;
       });
 
       const bonusConditions = [];
-      document.querySelectorAll('#pmBonusContainer .grid').forEach(row => {
+      document.querySelectorAll('#pmBonusContainer .pm-bonus-row').forEach(row => {
         const cond = (row.querySelector('.pm-bonus-cond')?.value || '').trim();
-        const bonus = (row.querySelector('.pm-bonus-pts')?.value || '').trim();
-        if (cond || bonus) bonusConditions.push({ condition: cond, bonus });
+        const bonusType = (row.querySelector('.pm-bonus-type')?.value || 'Fixed Points').trim();
+        const pointsVal = (row.querySelector('.pm-bonus-pts')?.value || '').trim();
+        const bonusDate = (row.querySelector('.pm-bonus-date')?.value || '').trim();
+        if (cond || pointsVal || bonusDate) {
+          bonusConditions.push({
+            condition: cond,
+            bonusType,
+            points: pointsVal,
+            bonusDate,
+            bonus: formatBonusConditionSummary(cond, bonusType, pointsVal)
+          });
+        }
       });
 
       const cashBackEnabled = (document.querySelector('input[name="pmCashBackEnabled"]:checked')?.value || 'Yes') === 'Yes';
@@ -6070,6 +6227,8 @@ Password: ${pwVal}`;
             allowSrbBalance: allowSrb,
             totalPoints: achPointsSum || nbceProjectsList[idx].totalPoints || 0,
             achievements: achievements.length ? achievements : nbceProjectsList[idx].achievements,
+            perStudentAmount: Number(document.getElementById('pmPerStudentAmountInput')?.value) || 0,
+            perStudentPoint: Number(document.getElementById('pmPerStudentPointInput')?.value) || 0,
             bonusConditions,
             cashBackEnabled,
             cashBackConditions
@@ -6086,11 +6245,13 @@ Password: ${pwVal}`;
           toDate: toDateVal,
           active: true,
           courses,
-          allowMainBalance: allowMain,
-          allowSrbBalance: allowSrb,
-          totalPoints: achPointsSum,
-          availableWallet: 5000,
+          allowMainBalance: false,
+          allowSrbBalance: false,
+          totalPoints: 0,
+          availableWallet: 0,
           achievements: achievements.length ? achievements : [{ title: 'Star Student', points: 100 }],
+          perStudentAmount: Number(document.getElementById('pmPerStudentAmountInput')?.value) || 0,
+          perStudentPoint: Number(document.getElementById('pmPerStudentPointInput')?.value) || 0,
           bonusConditions,
           cashBackEnabled,
           cashBackConditions,
@@ -6153,6 +6314,15 @@ Password: ${pwVal}`;
       }
       if (document.getElementById('pmPermSrbBalance')) {
         document.getElementById('pmPermSrbBalance').checked = Boolean(prj.allowSrbBalance);
+      }
+      if (document.getElementById('pmPerStudentAmountInput')) {
+        document.getElementById('pmPerStudentAmountInput').value = prj.perStudentAmount || '';
+      }
+      if (document.getElementById('pmPerStudentPointInput')) {
+        document.getElementById('pmPerStudentPointInput').value = prj.perStudentPoint || '';
+      }
+      if (typeof renderPmBonusRows === 'function') {
+        renderPmBonusRows(prj.bonusConditions || []);
       }
     }
 
@@ -6327,12 +6497,147 @@ Password: ${pwVal}`;
       `;
     }
 
+    function computeDynamicProjectWalletMetrics(prj) {
+      const activeCentreCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+      const allStudents = typeof getMergedStudents === 'function' ? getMergedStudents(typeof cachedStudents !== 'undefined' ? cachedStudents : []) : [];
+      const centreStudentsCount = allStudents.filter(s => {
+        const sCode = String(s.centre_code || 'NBCE0001').trim().toUpperCase();
+        const matchesCourse = !Array.isArray(prj.courses) || !prj.courses.length || prj.courses.some(c =>
+          String(s.course || '').toLowerCase().includes(String(c || '').toLowerCase().split('(')[0].trim())
+        );
+        return sCode === activeCentreCode && matchesCourse;
+      }).length;
+
+      const achList = Array.isArray(prj.achievements) ? prj.achievements : [];
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const claimedBonusStoreKey = 'nbce_claimed_bonus_points_v1';
+      const claimedBonusMap = safeParseStorage(claimedBonusStoreKey, {});
+      let claimedMapUpdated = false;
+
+      const bonusRows = (Array.isArray(prj.bonusConditions) ? prj.bonusConditions : []).map((bc, bIdx) => {
+        const condRaw = String(bc.condition || '').trim();
+        const bType = String(bc.bonusType || 'Fixed Points').trim();
+        const ptsNum = Number(String(bc.points ?? bc.bonus ?? '').replace(/[^0-9.]/g, '')) || 0;
+        const setDate = String(bc.bonusDate || '').trim();
+        const baseSummary = bc.bonus || formatBonusConditionSummary(condRaw, bType, bc.points);
+        const summary = setDate ? `${baseSummary} • Date: ${setDate}` : baseSummary;
+
+        // Bonus points are ONLY added on the manually set date (if setDate is provided, todayIso >= setDate)
+        const dateReached = !setDate || (todayIso >= setDate);
+
+        let matched = false;
+        let calcPts = 0;
+        const rangeMatch = condRaw.match(/^(\d+)\s*[-–to]+\s*(\d+)$/i);
+        const exactMatch = condRaw.match(/^(\d+)$/);
+
+        if (rangeMatch) {
+          const minSt = Number(rangeMatch[1]);
+          const maxSt = Number(rangeMatch[2]);
+          if (centreStudentsCount >= minSt && centreStudentsCount <= maxSt) {
+            matched = true;
+            calcPts = bType === 'Per Student' ? (centreStudentsCount * ptsNum) : ptsNum;
+          }
+        } else if (exactMatch) {
+          const reqSt = Number(exactMatch[1]);
+          if (centreStudentsCount === reqSt) {
+            matched = true;
+            calcPts = bType === 'Per Student' ? (centreStudentsCount * ptsNum) : ptsNum;
+          }
+        }
+
+        // A centre receives bonus points ONLY ONCE for an achieved condition (never twice)
+        const claimKey = `${activeCentreCode}::${prj.id}::${bIdx}::${condRaw}::${bType}`;
+        let awardedPts = 0;
+        if (matched && dateReached) {
+          if (typeof claimedBonusMap[claimKey] === 'number') {
+            awardedPts = Number(claimedBonusMap[claimKey]) || 0;
+          } else {
+            awardedPts = calcPts;
+            claimedBonusMap[claimKey] = awardedPts;
+            claimedMapUpdated = true;
+          }
+        }
+
+        return { summary, matched: matched && dateReached, calcPts: awardedPts, setDate };
+      });
+
+      if (claimedMapUpdated) {
+        localStorage.setItem(claimedBonusStoreKey, JSON.stringify(claimedBonusMap));
+      }
+
+      const earnedBonusPoints = bonusRows.reduce((sum, b) => sum + (b.matched ? Number(b.calcPts || 0) : 0), 0);
+
+      // Sum approved payment splits specifically allocated to this project wallet for this centre
+      let approvedProjectPaymentSum = 0;
+      let approvedProjectPaymentPoints = 0;
+      (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions) ? accountTransactions : []).forEach(t => {
+        if (t.status !== 'Approved') return;
+        const tCentre = String(t.centreCode || 'NBCE0001').trim().toUpperCase();
+        if (tCentre !== activeCentreCode) return;
+        if (Array.isArray(t.walletSplits) && t.walletSplits.length) {
+          t.walletSplits.forEach(sp => {
+            if (!sp.isMain && sp.walletId === prj.id) {
+              const spAmt = Number(sp.amount) || 0;
+              approvedProjectPaymentSum += spAmt;
+              approvedProjectPaymentPoints += computeDynamicProjectDepositPoints(prj, spAmt);
+            }
+          });
+        }
+      });
+
+      // Strict project wallet balance: 0 initially; comes from approved project wallet balance / payment requests only (never Main Balance)
+      const baseWallet = Math.max(0, Number(prj.availableWallet || 0));
+      const walletBalance = baseWallet > 0 ? baseWallet : approvedProjectPaymentSum;
+
+      // Dynamic points: 0 initially; comes from project points / approved payment point rule / matched bonus
+      const basePts = Math.max(0, Number(prj.totalPoints || 0));
+      const dynamicPoints = basePts > 0 ? basePts : (approvedProjectPaymentPoints + earnedBonusPoints);
+
+      return {
+        achList,
+        bonusRows,
+        totalPoints: dynamicPoints,
+        earnedBonusPoints: earnedBonusPoints + approvedProjectPaymentPoints,
+        walletBalance,
+        centreStudentsCount
+      };
+    }
+
+        function syncCentreProjectWalletVisibility(isDashboardView) {
+      const walletSec = document.getElementById('cpProjectWalletSection');
+      if (!walletSec) return;
+      if (isDashboardView) {
+        walletSec.classList.remove('hidden');
+        walletSec.style.display = '';
+        if (typeof renderCentreProjectWallets === 'function') {
+          renderCentreProjectWallets();
+        }
+      } else {
+        walletSec.classList.add('hidden');
+        walletSec.style.display = 'none';
+      }
+    }
+
     function renderCentreProjectWallets() {
       const grid = document.getElementById('cpProjectWalletCardsGrid');
       const filterSel = document.getElementById('cpWalletProjectFilter');
+      const walletSec = document.getElementById('cpProjectWalletSection');
+      const dashView = document.getElementById('cp-view-dashboard');
       if (!grid) return;
+      const isDashVisible = dashView && !dashView.classList.contains('hidden') && dashView.style.display !== 'none';
+      if (!isDashVisible) {
+        if (walletSec) {
+          walletSec.classList.add('hidden');
+          walletSec.style.display = 'none';
+        }
+        return;
+      }
+      if (walletSec) {
+        walletSec.classList.remove('hidden');
+        walletSec.style.display = '';
+      }
 
-      const activeProjects = nbceProjectsList.filter(p => p.active);
+      const activeProjects = (nbceProjectsList || []).filter(p => Boolean(p.active));
       if (filterSel) {
         const cur = filterSel.value;
         filterSel.innerHTML = '<option value="ALL">All Projects</option>' +
@@ -6346,12 +6651,13 @@ Password: ${pwVal}`;
       const listToShow = selectedId === 'ALL' ? activeProjects : activeProjects.filter(p => p.id === selectedId);
 
       if (!listToShow.length) {
-        grid.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">No active Project Wallets available right now.</div>';
+        grid.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">No active Project Wallets available right now. Activate any project from Admin -> Project Management -> Project List.</div>';
         return;
       }
 
       grid.innerHTML = listToShow.map(prj => {
-        const achRows = (prj.achievements || []).map(a => `
+        const metrics = computeDynamicProjectWalletMetrics(prj);
+        const achRows = metrics.achList.map(a => `
           <tr class="text-xs">
             <td class="py-2 px-3 font-semibold text-slate-800">${escapeProfileAttr(a.title)}</td>
             <td class="py-2 px-3 font-mono font-bold text-brand-950 text-right">${escapeProfileAttr(a.points)}</td>
@@ -6366,9 +6672,9 @@ Password: ${pwVal}`;
           <div class="p-5 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-2xs space-y-4 text-xs">
             <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 block">PROJECT WALLET</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 block">PROJECT WALLET • ${escapeProfileAttr(prj.duration || 'Active')}</span>
                 <h5 class="font-display font-extrabold text-base text-brand-950">${escapeProfileAttr(prj.name)}</h5>
-                <p class="text-[11px] text-slate-500 mt-0.5">Allowed Balance: <strong>${escapeProfileAttr(perms.join(' + ') || 'None')}</strong></p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Allowed Balance: <strong>${escapeProfileAttr(perms.join(' + ') || 'None')}</strong> • Students: <strong>${metrics.centreStudentsCount}</strong></p>
               </div>
               <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">Active</span>
             </div>
@@ -6376,11 +6682,13 @@ Password: ${pwVal}`;
             <div class="grid grid-cols-2 gap-3">
               <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
                 <span class="text-[11px] font-semibold text-amber-800 block">Total Project Points</span>
-                <strong class="text-lg font-extrabold font-mono text-amber-950 mt-0.5 block">${Number(prj.totalPoints || 0).toLocaleString()}</strong>
+                <strong class="text-lg font-extrabold font-mono text-amber-950 mt-0.5 block">${Number(metrics.totalPoints || 0).toLocaleString()}</strong>
+                <span class="text-[10px] text-amber-700 font-mono">Bonus Earned: +${Number(metrics.earnedBonusPoints || 0).toLocaleString()}</span>
               </div>
               <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <span class="text-[11px] font-semibold text-emerald-800 block">Available Wallet</span>
-                <strong class="text-lg font-extrabold font-mono text-emerald-950 mt-0.5 block">₹${Number(prj.availableWallet || 0).toLocaleString()}</strong>
+                <strong class="text-lg font-extrabold font-mono text-emerald-950 mt-0.5 block">₹${Number(metrics.walletBalance || 0).toLocaleString('en-IN')}</strong>
+                <span class="text-[10px] text-emerald-700">Synced with Centre</span>
               </div>
             </div>
 
@@ -6398,12 +6706,25 @@ Password: ${pwVal}`;
                 </table>
               </div>
             </div>
+            ${(metrics.bonusRows && metrics.bonusRows.length) ? `
+            <div class="space-y-1.5">
+              <p class="font-bold text-brand-950 text-xs">Bonus Point Conditions</p>
+              <div class="space-y-1">
+                ${metrics.bonusRows.map(bc => `
+                  <div class="px-3 py-1.5 rounded-lg ${bc.matched ? 'bg-emerald-50 border border-emerald-300 text-emerald-950' : 'bg-amber-50/70 border border-amber-200/80 text-brand-950'} text-[11px] font-semibold flex items-center justify-between gap-2">
+                    <span>${escapeProfileAttr(bc.summary)}</span>
+                    ${bc.matched ? `<span class="font-mono font-bold text-emerald-700">+${Number(bc.calcPts).toLocaleString()} pts</span>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>` : ''}
           </div>
         `;
       }).join('');
     }
 
     function renderAllProjectViews() {
+      refreshProjectCourseDropdowns();
       renderAdminProjectListTable();
       renderAdminProjectSubViews();
       renderCentreProjectWallets();
@@ -6494,6 +6815,21 @@ Password: ${pwVal}`;
           return;
         }
         renderTeacherDashboardView(matchedTch);
+      }
+
+      if (role === 'staff') {
+        const res = findMatchingStaffAccount(enteredId, enteredPass);
+        if (res && res.error) {
+          alert(res.error);
+          return;
+        }
+        const stfObj = (res && res.staff) ? res.staff : {
+          staffId: enteredId || 'NBCE0001-STF-01',
+          name: 'Centre Staff',
+          centreCode: 'NBCE0001',
+          access: [...SCM_STAFF_ACCESS_OPTIONS]
+        };
+        renderStaffPortalDashboard(stfObj);
       }
 
       closeDesktopLoginMenu();
@@ -8374,13 +8710,22 @@ Password: ${pwVal}`;
     };
 
     function askAdminConfirm(messageText, onYesCallback) {
-      document.getElementById('adminConfirmMessage').textContent = messageText;
+      const msgEl = document.getElementById('adminConfirmMessage');
+      const modal = document.getElementById('adminConfirmModal');
+      if (msgEl) msgEl.textContent = messageText;
       pendingConfirmCallback = onYesCallback;
-      document.getElementById('adminConfirmModal').classList.remove('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
     }
 
     function resolveAdminConfirm(confirmed) {
-      document.getElementById('adminConfirmModal').classList.add('hidden');
+      const modal = document.getElementById('adminConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
       const cb = pendingConfirmCallback;
       pendingConfirmCallback = null;
       if (confirmed && typeof cb === 'function') {
@@ -8920,6 +9265,7 @@ function toggleCpSubmenu(subId, btnEl) {
         p.classList.add('hidden');
         p.style.display = 'none';
       });
+      syncCentreProjectWalletVisibility(false);
       const catView = document.getElementById('cp-view-students-category');
       if (catView) {
         catView.classList.remove('hidden');
@@ -10618,10 +10964,16 @@ function toggleCpSubmenu(subId, btnEl) {
       if (viewKey !== 'kyc') {
         centreKycFormExpanded = false;
       }
+      syncCentreProjectWalletVisibility(viewKey === 'dashboard');
       if (viewKey === 'dashboard') {
         const dv = document.getElementById('cp-view-dashboard');
         dv.classList.remove('hidden');
         dv.style.display = '';
+        const filterSel = document.getElementById('cpWalletProjectFilter');
+        if (filterSel) filterSel.value = 'ALL';
+        if (typeof renderCentreProjectWallets === 'function') {
+          renderCentreProjectWallets();
+        }
       } else if (viewKey === 'profile') {
         const gen = document.getElementById('cp-view-generic');
         gen.classList.remove('hidden');
@@ -12844,6 +13196,8 @@ function toggleCpSubmenu(subId, btnEl) {
       if (isHidden) {
         reqBox.classList.remove('hidden');
         reqBox.style.display = 'block';
+        renderPaymentRequestWalletCheckboxes();
+        updateWalletAllocationSummary();
         document.getElementById('cpPayBankName')?.focus();
       } else {
         reqBox.classList.add('hidden');
@@ -12873,6 +13227,7 @@ function toggleCpSubmenu(subId, btnEl) {
         p.classList.add('hidden');
         p.style.display = 'none';
       });
+      syncCentreProjectWalletVisibility(false);
       const accView = document.getElementById('cp-view-account');
       if (accView) {
         accView.classList.remove('hidden');
@@ -12886,6 +13241,352 @@ function toggleCpSubmenu(subId, btnEl) {
         reqBox.style.display = 'none';
       }
       renderAllAccountViews();
+    }
+
+
+    let currentPayRequestSlipData = null;
+
+    function getActiveProjectWalletsForPayment() {
+      const list = Array.isArray(nbceProjectsList) ? nbceProjectsList : [];
+      return list.filter(p => Boolean(p.active));
+    }
+
+    function getAllWalletTargetsForPayment() {
+      const targets = [
+        {
+          id: 'MAIN_BALANCE',
+          code: 'MAIN',
+          name: 'Main Balance',
+          isMain: true,
+          badgeClass: 'bg-gradient-to-r from-brand-900 to-brand-700 text-brand-gold border-brand-900'
+        }
+      ];
+      const palette = [
+        'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-700',
+        'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-indigo-700',
+        'bg-gradient-to-r from-amber-500 to-orange-500 text-brand-950 border-amber-600',
+        'bg-gradient-to-r from-sky-600 to-cyan-600 text-white border-sky-700',
+        'bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-700'
+      ];
+      getActiveProjectWalletsForPayment().forEach((prj, idx) => {
+        targets.push({
+          id: prj.id,
+          code: prj.id,
+          name: prj.name,
+          isMain: false,
+          perStudentAmount: Number(prj.perStudentAmount) || 0,
+          perStudentPoint: Number(prj.perStudentPoint) || 0,
+          badgeClass: palette[idx % palette.length]
+        });
+      });
+      return targets;
+    }
+
+    function handlePaymentSlipFileChange(inputEl) {
+      const statusEl = document.getElementById('cpPaySlipStatusText');
+      const prevImg = document.getElementById('cpPaySlipPreviewImg');
+      const file = inputEl?.files?.[0];
+      currentPayRequestSlipData = null;
+
+      if (!file) {
+        if (statusEl) {
+          statusEl.textContent = 'No slip selected';
+          statusEl.className = 'text-[11px] font-mono font-semibold text-slate-500';
+        }
+        if (prevImg) {
+          prevImg.src = '';
+          prevImg.classList.add('hidden');
+        }
+        return;
+      }
+
+      const validTypes = ['image/jpeg', 'image/png'];
+      const extOk = /\.(jpe?g|png)$/i.test(file.name || '');
+      if (!validTypes.includes(file.type) && !extOk) {
+        inputEl.value = '';
+        if (statusEl) {
+          statusEl.textContent = 'Only JPG or PNG format allowed!';
+          statusEl.className = 'text-[11px] font-bold text-rose-600';
+        }
+        if (prevImg) prevImg.classList.add('hidden');
+        alert('Only JPG or PNG image format is allowed for Payment Slip!');
+        return;
+      }
+
+      const maxBytes = 100 * 1024;
+      if (file.size > maxBytes) {
+        const kb = (file.size / 1024).toFixed(1);
+        inputEl.value = '';
+        if (statusEl) {
+          statusEl.textContent = `File too large (${kb} KB). Max 100 KB allowed!`;
+          statusEl.className = 'text-[11px] font-bold text-rose-600';
+        }
+        if (prevImg) prevImg.classList.add('hidden');
+        alert(`Payment slip size is ${kb} KB. Please upload a JPG/PNG slip up to 100 KB!`);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const dataUrl = ev.target?.result || '';
+        currentPayRequestSlipData = {
+          name: file.name,
+          type: file.type || 'image/jpeg',
+          sizeKb: Number((file.size / 1024).toFixed(1)),
+          dataUrl
+        };
+        if (statusEl) {
+          statusEl.textContent = `${file.name} (${currentPayRequestSlipData.sizeKb} KB) • Ready`;
+          statusEl.className = 'text-[11px] font-mono font-bold text-emerald-700';
+        }
+        if (prevImg) {
+          prevImg.src = dataUrl;
+          prevImg.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPaymentRequestWalletCheckboxes() {
+      const box = document.getElementById('cpActiveWalletCheckboxes');
+      if (!box) return;
+      const targets = getAllWalletTargetsForPayment();
+
+      // Preserve currently checked wallet IDs if still active
+      const prevChecked = new Set(
+        Array.from(document.querySelectorAll('.cp-wallet-chk:checked')).map(c => c.value)
+      );
+      const prevAmounts = {};
+      document.querySelectorAll('.cp-wallet-amt-input').forEach(inp => {
+        prevAmounts[inp.dataset.walletId] = inp.value;
+      });
+
+      box.innerHTML = targets.map(t => {
+        const isChecked = prevChecked.has(t.id);
+        const ruleHint = (!t.isMain && (t.perStudentAmount > 0 || t.perStudentPoint > 0))
+          ? ` <span class="opacity-90 font-mono text-[10px]">(₹${t.perStudentAmount}=${t.perStudentPoint}pt)</span>`
+          : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-bold text-[11px] cursor-pointer shadow-2xs select-none transition ${t.badgeClass}">
+            <input type="checkbox" value="${escapeProfileAttr(t.id)}" data-wallet-name="${escapeProfileAttr(t.name)}" data-is-main="${t.isMain ? '1' : '0'}" ${isChecked ? 'checked' : ''} onchange="onWalletCheckboxToggle('${escapeProfileAttr(t.id)}')" class="cp-wallet-chk w-3.5 h-3.5 accent-white rounded cursor-pointer">
+            <span>${escapeProfileAttr(t.name)}${ruleHint}</span>
+          </label>
+        `;
+      }).join('');
+
+      renderSelectedWalletNumericInputs(prevAmounts);
+    }
+
+    function onWalletCheckboxToggle(walletId) {
+      const chk = document.querySelector(`.cp-wallet-chk[value="${CSS.escape(walletId)}"]`);
+      const totalAmt = Math.max(0, Number(document.getElementById('cpPayAmount')?.value) || 0);
+      const currentSum = getCurrentWalletInputsSum(walletId);
+
+      if (chk && chk.checked) {
+        if (totalAmt <= 0) {
+          chk.checked = false;
+          alert('Please enter Total Amount (₹) first!');
+          document.getElementById('cpPayAmount')?.focus();
+          return;
+        }
+        if (currentSum >= totalAmt) {
+          chk.checked = false;
+          alert('Full amount has already been allocated to other wallet(s)!');
+          return;
+        }
+      }
+
+      const prevAmounts = {};
+      document.querySelectorAll('.cp-wallet-amt-input').forEach(inp => {
+        prevAmounts[inp.dataset.walletId] = inp.value;
+      });
+      if (chk && !chk.checked) {
+        delete prevAmounts[walletId];
+      }
+      renderSelectedWalletNumericInputs(prevAmounts);
+      enforceWalletAllocationLimits();
+    }
+
+    function renderSelectedWalletNumericInputs(existingVals = {}) {
+      const grid = document.getElementById('cpSelectedWalletInputsGrid');
+      if (!grid) return;
+      const targets = getAllWalletTargetsForPayment();
+      const checkedChks = Array.from(document.querySelectorAll('.cp-wallet-chk:checked'));
+
+      if (!checkedChks.length) {
+        grid.innerHTML = '';
+        updateWalletAllocationSummary();
+        return;
+      }
+
+      grid.innerHTML = checkedChks.map(chk => {
+        const wId = chk.value;
+        const meta = targets.find(t => t.id === wId) || { id: wId, name: wId, isMain: false };
+        const valStr = String(existingVals[wId] ?? '').replace(/[^0-9]/g, '');
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <label class="font-bold text-brand-950 text-[11px]">${escapeProfileAttr(meta.name)} Amount (₹)</label>
+              <span class="text-[10px] font-mono text-slate-500">Numeric only</span>
+            </div>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" data-wallet-id="${escapeProfileAttr(wId)}" data-wallet-name="${escapeProfileAttr(meta.name)}" data-is-main="${meta.isMain ? '1' : '0'}" value="${escapeProfileAttr(valStr)}" oninput="handleSingleWalletAmountInput(this)" placeholder="0" class="cp-wallet-amt-input w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-brand-950 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        `;
+      }).join('');
+
+      enforceWalletAllocationLimits();
+    }
+
+    function getCurrentWalletInputsSum(excludeWalletId = null) {
+      let sum = 0;
+      document.querySelectorAll('.cp-wallet-amt-input').forEach(inp => {
+        if (excludeWalletId && inp.dataset.walletId === excludeWalletId) return;
+        const n = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        sum += n;
+      });
+      return sum;
+    }
+
+    function handleSingleWalletAmountInput(inputEl) {
+      // Numeric only
+      let digitsOnly = String(inputEl.value || '').replace(/[^0-9]/g, '');
+      const totalAmt = Math.max(0, Number(document.getElementById('cpPayAmount')?.value) || 0);
+      const wId = inputEl.dataset.walletId;
+      const otherSum = getCurrentWalletInputsSum(wId);
+      const maxAllowedForThis = Math.max(0, totalAmt - otherSum);
+
+      let numVal = Number(digitsOnly || 0);
+      if (numVal > maxAllowedForThis) {
+        numVal = maxAllowedForThis;
+        digitsOnly = String(numVal);
+      }
+      inputEl.value = digitsOnly;
+      enforceWalletAllocationLimits();
+    }
+
+    function handlePayRequestTotalAmountChange() {
+      const amtInput = document.getElementById('cpPayAmount');
+      if (amtInput) {
+        amtInput.value = String(amtInput.value || '').replace(/[^0-9]/g, '');
+      }
+      const totalAmt = Math.max(0, Number(amtInput?.value) || 0);
+      let running = 0;
+      document.querySelectorAll('.cp-wallet-amt-input').forEach(inp => {
+        let v = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        if (running + v > totalAmt) {
+          v = Math.max(0, totalAmt - running);
+          inp.value = v > 0 ? String(v) : '';
+        }
+        running += v;
+      });
+      enforceWalletAllocationLimits();
+    }
+
+    function enforceWalletAllocationLimits() {
+      const totalAmt = Math.max(0, Number(document.getElementById('cpPayAmount')?.value) || 0);
+      const allocatedSum = getCurrentWalletInputsSum(null);
+      const fullAmountReached = totalAmt > 0 && allocatedSum >= totalAmt;
+
+      // Once full amount is allocated (e.g. 5000 entered in Main Balance or split 4000 + 1000 = 5000),
+      // deactivate all other unchecked wallets so no amount can be entered elsewhere.
+      document.querySelectorAll('.cp-wallet-chk').forEach(chk => {
+        const parentLbl = chk.closest('label');
+        if (!chk.checked) {
+          chk.disabled = fullAmountReached;
+          if (parentLbl) {
+            parentLbl.classList.toggle('opacity-45', fullAmountReached);
+            parentLbl.classList.toggle('cursor-not-allowed', fullAmountReached);
+            parentLbl.classList.toggle('pointer-events-none', fullAmountReached);
+          }
+        } else {
+          chk.disabled = false;
+          if (parentLbl) {
+            parentLbl.classList.remove('opacity-45', 'cursor-not-allowed', 'pointer-events-none');
+          }
+        }
+      });
+
+      updateWalletAllocationSummary();
+    }
+
+    function updateWalletAllocationSummary() {
+      const totalAmt = Math.max(0, Number(document.getElementById('cpPayAmount')?.value) || 0);
+      const allocatedSum = getCurrentWalletInputsSum(null);
+      const remaining = Math.max(0, totalAmt - allocatedSum);
+
+      const allocEl = document.getElementById('cpAllocatedSumText');
+      const remEl = document.getElementById('cpRemainingAllocText');
+      if (allocEl) {
+        allocEl.textContent = `Allocated: ₹${allocatedSum.toLocaleString('en-IN')} / Total: ₹${totalAmt.toLocaleString('en-IN')}`;
+      }
+      if (remEl) {
+        remEl.textContent = `Remaining: ₹${remaining.toLocaleString('en-IN')}`;
+        remEl.className = remaining === 0 && totalAmt > 0
+          ? 'text-emerald-700 font-mono font-extrabold'
+          : 'text-amber-700 font-mono font-bold';
+      }
+    }
+
+    function computeDynamicProjectDepositPoints(prj, depositedAmt) {
+      const amt = Number(depositedAmt) || 0;
+      const unitAmt = Number(prj?.perStudentAmount) || 0;
+      const unitPts = Number(prj?.perStudentPoint) || 0;
+      if (amt <= 0 || unitAmt <= 0 || unitPts <= 0) return 0;
+      return Math.round((amt / unitAmt) * unitPts);
+    }
+
+    function applyApprovedSplitToWalletsAndPoints(txn) {
+      if (!txn) return;
+      const splits = Array.isArray(txn.walletSplits) && txn.walletSplits.length
+        ? txn.walletSplits
+        : [{
+            walletId: (String(txn.accountType || 'Main').toUpperCase() === 'SRB') ? 'SRB' : 'MAIN_BALANCE',
+            walletName: (String(txn.accountType || 'Main').toUpperCase() === 'SRB') ? 'SRB Balance' : 'Main Balance',
+            isMain: String(txn.accountType || 'Main').toUpperCase() !== 'SRB',
+            amount: Number(txn.amount) || 0
+          }];
+
+      const todayStr = (typeof formatDateDdmmyy === 'function')
+        ? formatDateDdmmyy(new Date().toISOString().slice(0, 10))
+        : new Date().toISOString().slice(0, 10);
+
+      let projectsChanged = false;
+      const pointAwardNotes = [];
+
+      splits.forEach(sp => {
+        const spAmt = Number(sp.amount) || 0;
+        if (spAmt <= 0) return;
+
+        // Main balance does NOT add project points; any non-Main project wallet adds points dynamically
+        if (!sp.isMain && sp.walletId && sp.walletId !== 'MAIN_BALANCE') {
+          const pIdx = (nbceProjectsList || []).findIndex(p => p.id === sp.walletId);
+          if (pIdx !== -1) {
+            const prj = nbceProjectsList[pIdx];
+            const earnedPts = computeDynamicProjectDepositPoints(prj, spAmt);
+            prj.availableWallet = (Number(prj.availableWallet) || 0) + spAmt;
+            prj.totalPoints = (Number(prj.totalPoints) || 0) + earnedPts;
+            prj.ledger = Array.isArray(prj.ledger) ? prj.ledger : [];
+            prj.ledger.unshift({
+              date: todayStr,
+              centre: txn.centreCode || 'NBCE0001',
+              type: 'Project Wallet Credit',
+              amount: `₹${spAmt.toLocaleString('en-IN')}`,
+              points: earnedPts > 0 ? `+${earnedPts}` : '+0',
+              cashback: '₹0',
+              note: `Payment Approved (${txn.txnNumber || txn.id}) - ${txn.purpose || 'Deposit'}`
+            });
+            projectsChanged = true;
+            if (earnedPts > 0) {
+              pointAwardNotes.push(`${prj.name}: +${earnedPts} pts`);
+            }
+          }
+        }
+      });
+
+      if (projectsChanged && typeof saveNbceProjectsList === 'function') {
+        saveNbceProjectsList();
+      }
+      return pointAwardNotes;
     }
 
     function submitCentrePaymentRequest(e) {
@@ -12902,9 +13603,47 @@ function toggleCpSubmenu(subId, btnEl) {
 
       if (!bankName || !depositAcName || !txnNumber || amount <= 0) return;
 
+      if (!currentPayRequestSlipData || !currentPayRequestSlipData.dataUrl) {
+        alert('Please upload a valid JPG or PNG payment slip (up to 100 KB)!');
+        document.getElementById('cpPaySlipFile')?.focus();
+        return;
+      }
+
+      const walletSplits = [];
+      document.querySelectorAll('.cp-wallet-amt-input').forEach(inp => {
+        const wAmt = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        if (wAmt > 0) {
+          walletSplits.push({
+            walletId: inp.dataset.walletId,
+            walletName: inp.dataset.walletName,
+            isMain: inp.dataset.isMain === '1',
+            amount: wAmt
+          });
+        }
+      });
+
+      if (!walletSplits.length) {
+        alert('Please select at least one active wallet and enter numeric amount!');
+        return;
+      }
+
+      const splitSum = walletSplits.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+      if (splitSum !== amount) {
+        alert(`Total wallet allocation (₹${splitSum.toLocaleString('en-IN')}) must equal Total Amount (₹${amount.toLocaleString('en-IN')})!`);
+        return;
+      }
+
+      const splitSummaryText = walletSplits.map(s => `${s.walletName}: ₹${Number(s.amount).toLocaleString('en-IN')}`).join(' | ');
+      const mainSplit = walletSplits.find(s => s.isMain);
+      const accountType = mainSplit ? 'Main' : (walletSplits[0]?.walletName || 'Project');
+
       const entry = {
         id: 'TXN_' + Date.now(),
         type: 'Deposit',
+        accountType,
+        walletSplits,
+        splitSummaryText,
+        slip: currentPayRequestSlipData,
         centreCode,
         centreName,
         bankName,
@@ -12913,24 +13652,46 @@ function toggleCpSubmenu(subId, btnEl) {
         txnNumber,
         depositDate,
         amount,
-        purpose,
+        purpose: `${purpose} [${splitSummaryText}]`,
+        rawPurpose: purpose,
         status: 'Pending',
         createdAt: new Date().toISOString()
       };
 
       accountTransactions.unshift(entry);
       saveAccountTransactions();
+      currentPayRequestSlipData = null;
+      if (document.getElementById('cpPaySlipPreviewImg')) {
+        document.getElementById('cpPaySlipPreviewImg').src = '';
+        document.getElementById('cpPaySlipPreviewImg').classList.add('hidden');
+      }
+      if (document.getElementById('cpPaySlipStatusText')) {
+        document.getElementById('cpPaySlipStatusText').textContent = 'No slip selected';
+      }
       e.target.reset();
-      alert(`Payment Request Submitted!\nTxn No: ${txnNumber}\nAmount: ${formatINR(amount)}\nStatus: Pending Admin Approval`);
+      renderPaymentRequestWalletCheckboxes();
+      updateWalletAllocationSummary();
+      alert(`Payment Request Submitted!\nTxn No: ${txnNumber}\nAmount: ${formatINR(amount)}\nBreakdown: ${splitSummaryText}\nSlip: ${entry.slip.name} (${entry.slip.sizeKb} KB)\nStatus: Pending Admin Approval`);
     }
 
     function approveAdminPaymentRequest(txnId) {
-      askAdminConfirm('Are you sure you want to approve this payment request and credit the centre Main Balance?', () => {
+      const targetTxn = (accountTransactions || []).find(t => t.id === txnId);
+      if (!targetTxn) return;
+      askAdminConfirm('Are you sure you want to approve this payment request and credit the selected wallet(s)?', () => {
         accountTransactions = accountTransactions.map(t =>
           t.id === txnId ? { ...t, status: 'Approved', approvedAt: new Date().toISOString() } : t
         );
+        const ptsAdded = applyApprovedSplitToWalletsAndPoints(targetTxn) || [];
         saveAccountTransactions();
+        if (ptsAdded.length) {
+          alert(`Payment Approved & Wallet Credited!\nDynamic Points Added: ${ptsAdded.join(', ')}`);
+        }
       });
+    }
+
+    function deleteAdminPaymentRequest(txnId) {
+      accountTransactions = (accountTransactions || []).filter(t => t.id !== txnId);
+      saveAccountTransactions();
     }
 
     function openAdminEditDepositModal(txnId) {
@@ -13060,6 +13821,11 @@ function toggleCpSubmenu(subId, btnEl) {
       (accountTransactions || []).forEach(t => {
         if (String(t.centreCode || '').trim().toUpperCase() !== codeNorm) return;
         if (t.status !== 'Approved') return;
+        if (t.type === 'Deposit' && Array.isArray(t.walletSplits) && t.walletSplits.length) {
+          const mainSplit = t.walletSplits.find(s => s.isMain || s.walletId === 'MAIN_BALANCE');
+          bal += mainSplit ? (Number(mainSplit.amount) || 0) : 0;
+          return;
+        }
         const accType = String(t.accountType || 'Main').trim().toUpperCase();
         if (accType === 'SRB') return;
         const amt = Number(t.amount) || 0;
@@ -13184,7 +13950,8 @@ function toggleCpSubmenu(subId, btnEl) {
             <td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Pending</span></td>
             <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1">
               <button type="button" onclick="approveAdminPaymentRequest('${t.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold cursor-pointer">Approve</button>
-              <button type="button" onclick="openAdminEditDepositModal('${t.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button type="button" onclick="openAdminEditDepositModal('${t.id}')" title="Edit Request" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button type="button" onclick="deleteAdminPaymentRequest('${t.id}')" title="Delete Request" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded font-bold cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
             </td>
           </tr>
         `).join('') : '<tr><td colspan="9" class="py-4 px-3 text-slate-500 text-center">No pending payment requests.</td></tr>';
@@ -13268,6 +14035,9 @@ function toggleCpSubmenu(subId, btnEl) {
       const srbBalEl = document.getElementById('cpSrbBalanceAmount');
       if (srbBalEl) {
         srbBalEl.textContent = 'Rs. ' + srbBal.toLocaleString('en-IN');
+      }
+      if (typeof renderCentreProjectWallets === 'function') {
+        renderCentreProjectWallets();
       }
 
       const cpStmtBody = document.getElementById('cpAccountStatementTableBody');
@@ -13610,6 +14380,36 @@ function toggleCpSubmenu(subId, btnEl) {
       }).join('');
     }
 
+    function populateAddCourseCategoryDropdown(selectedCategory = '') {
+      const catSel = document.getElementById('ancCategorySelect');
+      if (!catSel) return;
+
+      const list = Array.isArray(courseCategories) ? courseCategories : [];
+      const activeCats = list.filter(c => (c.status || 'Active') === 'Active');
+      const sourceCats = activeCats.length ? activeCats : list;
+
+      const currentVal = selectedCategory || catSel.value || '';
+      const optionNames = sourceCats.map(c => String(c.name || '').trim()).filter(Boolean);
+
+      if (currentVal && !optionNames.includes(currentVal)) {
+        optionNames.unshift(currentVal);
+      }
+
+      if (!optionNames.length) return;
+
+      catSel.innerHTML = optionNames.map(name => {
+        const escaped = escapeProfileAttr(name);
+        return `<option value="${escaped}">${escaped}</option>`;
+      }).join('');
+
+      if (currentVal && optionNames.includes(currentVal)) {
+        catSel.value = currentVal;
+      } else {
+        catSel.selectedIndex = 0;
+      }
+      syncCoursePointsFromCategory();
+    }
+
     function toggleAddNewCourseForm() {
       const ws = document.getElementById('ws-course-course');
       if (ws) {
@@ -13630,6 +14430,7 @@ function toggleCpSubmenu(subId, btnEl) {
         if (submitBtn) submitBtn.textContent = 'Save Course';
         formEl.reset();
       }
+      populateAddCourseCategoryDropdown();
       box.classList.remove('hidden');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -14035,6 +14836,7 @@ function toggleCpSubmenu(subId, btnEl) {
     }
 
     function renderCourseCategoryTable() {
+      populateAddCourseCategoryDropdown();
       const tbody = document.getElementById('courseCategoryTableBody');
       if (!tbody) return;
       tbody.innerHTML = courseCategories.length ? courseCategories.map((c, idx) => {
@@ -14557,6 +15359,7 @@ function toggleCpSubmenu(subId, btnEl) {
         p.classList.add('hidden');
         p.style.display = 'none';
       });
+      syncCentreProjectWalletVisibility(false);
       const panel = document.getElementById('cp-view-head-office-support');
       if (panel) {
         panel.classList.remove('hidden');
