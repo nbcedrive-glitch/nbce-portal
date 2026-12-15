@@ -281,6 +281,7 @@
         </div>
         <div class="flex items-center gap-3 no-print">
           <div id="dashHeaderRightActions" class="flex items-center gap-2">
+            
             <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-print"></i> Print View
             </button>
@@ -478,35 +479,6 @@
                 </div>
               </div>
 
-              <!-- 06. Employee Section -->
-              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-                <button type="button" onclick="toggleAdminAccordion('acc-employee')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
-                  <span class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-users-gear text-indigo-400 w-4 text-center"></i>
-                    <span>Employee</span>
-                  </span>
-                  <i id="icon-acc-employee" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
-                </button>
-                <div id="acc-employee" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
-                  <button type="button" onclick="openAdminWorkspace('employee-add', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-user-plus w-3.5 text-emerald-400"></i> Add New Employee
-                  </button>
-                  <button type="button" onclick="openAdminWorkspace('employee-view', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card w-3.5 text-sky-400"></i> View Employee</span>
-                    <span id="sideCntEmployees" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
-                  </button>
-                  <button type="button" onclick="openAdminWorkspace('employee-performance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-chart-line w-3.5 text-amber-400"></i> Performance
-                  </button>
-                  <button type="button" onclick="openAdminWorkspace('employee-action', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-user-shield w-3.5 text-rose-400"></i> Employee Action
-                  </button>
-                  <button type="button" onclick="openAdminWorkspace('staff-action-status', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-clock-rotate-left w-3.5 text-amber-400"></i> Staff Action Status
-                  </button>
-                </div>
-              </div>
-
               <!-- 08. Project Management Section -->
               <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
                 <button type="button" onclick="toggleAdminAccordion('acc-project-mgmt')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
@@ -543,6 +515,66 @@
                 <i class="fa-solid fa-headset text-amber-400 w-4 text-center"></i>
                 <span>Support</span>
               </button>
+
+              <!-- Print House Section -->
+              <button type="button" onclick="openAdminWorkspace('admin-print-house', this)" class="admin-side-link w-full text-left px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold flex items-center gap-2.5 transition cursor-pointer">
+                <i class="fa-solid fa-print text-brand-gold w-4 text-center"></i>
+                <span>Print House</span>
+              </button>
+
+              <!-- Examination Section -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleAdminAccordion('acc-examination')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-signature text-brand-gold w-4 text-center"></i>
+                    <span>Examination</span>
+                  </span>
+                  <i id="icon-acc-examination" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="acc-examination" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('exam-manage-exam', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-calendar-check w-3.5 text-emerald-400"></i> 01. Manage Exam
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('exam-typing-certificate', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-keyboard w-3.5 text-sky-400"></i> 02. Typing Certificate
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('exam-question-bank', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-circle-question w-3.5 text-amber-400"></i> 03. Question Bank
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('exam-grading-level', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-award w-3.5 text-purple-400"></i> 04. Grading Level
+                  </button>
+                </div>
+              </div>
+
+              <!-- 06. Employee Section -->
+              <div class="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <button type="button" onclick="toggleAdminAccordion('acc-employee')" class="w-full flex items-center justify-between px-3.5 py-3 text-left font-bold text-white hover:bg-white/10 transition cursor-pointer">
+                  <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-users-gear text-indigo-400 w-4 text-center"></i>
+                    <span>Employee</span>
+                  </span>
+                  <i id="icon-acc-employee" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="acc-employee" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('employee-add', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus w-3.5 text-emerald-400"></i> Add New Employee
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-view', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card w-3.5 text-sky-400"></i> View Employee</span>
+                    <span id="sideCntEmployees" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-performance', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-chart-line w-3.5 text-amber-400"></i> Performance
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('employee-action', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-shield w-3.5 text-rose-400"></i> Employee Action
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('staff-action-status', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-clock-rotate-left w-3.5 text-amber-400"></i> Staff Action Status
+                  </button>
+                </div>
+              </div>
 
             </nav>
           </aside>
@@ -1293,8 +1325,97 @@
             </div>
 
             <!-- WORKSPACE 3E: Subject -->
-            <div id="ws-course-subject" class="admin-ws-panel hidden text-sm space-y-2">
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><strong>Core Subjects:</strong> Computer Fundamentals, MS Office, Tally Prime with GST, HTML/CSS/JS, Python Programming, Database Management &amp; Practical Lab.</div>
+            <div id="ws-course-subject" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+
+              <!-- LIST VIEW: Subjects -->
+              <div id="subListViewBox" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                  <div>
+                    <h4 class="font-display font-extrabold text-xl text-slate-900">Subjects</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Reusable subject catalog — link subjects to courses per semester</p>
+                  </div>
+                  <button type="button" onclick="openSubAddForm()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition w-fit">
+                    <i class="fa-solid fa-plus"></i> Add subject
+                  </button>
+                </div>
+
+                <!-- Search & Status Filter Bar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div class="relative flex-1 max-w-xs">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="subSearchInput" type="text" onkeyup="renderAdminSubjectsTable()" placeholder="Search by name or code..." class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                  </div>
+                  <select id="subStatusFilterSelect" onchange="renderAdminSubjectsTable()" class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-orange-400 sm:w-36">
+                    <option value="All">All</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+
+                <!-- Subjects Catalog Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-2xs">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] font-semibold">
+                        <th class="py-3 px-3 w-14">Sl No.</th>
+                        <th class="py-3 px-3">Code <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">Name <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">Details <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3">Created <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3 text-center w-20 no-print">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminSubjectsTableBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- FORM VIEW: Add / Edit Subject -->
+              <div id="subFormViewBox" class="hidden space-y-4">
+                <div>
+                  <button type="button" onclick="closeSubFormView()" class="text-xs font-bold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i> Back to subjects
+                  </button>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+                  <div class="p-5 sm:p-6 border-b border-slate-100">
+                    <h4 id="subFormHeadingTitle" class="font-display font-extrabold text-xl text-slate-900">Add subject</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Reusable subject catalog entry — name, code and syllabus</p>
+                  </div>
+
+                  <form id="subCatalogForm" onsubmit="saveSubCatalogForm(event)" class="p-5 sm:p-6 space-y-4">
+                    <input id="subEditIdInput" type="hidden" value="">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label for="subNameInput" class="block font-bold text-slate-900 mb-1.5">Name</label>
+                        <input id="subNameInput" type="text" required placeholder="Computer Fundamentals" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+                      <div>
+                        <label for="subCodeInput" class="block font-bold text-slate-900 mb-1.5">Code</label>
+                        <input id="subCodeInput" type="text" required placeholder="SUB101" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono uppercase text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="subDetailsInput" class="block font-bold text-slate-900 mb-1.5">Details / syllabus</label>
+                      <textarea id="subDetailsInput" rows="4" placeholder="What this subject covers — shared across every course it's linked to" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:ring-2 focus:ring-orange-400"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+                      <button type="button" onclick="closeSubFormView()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs cursor-pointer">
+                        Cancel
+                      </button>
+                      <button type="submit" id="subFormSubmitBtn" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm cursor-pointer">
+                        Create subject
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
             </div>
 
             <!-- WORKSPACE 3F: Types -->
@@ -2306,6 +2427,357 @@
                     </tr>
                   </thead>
                   <tbody id="adminSupportBoardTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE: PRINT HOUSE -->
+            <div id="ws-admin-print-house" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-brand-950 text-white border border-slate-800">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">ADMIN PRINT DESK</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">Print House</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">Select a sheet template to preview and print directly.</p>
+                </div>
+                <button type="button" onclick="printHouseSheet('printHousePreviewArea')" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-2 w-fit">
+                  <i class="fa-solid fa-print"></i> Print Selected Sheet
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <p class="font-bold text-sm text-brand-950">Student Hall Ticket</p>
+                    <p class="text-slate-500 mt-0.5">Exam admit / hall ticket sheet</p>
+                  </div>
+                  <button type="button" onclick="loadPrintHouseTemplate('hall-ticket')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                    Load
+                  </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <p class="font-bold text-sm text-brand-950">Centre Authorization</p>
+                    <p class="text-slate-500 mt-0.5">Study centre certificate print</p>
+                  </div>
+                  <button type="button" onclick="loadPrintHouseTemplate('authorization')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                    Load
+                  </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <p class="font-bold text-sm text-brand-950">Account Statement</p>
+                    <p class="text-slate-500 mt-0.5">Ledger &amp; fee report print</p>
+                  </div>
+                  <button type="button" onclick="loadPrintHouseTemplate('statement')" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                    Load
+                  </button>
+                </div>
+              </div>
+
+              <div id="printHousePreviewArea" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 bg-white text-slate-900 space-y-2">
+                <p class="font-display font-bold text-base text-brand-950">National Board Of Computer Education — Print House Preview</p>
+                <p class="text-xs text-slate-600">Click <strong>Load</strong> on any sheet above to preview, then click <strong>Print Selected Sheet</strong>.</p>
+              </div>
+            </div>
+
+            <!-- WORKSPACE: 01. MANAGE EXAM -->
+            <div id="ws-exam-manage-exam" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="p-4 rounded-2xl bg-brand-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">EXAMINATION</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">01. Manage Exam</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">Create and manage exam schedules, exam codes, and exam status.</p>
+                </div>
+                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-950 px-3 py-1 rounded-full w-fit">Exam Controller</span>
+              </div>
+
+              <form onsubmit="addAdminExamSchedule(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Exam Name *</label>
+                  <input id="admExamNameInput" type="text" required placeholder="e.g. ADCA Final Theory Exam" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Course *</label>
+                  <input id="admExamCourseInput" type="text" required placeholder="e.g. ADCA (1 Year)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Exam Date *</label>
+                  <input id="admExamDateInput" type="date" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold py-2 px-4 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Exam
+                </button>
+              </form>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Sl No.</th>
+                      <th class="py-3 px-3">Exam Name</th>
+                      <th class="py-3 px-3">Course</th>
+                      <th class="py-3 px-3">Exam Date</th>
+                      <th class="py-3 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminManageExamTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE: 02. TYPING CERTIFICATE -->
+            <div id="ws-exam-typing-certificate" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="p-4 rounded-2xl bg-brand-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">EXAMINATION</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">02. Typing Certificate</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">Issue and manage typing speed (WPM) &amp; accuracy certificates.</p>
+                </div>
+                <span class="text-[11px] font-bold bg-sky-100 text-sky-950 px-3 py-1 rounded-full w-fit">Typing Desk</span>
+              </div>
+
+              <form onsubmit="addAdminTypingCertificate(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Student Name / Reg No *</label>
+                  <input id="admTypingStudentInput" type="text" required placeholder="e.g. Arijit Sen (NBCE2026101)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Speed (WPM) *</label>
+                  <input id="admTypingWpmInput" type="number" min="1" required placeholder="e.g. 42" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Accuracy (%) *</label>
+                  <input id="admTypingAccInput" type="number" min="1" max="100" required placeholder="e.g. 96" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold py-2 px-4 rounded-lg cursor-pointer">
+                  <i class="fa-solid fa-certificate mr-1"></i> Issue Cert
+                </button>
+              </form>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Sl No.</th>
+                      <th class="py-3 px-3">Student</th>
+                      <th class="py-3 px-3">Speed (WPM)</th>
+                      <th class="py-3 px-3">Accuracy</th>
+                      <th class="py-3 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTypingCertTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE: 03. QUESTION BANK -->
+            <!-- WORKSPACE: 03. QUESTION BANK -->
+            <div id="ws-exam-question-bank" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+
+              <!-- LIST VIEW: Question Bank -->
+              <div id="qbListViewBox" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                  <div>
+                    <h4 class="font-display font-extrabold text-xl text-slate-900">Question Bank</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Subject-wise MCQ bank: add manually or import CSV</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span id="qbTotalCountBadge" class="text-xs font-bold text-slate-700 mr-1">Total: 0</span>
+                    <input id="qbCsvFileInput" type="file" accept=".csv,text/csv" onchange="handleQbCsvImport(this)" class="hidden">
+                    <button type="button" onclick="document.getElementById('qbCsvFileInput').click()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-2xs transition">
+                      <i class="fa-solid fa-arrow-up-from-bracket text-slate-600"></i> CSV import
+                    </button>
+                    <button type="button" onclick="openQbAddQuestionForm()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition">
+                      <i class="fa-solid fa-plus"></i> Add question
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Search & Subject Filter Row -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div class="relative flex-1 max-w-sm">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="qbSearchInput" type="text" onkeyup="renderAdminQuestionBankTable()" placeholder="Search questions..." class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                  </div>
+                  <select id="qbSubjectFilterSelect" onchange="renderAdminQuestionBankTable()" class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-orange-400 sm:w-56">
+                    <option value="ALL">All subjects</option>
+                  </select>
+                </div>
+
+                <!-- MCQ Question Bank Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-2xs">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] font-semibold">
+                        <th class="py-3 px-3 w-14">Sl No.</th>
+                        <th class="py-3 px-3">Subject <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">Question <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3 text-center w-20">Correct <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">A1 <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">A2 <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">A3 <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">A4 <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3 text-center w-20 no-print">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminQuestionBankTableBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- FORM VIEW: New Question + Live Preview -->
+              <div id="qbFormViewBox" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                  <button type="button" onclick="closeQbFormView()" class="text-xs font-bold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i> Back to question bank
+                  </button>
+                  <span id="qbFormFeedbackMsg" class="text-xs font-bold text-emerald-700"></span>
+                </div>
+
+                <div>
+                  <h4 id="qbFormHeadingTitle" class="font-display font-extrabold text-xl text-slate-900">New question</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">Create a subject-wise single-answer MCQ for the exam bank.</p>
+                </div>
+
+                <form id="qbNewQuestionForm" onsubmit="saveQbQuestionForm(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                  <input id="qbEditIdInput" type="hidden" value="">
+
+                  <!-- Left 8 Cols: Subject, Question, Options A/B/C/D -->
+                  <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-2xs">
+                    <div>
+                      <label for="qbSubjectInput" class="block font-bold text-slate-900 mb-1.5">Subject</label>
+                      <input id="qbSubjectInput" list="qbSubjectSuggestionsList" type="text" required oninput="updateQbLivePreview()" placeholder="Select or type subject (e.g. Computer Fundamentals)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 outline-none focus:ring-2 focus:ring-orange-400">
+                      <datalist id="qbSubjectSuggestionsList">
+                        <option value="Computer Fundamentals"></option>
+                        <option value="Computer Network"></option>
+                        <option value="Test New Subject"></option>
+                        <option value="ONLINE30S10 - AI Plugins for Business, Finance & Data Analysis"></option>
+                      </datalist>
+                    </div>
+
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <label for="qbQuestionTextInput" class="font-bold text-slate-900">Question</label>
+                        <span id="qbQuestionCharCount" class="text-[11px] font-mono text-slate-400">0 chars</span>
+                      </div>
+                      <textarea id="qbQuestionTextInput" rows="4" required oninput="updateQbLivePreview()" placeholder="Type the question exactly as it should appear in the exam" class="w-full px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-slate-800"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <!-- Option A -->
+                      <div id="qbOptCardA" onclick="selectQbCorrectOption('A')" class="p-3.5 rounded-xl border-2 border-orange-400 bg-orange-50/50 space-y-2 cursor-pointer transition">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-slate-900 text-xs">Option A</span>
+                          <span id="qbCorrectTagA" class="text-[11px] font-bold text-orange-600 inline-flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check"></i> Correct
+                          </span>
+                        </div>
+                        <input id="qbOptInputA" type="text" required onclick="event.stopPropagation(); selectQbCorrectOption('A')" oninput="updateQbLivePreview()" placeholder="Enter option a" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+
+                      <!-- Option B -->
+                      <div id="qbOptCardB" onclick="selectQbCorrectOption('B')" class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 cursor-pointer transition">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-slate-900 text-xs">Option B</span>
+                          <span id="qbCorrectTagB" class="text-[11px] font-semibold text-slate-500 inline-flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded-full border border-slate-400 inline-block"></span> B
+                          </span>
+                        </div>
+                        <input id="qbOptInputB" type="text" required onclick="event.stopPropagation(); selectQbCorrectOption('B')" oninput="updateQbLivePreview()" placeholder="Enter option b" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+
+                      <!-- Option C -->
+                      <div id="qbOptCardC" onclick="selectQbCorrectOption('C')" class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 cursor-pointer transition">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-slate-900 text-xs">Option C</span>
+                          <span id="qbCorrectTagC" class="text-[11px] font-semibold text-slate-500 inline-flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded-full border border-slate-400 inline-block"></span> C
+                          </span>
+                        </div>
+                        <input id="qbOptInputC" type="text" required onclick="event.stopPropagation(); selectQbCorrectOption('C')" oninput="updateQbLivePreview()" placeholder="Enter option c" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+
+                      <!-- Option D -->
+                      <div id="qbOptCardD" onclick="selectQbCorrectOption('D')" class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 cursor-pointer transition">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-slate-900 text-xs">Option D</span>
+                          <span id="qbCorrectTagD" class="text-[11px] font-semibold text-slate-500 inline-flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded-full border border-slate-400 inline-block"></span> D
+                          </span>
+                        </div>
+                        <input id="qbOptInputD" type="text" required onclick="event.stopPropagation(); selectQbCorrectOption('D')" oninput="updateQbLivePreview()" placeholder="Enter option d" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-400">
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                      <button type="button" onclick="closeQbFormView()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">
+                        Cancel
+                      </button>
+                      <button type="submit" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm cursor-pointer">
+                        Save Question
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Right 4 Cols: Live Preview Card -->
+                  <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5 shadow-2xs">
+                    <div>
+                      <h5 class="font-display font-bold text-sm text-slate-900">Preview</h5>
+                      <p id="qbPreviewSubjectText" class="text-[11px] text-slate-500 mt-0.5">Select a subject</p>
+                    </div>
+
+                    <p id="qbPreviewQuestionText" class="text-xs font-bold text-slate-900 leading-relaxed">
+                      Question preview will appear here.
+                    </p>
+
+                    <div class="space-y-2 text-xs">
+                      <div id="qbPreviewRowA" class="px-3.5 py-2.5 rounded-xl border border-orange-400 bg-orange-50/60 text-orange-700 font-semibold">
+                        A. <span id="qbPreviewOptA">Option A</span>
+                      </div>
+                      <div id="qbPreviewRowB" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700">
+                        B. <span id="qbPreviewOptB">Option B</span>
+                      </div>
+                      <div id="qbPreviewRowC" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700">
+                        C. <span id="qbPreviewOptC">Option C</span>
+                      </div>
+                      <div id="qbPreviewRowD" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700">
+                        D. <span id="qbPreviewOptD">Option D</span>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+
+            <!-- WORKSPACE: 04. GRADING LEVEL -->
+            <div id="ws-exam-grading-level" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="p-4 rounded-2xl bg-brand-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">EXAMINATION</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">04. Grading Level</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">Define percentage slabs and grade points for student results.</p>
+                </div>
+                <span class="text-[11px] font-bold bg-purple-100 text-purple-950 px-3 py-1 rounded-full w-fit">Grading Rules</span>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">Grade</th>
+                      <th class="py-3 px-3">Percentage Range</th>
+                      <th class="py-3 px-3">Remark / Level</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-2.5 px-3 font-bold text-emerald-700">A+</td><td class="py-2.5 px-3 font-mono">85% – 100%</td><td class="py-2.5 px-3">Distinction / Outstanding</td></tr>
+                    <tr><td class="py-2.5 px-3 font-bold text-brand-900">A</td><td class="py-2.5 px-3 font-mono">70% – 84%</td><td class="py-2.5 px-3">First Class with Honours</td></tr>
+                    <tr><td class="py-2.5 px-3 font-bold text-sky-700">B</td><td class="py-2.5 px-3 font-mono">55% – 69%</td><td class="py-2.5 px-3">Second Class / Good</td></tr>
+                    <tr><td class="py-2.5 px-3 font-bold text-amber-700">C</td><td class="py-2.5 px-3 font-mono">40% – 54%</td><td class="py-2.5 px-3">Pass</td></tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -7125,7 +7597,12 @@ Password: ${pwVal}`;
       'employee-performance': ['Employee', 'Performance'],
       'employee-action': ['Employee', 'Employee Action'],
       'staff-action-status': ['Employee', 'Staff Action Status'],
-      'admin-support': ['Support', 'NBCE MESSAGE BOARD']
+      'admin-support': ['Support', 'NBCE MESSAGE BOARD'],
+      'admin-print-house': ['Print House', 'Print House'],
+      'exam-manage-exam': ['Examination', '01. Manage Exam'],
+      'exam-typing-certificate': ['Examination', '02. Typing Certificate'],
+      'exam-question-bank': ['Examination', '03. Question Bank'],
+      'exam-grading-level': ['Examination', '04. Grading Level']
     };
 
     function toggleAdminAccordion(accId) {
@@ -16857,6 +17334,506 @@ Head Office Solution: ${t.replyText}`;
 
     renderEmployeePermissionMatrix();
     updateEmployeeBadgeCount();
+
+    function loadPrintHouseTemplate(type) {
+      const box = document.getElementById('printHousePreviewArea');
+      if (!box) return;
+
+      const templates = {
+        'hall-ticket': `
+          <div class="border-b pb-3 mb-3 flex justify-between items-center">
+            <div>
+              <h5 class="font-display font-extrabold text-lg text-brand-950">EXAMINATION HALL TICKET</h5>
+              <p class="text-xs text-slate-600">National Board Of Computer Education (NBCE India)</p>
+            </div>
+            <span class="text-xs font-mono font-bold bg-slate-100 px-3 py-1 rounded">SESSION 2026–27</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <p><strong>Registration No:</strong> NBCE2026101</p>
+            <p><strong>Centre Code:</strong> NBCE-WB-042</p>
+            <p><strong>Candidate Name:</strong> Arijit Sen</p>
+            <p><strong>Course:</strong> ADCA (1 Year Diploma)</p>
+          </div>
+        `,
+        'authorization': `
+          <div class="border-b pb-3 mb-3 flex justify-between items-center">
+            <div>
+              <h5 class="font-display font-extrabold text-lg text-brand-950">STUDY CENTRE AUTHORIZATION</h5>
+              <p class="text-xs text-slate-600">ISO 9001:2015 Certified Autonomous Organization</p>
+            </div>
+            <span class="text-xs font-mono font-bold bg-amber-100 text-amber-950 px-3 py-1 rounded">AUTHORIZED</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            This is to certify that the affiliated study centre is authorized by NBCE to conduct approved IT &amp; vocational computer training courses.
+          </p>
+        `,
+        'statement': `
+          <div class="border-b pb-3 mb-3 flex justify-between items-center">
+            <div>
+              <h5 class="font-display font-extrabold text-lg text-brand-950">ACCOUNT &amp; PRINT SUMMARY</h5>
+              <p class="text-xs text-slate-600">NBCE Head Office Accounts Desk</p>
+            </div>
+            <span class="text-xs font-mono font-bold bg-emerald-100 text-emerald-900 px-3 py-1 rounded">VERIFIED</span>
+          </div>
+          <p class="text-xs text-slate-700">
+            Generated from Admin Print House for official record and printing.
+          </p>
+        `
+      };
+
+      box.innerHTML = templates[type] || templates['hall-ticket'];
+    }
+
+    function printHouseSheet(elementId) {
+      const target = document.getElementById(elementId);
+      if (!target) {
+        window.print();
+        return;
+      }
+      const printWindow = window.open('', '_blank', 'width=850,height=650');
+      if (!printWindow) {
+        window.print();
+        return;
+      }
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>NBCE Print House</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
+              h5 { margin: 0 0 6px 0; font-size: 18px; }
+              p { margin: 4px 0; font-size: 13px; }
+            </style>
+          </head>
+          <body>${target.innerHTML}</body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 200);
+    }
+
+    let adminExamSchedules = safeParseStorage('nbce_admin_exam_schedules', [
+      { name: 'ADCA Semester I Exam', course: 'ADCA (1 Year)', date: '2026-12-20', status: 'Scheduled' }
+    ]);
+    let adminTypingCertificates = safeParseStorage('nbce_admin_typing_certs', [
+      { student: 'Arijit Sen (NBCE2026101)', wpm: '45 WPM', accuracy: '97%', status: 'Issued' }
+    ]);
+    let qbSelectedCorrectOption = 'A';
+    let adminQuestionBankList = safeParseStorage('nbce_admin_question_bank_mcq', [
+      {
+        id: 'QB-1',
+        subject: 'Computer Fundamentals',
+        question: 'Which component executes instructions in a computer?',
+        correct: 'A',
+        a1: 'CPU',
+        a2: 'Display screen',
+        a3: 'Keyboard',
+        a4: 'Printer'
+      },
+      {
+        id: 'QB-2',
+        subject: 'Test New Subject',
+        question: 'Which tag is used to create a hyperlink in HTML?',
+        correct: 'A',
+        a1: '<a>',
+        a2: '<link>',
+        a3: '<href>',
+        a4: '<url>'
+      },
+      {
+        id: 'QB-3',
+        subject: 'Computer Network',
+        question: 'Which network device forwards data packets between networks?',
+        correct: 'A',
+        a1: 'Router',
+        a2: 'Monitor',
+        a3: 'Keyboard',
+        a4: 'Scanner'
+      }
+    ]);
+
+    function persistQuestionBank() {
+      localStorage.setItem('nbce_admin_question_bank_mcq', JSON.stringify(adminQuestionBankList));
+    }
+
+    function populateQbSubjectFilter() {
+      const sel = document.getElementById('qbSubjectFilterSelect');
+      const dl = document.getElementById('qbSubjectSuggestionsList');
+      const subjects = Array.from(new Set(adminQuestionBankList.map(q => (q.subject || '').trim()).filter(Boolean)));
+      if (sel) {
+        const currentVal = sel.value || 'ALL';
+        sel.innerHTML = `<option value="ALL">All subjects</option>` + subjects.map(s => `<option value="${escapeProfileAttr(s)}">${escapeProfileAttr(s)}</option>`).join('');
+        sel.value = subjects.includes(currentVal) ? currentVal : 'ALL';
+      }
+      if (dl) {
+        dl.innerHTML = subjects.map(s => `<option value="${escapeProfileAttr(s)}"></option>`).join('');
+      }
+    }
+
+    function renderAdminQuestionBankTable() {
+      populateQbSubjectFilter();
+      const tbody = document.getElementById('adminQuestionBankTableBody');
+      const badge = document.getElementById('qbTotalCountBadge');
+      if (!tbody) return;
+
+      const qSearch = (document.getElementById('qbSearchInput')?.value || '').trim().toLowerCase();
+      const qSub = document.getElementById('qbSubjectFilterSelect')?.value || 'ALL';
+
+      const filtered = adminQuestionBankList.filter(item => {
+        const matchSub = qSub === 'ALL' || (item.subject || '').trim() === qSub;
+        const blob = `${item.subject || ''} ${item.question || ''} ${item.correct || ''} ${item.a1 || ''} ${item.a2 || ''} ${item.a3 || ''} ${item.a4 || ''}`.toLowerCase();
+        const matchText = !qSearch || blob.includes(qSearch);
+        return matchSub && matchText;
+      });
+
+      if (badge) {
+        badge.textContent = `Total: ${filtered.length}`;
+      }
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-5 px-3 text-center text-slate-500 text-xs">No MCQ questions found. Click <strong>+ Add question</strong> or <strong>CSV import</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => `
+        <tr class="text-xs hover:bg-slate-50/70">
+          <td class="py-3 px-3 font-mono text-slate-600">${idx + 1}</td>
+          <td class="py-3 px-3 text-slate-700 font-medium max-w-[140px] truncate" title="${escapeProfileAttr(item.subject)}">${escapeProfileAttr(item.subject)}</td>
+          <td class="py-3 px-3 text-slate-800 font-medium max-w-[180px] truncate" title="${escapeProfileAttr(item.question)}">${escapeProfileAttr(item.question)}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 border border-slate-200 font-bold text-slate-800 text-[11px]">${escapeProfileAttr(item.correct || 'A')}</span>
+          </td>
+          <td class="py-3 px-3 text-slate-700 max-w-[130px] truncate" title="${escapeProfileAttr(item.a1)}">${escapeProfileAttr(item.a1)}</td>
+          <td class="py-3 px-3 text-slate-700 max-w-[130px] truncate" title="${escapeProfileAttr(item.a2)}">${escapeProfileAttr(item.a2)}</td>
+          <td class="py-3 px-3 text-slate-700 max-w-[130px] truncate" title="${escapeProfileAttr(item.a3)}">${escapeProfileAttr(item.a3)}</td>
+          <td class="py-3 px-3 text-slate-700 max-w-[130px] truncate" title="${escapeProfileAttr(item.a4)}">${escapeProfileAttr(item.a4)}</td>
+          <td class="py-3 px-3 text-center no-print whitespace-nowrap">
+            <button type="button" onclick="editQbQuestionById('${escapeProfileAttr(item.id)}')" title="Edit" class="text-slate-600 hover:text-brand-900 p-1 cursor-pointer">
+              <i class="fa-regular fa-pen-to-square"></i>
+            </button>
+            <button type="button" onclick="deleteQbQuestionById('${escapeProfileAttr(item.id)}')" title="Delete" class="text-rose-500 hover:text-rose-700 p-1 ml-1 cursor-pointer">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openQbAddQuestionForm() {
+      document.getElementById('qbListViewBox')?.classList.add('hidden');
+      document.getElementById('qbFormViewBox')?.classList.remove('hidden');
+      document.getElementById('qbFormHeadingTitle').textContent = 'New question';
+      document.getElementById('qbEditIdInput').value = '';
+      document.getElementById('qbNewQuestionForm')?.reset();
+      selectQbCorrectOption('A');
+      updateQbLivePreview();
+    }
+
+    function closeQbFormView() {
+      document.getElementById('qbFormViewBox')?.classList.add('hidden');
+      document.getElementById('qbListViewBox')?.classList.remove('hidden');
+      renderAdminQuestionBankTable();
+    }
+
+    function selectQbCorrectOption(letter) {
+      qbSelectedCorrectOption = ['A', 'B', 'C', 'D'].includes(letter) ? letter : 'A';
+      ['A', 'B', 'C', 'D'].forEach(opt => {
+        const card = document.getElementById(`qbOptCard${opt}`);
+        const tag = document.getElementById(`qbCorrectTag${opt}`);
+        const isSel = opt === qbSelectedCorrectOption;
+        if (card) {
+          card.className = isSel
+            ? 'p-3.5 rounded-xl border-2 border-orange-400 bg-orange-50/50 space-y-2 cursor-pointer transition'
+            : 'p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 cursor-pointer transition';
+        }
+        if (tag) {
+          tag.className = isSel
+            ? 'text-[11px] font-bold text-orange-600 inline-flex items-center gap-1'
+            : 'text-[11px] font-semibold text-slate-500 inline-flex items-center gap-1.5';
+          tag.innerHTML = isSel
+            ? '<i class="fa-solid fa-circle-check"></i> Correct'
+            : `<span class="w-3.5 h-3.5 rounded-full border border-slate-400 inline-block"></span> ${opt}`;
+        }
+      });
+      updateQbLivePreview();
+    }
+
+    function updateQbLivePreview() {
+      const subj = (document.getElementById('qbSubjectInput')?.value || '').trim();
+      const qText = (document.getElementById('qbQuestionTextInput')?.value || '').trim();
+      const a1 = (document.getElementById('qbOptInputA')?.value || '').trim();
+      const a2 = (document.getElementById('qbOptInputB')?.value || '').trim();
+      const a3 = (document.getElementById('qbOptInputC')?.value || '').trim();
+      const a4 = (document.getElementById('qbOptInputD')?.value || '').trim();
+
+      const charEl = document.getElementById('qbQuestionCharCount');
+      if (charEl) charEl.textContent = `${qText.length} chars`;
+
+      const prevSub = document.getElementById('qbPreviewSubjectText');
+      if (prevSub) prevSub.textContent = subj || 'Select a subject';
+
+      const prevQ = document.getElementById('qbPreviewQuestionText');
+      if (prevQ) prevQ.textContent = qText || 'Question preview will appear here.';
+
+      const mapOpts = { A: a1 || 'Option A', B: a2 || 'Option B', C: a3 || 'Option C', D: a4 || 'Option D' };
+      ['A', 'B', 'C', 'D'].forEach(opt => {
+        const spanEl = document.getElementById(`qbPreviewOpt${opt}`);
+        const rowEl = document.getElementById(`qbPreviewRow${opt}`);
+        if (spanEl) spanEl.textContent = mapOpts[opt];
+        if (rowEl) {
+          const isSel = opt === qbSelectedCorrectOption;
+          rowEl.className = isSel
+            ? 'px-3.5 py-2.5 rounded-xl border border-orange-400 bg-orange-50/60 text-orange-700 font-semibold'
+            : 'px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700';
+        }
+      });
+    }
+
+    function saveQbQuestionForm(e) {
+      e.preventDefault();
+      const editId = (document.getElementById('qbEditIdInput')?.value || '').trim();
+      const subject = (document.getElementById('qbSubjectInput')?.value || '').trim();
+      const question = (document.getElementById('qbQuestionTextInput')?.value || '').trim();
+      const a1 = (document.getElementById('qbOptInputA')?.value || '').trim();
+      const a2 = (document.getElementById('qbOptInputB')?.value || '').trim();
+      const a3 = (document.getElementById('qbOptInputC')?.value || '').trim();
+      const a4 = (document.getElementById('qbOptInputD')?.value || '').trim();
+      if (!subject || !question || !a1 || !a2 || !a3 || !a4) return;
+
+      if (editId) {
+        const idx = adminQuestionBankList.findIndex(x => String(x.id) === editId);
+        if (idx !== -1) {
+          adminQuestionBankList[idx] = { ...adminQuestionBankList[idx], subject, question, correct: qbSelectedCorrectOption, a1, a2, a3, a4 };
+        }
+      } else {
+        adminQuestionBankList.unshift({
+          id: 'QB-' + Date.now(),
+          subject,
+          question,
+          correct: qbSelectedCorrectOption,
+          a1,
+          a2,
+          a3,
+          a4
+        });
+      }
+
+      persistQuestionBank();
+      closeQbFormView();
+    }
+
+    function editQbQuestionById(qId) {
+      const found = adminQuestionBankList.find(x => String(x.id) === String(qId));
+      if (!found) return;
+      openQbAddQuestionForm();
+      document.getElementById('qbFormHeadingTitle').textContent = 'Edit question';
+      document.getElementById('qbEditIdInput').value = found.id;
+      document.getElementById('qbSubjectInput').value = found.subject || '';
+      document.getElementById('qbQuestionTextInput').value = found.question || '';
+      document.getElementById('qbOptInputA').value = found.a1 || '';
+      document.getElementById('qbOptInputB').value = found.a2 || '';
+      document.getElementById('qbOptInputC').value = found.a3 || '';
+      document.getElementById('qbOptInputD').value = found.a4 || '';
+      selectQbCorrectOption(found.correct || 'A');
+      updateQbLivePreview();
+    }
+
+    async function deleteQbQuestionById(qId) {
+      const ok = await askAdminConfirm('Are you sure you want to delete this question?');
+      if (!ok) return;
+      adminQuestionBankList = adminQuestionBankList.filter(x => String(x.id) !== String(qId));
+      persistQuestionBank();
+      renderAdminQuestionBankTable();
+    }
+
+    function handleQbCsvImport(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = String(evt.target?.result || '');
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let addedCount = 0;
+        lines.forEach((line, idx) => {
+          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          if (idx === 0 && cols[0]?.toLowerCase() === 'subject') return;
+          if (cols.length >= 6) {
+            const corrRaw = (cols[2] || 'A').toUpperCase();
+            const corr = ['A', 'B', 'C', 'D'].includes(corrRaw) ? corrRaw : 'A';
+            adminQuestionBankList.unshift({
+              id: 'QB-CSV-' + Date.now() + '-' + idx,
+              subject: cols[0],
+              question: cols[1],
+              correct: corr,
+              a1: cols[3],
+              a2: cols[4],
+              a3: cols[5],
+              a4: cols[6] || ''
+            });
+            addedCount++;
+          }
+        });
+        if (addedCount > 0) {
+          persistQuestionBank();
+          renderAdminQuestionBankTable();
+        }
+        inputEl.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdminManageExamTable();
+      renderAdminTypingCertTable();
+      renderAdminQuestionBankTable();
+    });
+
+    let adminSubjectsCatalog = safeParseStorage('nbce_admin_subjects_catalog', [
+      { id: 'SUB-1', code: 'ONLINE30S10', name: 'AI Plugins for Business, Finance & Data Analysis', details: '—', status: 'Active', created: '22 Oct 2026' },
+      { id: 'SUB-2', code: 'ONLINE01S13', name: 'Analytics - Use YouTube Analytics To Grow', details: '—', status: 'Active', created: '22 Oct 2026' },
+      { id: 'SUB-3', code: 'ONLINE30S01', name: 'Artificial Intelligence (AI) Fundamentals', details: '—', status: 'Active', created: '22 Oct 2026' },
+      { id: 'SUB-4', code: 'ONLINE05S02', name: 'BASIC OPERATIONS (No Formula)', details: '—', status: 'Active', created: '22 Oct 2026' },
+      { id: 'SUB-5', code: 'ONLINE05S05', name: 'BIG FRIENDS FORMULA (Positive)', details: '—', status: 'Active', created: '22 Oct 2026' },
+      { id: 'SUB-6', code: 'ONLINE05S06', name: 'BIG FRIENDS FORMULA (Positive) Part 2', details: '—', status: 'Active', created: '22 Oct 2026' }
+    ]);
+
+    function persistSubjectsCatalog() {
+      localStorage.setItem('nbce_admin_subjects_catalog', JSON.stringify(adminSubjectsCatalog));
+    }
+
+    function renderAdminSubjectsTable() {
+      const tbody = document.getElementById('adminSubjectsTableBody');
+      if (!tbody) return;
+
+      const searchQ = (document.getElementById('subSearchInput')?.value || '').trim().toLowerCase();
+      const statusQ = document.getElementById('subStatusFilterSelect')?.value || 'All';
+
+      const filtered = adminSubjectsCatalog.filter(item => {
+        const matchStatus = statusQ === 'All' || (item.status || 'Active') === statusQ;
+        const blob = `${item.code || ''} ${item.name || ''} ${item.details || ''} ${item.created || ''}`.toLowerCase();
+        const matchSearch = !searchQ || blob.includes(searchQ);
+        return matchStatus && matchSearch;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-5 px-3 text-center text-slate-500 text-xs">No subjects found. Click <strong>+ Add subject</strong> to create one.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const isActive = (item.status || 'Active') === 'Active';
+        const statusBadge = isActive
+          ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Active</span>`
+          : `<span class="bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Inactive</span>`;
+
+        return `
+          <tr class="text-xs hover:bg-slate-50/70">
+            <td class="py-3.5 px-3 font-mono text-slate-600">${idx + 1}</td>
+            <td class="py-3.5 px-3 font-mono font-bold text-orange-600">${escapeProfileAttr(item.code)}</td>
+            <td class="py-3.5 px-3 font-semibold text-slate-900">${escapeProfileAttr(item.name)}</td>
+            <td class="py-3.5 px-3 text-slate-500 max-w-xs truncate" title="${escapeProfileAttr(item.details || '—')}">${escapeProfileAttr(item.details || '—')}</td>
+            <td class="py-3.5 px-3">${statusBadge}</td>
+            <td class="py-3.5 px-3 text-slate-600 whitespace-nowrap">${escapeProfileAttr(item.created || '22 Oct 2026')}</td>
+            <td class="py-3.5 px-3 text-center no-print whitespace-nowrap">
+              <button type="button" onclick="editSubjectById('${escapeProfileAttr(item.id)}')" title="Edit" class="text-slate-600 hover:text-brand-900 p-1 cursor-pointer">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+              <button type="button" onclick="deleteSubjectById('${escapeProfileAttr(item.id)}')" title="Delete" class="text-rose-500 hover:text-rose-700 p-1 ml-1 cursor-pointer">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openSubAddForm() {
+      document.getElementById('subListViewBox')?.classList.add('hidden');
+      document.getElementById('subFormViewBox')?.classList.remove('hidden');
+      document.getElementById('subFormHeadingTitle').textContent = 'Add subject';
+      document.getElementById('subFormSubmitBtn').textContent = 'Create subject';
+      document.getElementById('subEditIdInput').value = '';
+      document.getElementById('subCatalogForm')?.reset();
+    }
+
+    function closeSubFormView() {
+      document.getElementById('subFormViewBox')?.classList.add('hidden');
+      document.getElementById('subListViewBox')?.classList.remove('hidden');
+      renderAdminSubjectsTable();
+    }
+
+    function saveSubCatalogForm(e) {
+      e.preventDefault();
+      const editId = (document.getElementById('subEditIdInput')?.value || '').trim();
+      const name = (document.getElementById('subNameInput')?.value || '').trim();
+      const code = (document.getElementById('subCodeInput')?.value || '').trim().toUpperCase();
+      const detailsRaw = (document.getElementById('subDetailsInput')?.value || '').trim();
+      const details = detailsRaw || '—';
+      if (!name || !code) return;
+
+      if (editId) {
+        const idx = adminSubjectsCatalog.findIndex(x => String(x.id) === editId);
+        if (idx !== -1) {
+          adminSubjectsCatalog[idx] = { ...adminSubjectsCatalog[idx], name, code, details };
+        }
+      } else {
+        const nowStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        adminSubjectsCatalog.unshift({
+          id: 'SUB-' + Date.now(),
+          code,
+          name,
+          details,
+          status: 'Active',
+          created: nowStr
+        });
+      }
+
+      persistSubjectsCatalog();
+      closeSubFormView();
+    }
+
+    function editSubjectById(subId) {
+      const found = adminSubjectsCatalog.find(x => String(x.id) === String(subId));
+      if (!found) return;
+      openSubAddForm();
+      document.getElementById('subFormHeadingTitle').textContent = 'Edit subject';
+      document.getElementById('subFormSubmitBtn').textContent = 'Update subject';
+      document.getElementById('subEditIdInput').value = found.id;
+      document.getElementById('subNameInput').value = found.name || '';
+      document.getElementById('subCodeInput').value = found.code || '';
+      document.getElementById('subDetailsInput').value = found.details === '—' ? '' : (found.details || '');
+    }
+
+    async function deleteSubjectById(subId) {
+      const ok = await askAdminConfirm('Are you sure you want to delete this subject?');
+      if (!ok) return;
+      adminSubjectsCatalog = adminSubjectsCatalog.filter(x => String(x.id) !== String(subId));
+      persistSubjectsCatalog();
+      renderAdminSubjectsTable();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdminSubjectsTable();
+    });
+
+    function downloadPortalHtmlFile() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nbce-portal-latest.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 </script>
 </body>
 </html>
