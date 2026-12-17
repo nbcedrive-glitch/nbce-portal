@@ -455,8 +455,12 @@
                   <i id="icon-acc-account" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
                 </button>
                 <div id="acc-account" class="hidden px-2 pb-2.5 pt-1 space-y-1 text-xs border-t border-white/10">
+                  <button type="button" onclick="openAdminWorkspace('account-qr-payment-request', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-qrcode w-3.5 text-brand-gold"></i> QR Payment Request</span>
+                    <span id="sideCntAccQrPending" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
+                  </button>
                   <button type="button" onclick="openAdminWorkspace('account-pending-request', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-clock w-3.5 text-amber-400"></i> Pending Request</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-building-columns w-3.5 text-amber-400"></i> Bank Payment Request</span>
                     <span id="sideCntAccPending" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0</span>
                   </button>
                   <button type="button" onclick="openAdminWorkspace('account-approved-request', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center justify-between cursor-pointer">
@@ -1546,7 +1550,41 @@
             </div>
 
 
-            <!-- WORKSPACE 5A: Account Panel - Pending Request -->
+            <!-- WORKSPACE 5A-QR: Account Panel - QR Payment Request (Pending) -->
+            <div id="ws-account-qr-payment-request" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">QR Payment Request (Pending)</p>
+                  <p class="text-xs text-slate-500">Verify centre UPI QR payment requests and approve to move automatically to Approved Request.</p>
+                </div>
+                <button type="button" onclick="openAdminUpiIdManagementModal()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-qrcode"></i> Generate UPI ID
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-amber-700 font-semibold block">Pending QR Requests</span><strong id="statAccQrPendingCnt" class="text-xl text-amber-900">0</strong></div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 font-semibold block">Approved QR Requests</span><strong id="statAccQrApprovedCnt" class="text-xl text-emerald-900">0</strong></div>
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200"><span class="text-sky-700 font-semibold block">Pending QR Amount</span><strong id="statAccQrPendingAmount" class="text-xl text-sky-900">₹0.00</strong></div>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Sl No.</th>
+                      <th class="py-2.5 px-3">Centre Code</th>
+                      <th class="py-2.5 px-3">UPI Account Name</th>
+                      <th class="py-2.5 px-3">Transaction Number</th>
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Amount</th>
+                      <th class="py-2.5 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAccQrPendingTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5A: Account Panel - Bank Payment Request (Pending Request) -->
             <div id="ws-account-pending-request" class="admin-ws-panel hidden space-y-4 text-sm">
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -3248,7 +3286,124 @@
                 </button>
               </div>
 
-              <!-- Payment Request Form (Opens on clicking Payment Request button) -->
+              <!-- Payment Request Method Chooser (Opens on clicking New Payment Request) -->
+              <div id="cpPaymentMethodChooser" style="display: none;" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-display font-bold text-base text-brand-950">Select Payment Option</h4>
+                    <p class="text-xs text-slate-500">Choose QR Pay or Bank Pay to continue with your payment request.</p>
+                  </div>
+                  <button type="button" onclick="closeCentrePaymentMethodChooser()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer px-2" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <button type="button" id="cpBtnChooseQrPay" onclick="selectCentrePaymentMethod('qr')" class="p-4 rounded-xl bg-white border-2 border-slate-200 hover:border-brand-900 hover:bg-amber-50/40 text-left flex items-center gap-3.5 transition cursor-pointer">
+                    <span class="w-11 h-11 rounded-xl bg-brand-900 text-brand-gold flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-qrcode"></i>
+                    </span>
+                    <div>
+                      <span class="font-display font-extrabold text-sm text-brand-950 block">1. QR Pay</span>
+                      <span class="text-[11px] text-slate-500">Enter amount, scan dynamic UPI QR &amp; submit Transaction No.</span>
+                    </div>
+                  </button>
+                  <button type="button" id="cpBtnChooseBankPay" onclick="selectCentrePaymentMethod('bank')" class="p-4 rounded-xl bg-white border-2 border-slate-200 hover:border-brand-900 hover:bg-amber-50/40 text-left flex items-center gap-3.5 transition cursor-pointer">
+                    <span class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-building-columns"></i>
+                    </span>
+                    <div>
+                      <span class="font-display font-extrabold text-sm text-brand-950 block">2. Bank Pay</span>
+                      <span class="text-[11px] text-slate-500">Regular bank deposit form with payment slip upload.</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- QR Pay Form (Option 1: Amount -> QR Generate -> Submit -> Deposit Date, Transaction No., Wallet Split; NO Slip Upload) -->
+              <div id="cpAccountQrPayBox" style="display: none;" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div>
+                    <h4 class="font-display font-bold text-base text-brand-950">QR Pay Request</h4>
+                    <p class="text-xs text-slate-500">Enter amount to generate a UPI QR code, pay, then submit your Deposit Date &amp; Transaction Number.</p>
+                  </div>
+                  <span class="text-xs font-bold bg-brand-900 text-brand-gold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-qrcode"></i> QR Pay
+                  </span>
+                </div>
+
+                <!-- Step 1: Amount & Generate QR -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs">
+                  <div class="sm:col-span-8">
+                    <label for="cpQrPayAmount" class="block font-bold text-slate-700 mb-1">Amount (₹) *</label>
+                    <input id="cpQrPayAmount" type="number" min="1" step="1" oninput="handleQrPayTotalAmountChange()" placeholder="e.g. 5000" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div class="sm:col-span-4">
+                    <button type="button" id="cpBtnGenerateInlineQr" onclick="generateInlineCentreUpiQr()" class="w-full bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-qrcode"></i> Generate QR
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 2: Generated QR Card + Submit Button Below QR -->
+                <div id="cpQrDisplayCard" class="hidden p-5 rounded-2xl bg-white border-2 border-brand-gold/70 space-y-4 text-xs">
+                  <div class="text-center space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">Dynamic UPI QR Generated</span>
+                    <p class="font-semibold text-slate-700">Scan QR using any supported UPI App to pay</p>
+                  </div>
+                  <div class="flex flex-col items-center gap-3">
+                    <div id="cpInlineQrCanvasContainer" class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-center min-h-[196px] min-w-[196px]"></div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button type="button" onclick="resetCentreQrPayFlow()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">
+                      Change Amount
+                    </button>
+                    <button type="button" id="cpBtnProceedQrSubmit" onclick="showCentreQrSubmitFields()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                      <i class="fa-solid fa-check-circle"></i> Submit
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 3: Submission Fields (Deposit Date, Transaction Number, Purpose & Active Wallets — NO Slip Upload) -->
+                <form id="cpQrPaymentRequestForm" onsubmit="submitCentreQrPaymentRequest(event)" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2 border-t border-slate-200">
+                  <div>
+                    <label for="cpQrDepositDate" class="block font-bold text-slate-700 mb-1">01. Deposit Date *</label>
+                    <input id="cpQrDepositDate" type="date" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="cpQrTxnNumber" class="block font-bold text-slate-700 mb-1">02. Transaction Number *</label>
+                    <input id="cpQrTxnNumber" type="text" required placeholder="Enter UTR / UPI Transaction ID" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <!-- Same Purpose / Reason + Active Wallets Allocation Logic (NO Slip Upload for QR Pay) -->
+                  <div class="sm:col-span-2 p-4 rounded-xl bg-white border border-slate-200 space-y-3.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                      <div class="flex-1">
+                        <label for="cpQrPurpose" class="block font-bold text-slate-700 mb-1">Purpose / Reason *</label>
+                        <input id="cpQrPurpose" type="text" required placeholder="Enter purpose or deposit narration..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                      </div>
+                      <div class="lg:w-7/12">
+                        <span class="block font-bold text-slate-700 mb-1.5">Active Wallets (Select Wallet &amp; Enter Numeric Amount)</span>
+                        <div id="cpQrActiveWalletCheckboxes" class="flex flex-wrap gap-2"></div>
+                      </div>
+                    </div>
+
+                    <div id="cpQrSelectedWalletInputsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs font-bold">
+                      <span id="cpQrAllocatedSumText" class="text-brand-950 font-mono">Allocated: ₹0 / Total: ₹0</span>
+                      <span id="cpQrRemainingAllocText" class="text-emerald-700 font-mono">Remaining: ₹0</span>
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-2 flex justify-end gap-2">
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-6 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                      <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Payment Request
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Bank Payment Request Form (Option 2: Exact original form unchanged) -->
               <div id="cpAccountPaymentRequestBox" style="display: none;" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                   <div>
@@ -7758,7 +7913,8 @@ Password: ${pwVal}`;
       'franchise-application': ['04. Franchise', 'Franchise Application'],
       'franchise-enquiry': ['04. Franchise', 'Franchise Enquery'],
       'franchise-discount-code': ['04. Franchise', 'Discount Code'],
-      'account-pending-request': ['05. Account Panel', 'Pending Request'],
+      'account-qr-payment-request': ['05. Account Panel', 'QR Payment Request'],
+      'account-pending-request': ['05. Account Panel', 'Bank Payment Request'],
       'account-approved-request': ['05. Account Panel', 'Approved Request'],
       'account-deposit-balance': ['05. Account Panel', 'Deposit Balance'],
       'account-refund-balance': ['05. Account Panel', 'Refund Balance'],
@@ -13840,19 +13996,506 @@ function toggleCpSubmenu(subId, btnEl) {
     });
 
     function toggleCentrePaymentRequestForm() {
-      const reqBox = document.getElementById('cpAccountPaymentRequestBox');
-      if (!reqBox) return;
-      const isHidden = reqBox.classList.contains('hidden') || reqBox.style.display === 'none';
-      if (isHidden) {
-        reqBox.classList.remove('hidden');
-        reqBox.style.display = 'block';
+      const chooser = document.getElementById('cpPaymentMethodChooser');
+      const bankBox = document.getElementById('cpAccountPaymentRequestBox');
+      const qrBox = document.getElementById('cpAccountQrPayBox');
+      if (!chooser) return;
+
+      const anyOpen =
+        (!chooser.classList.contains('hidden') && chooser.style.display !== 'none') ||
+        (bankBox && !bankBox.classList.contains('hidden') && bankBox.style.display !== 'none') ||
+        (qrBox && !qrBox.classList.contains('hidden') && qrBox.style.display !== 'none');
+
+      if (anyOpen) {
+        closeCentrePaymentMethodChooser();
+      } else {
+        chooser.classList.remove('hidden');
+        chooser.style.display = 'block';
+        highlightCentrePaymentOption('');
+      }
+    }
+
+    function closeCentrePaymentMethodChooser() {
+      const chooser = document.getElementById('cpPaymentMethodChooser');
+      const bankBox = document.getElementById('cpAccountPaymentRequestBox');
+      const qrBox = document.getElementById('cpAccountQrPayBox');
+      if (chooser) { chooser.classList.add('hidden'); chooser.style.display = 'none'; }
+      if (bankBox) { bankBox.classList.add('hidden'); bankBox.style.display = 'none'; }
+      if (qrBox) { qrBox.classList.add('hidden'); qrBox.style.display = 'none'; }
+      highlightCentrePaymentOption('');
+    }
+
+    function highlightCentrePaymentOption(method) {
+      const qrBtn = document.getElementById('cpBtnChooseQrPay');
+      const bankBtn = document.getElementById('cpBtnChooseBankPay');
+      if (qrBtn) {
+        qrBtn.classList.toggle('border-brand-900', method === 'qr');
+        qrBtn.classList.toggle('bg-amber-50/70', method === 'qr');
+        qrBtn.classList.toggle('border-slate-200', method !== 'qr');
+      }
+      if (bankBtn) {
+        bankBtn.classList.toggle('border-brand-900', method === 'bank');
+        bankBtn.classList.toggle('bg-amber-50/70', method === 'bank');
+        bankBtn.classList.toggle('border-slate-200', method !== 'bank');
+      }
+    }
+
+    function selectCentrePaymentMethod(method) {
+      const chooser = document.getElementById('cpPaymentMethodChooser');
+      const bankBox = document.getElementById('cpAccountPaymentRequestBox');
+      const qrBox = document.getElementById('cpAccountQrPayBox');
+      if (chooser) {
+        chooser.classList.remove('hidden');
+        chooser.style.display = 'block';
+      }
+      highlightCentrePaymentOption(method);
+
+      if (method === 'qr') {
+        if (bankBox) { bankBox.classList.add('hidden'); bankBox.style.display = 'none'; }
+        if (qrBox) {
+          qrBox.classList.remove('hidden');
+          qrBox.style.display = 'block';
+        }
+        renderQrPaymentWalletCheckboxes();
+        updateQrWalletAllocationSummary();
+        document.getElementById('cpQrPayAmount')?.focus();
+      } else if (method === 'bank') {
+        if (qrBox) { qrBox.classList.add('hidden'); qrBox.style.display = 'none'; }
+        if (bankBox) {
+          bankBox.classList.remove('hidden');
+          bankBox.style.display = 'block';
+        }
         renderPaymentRequestWalletCheckboxes();
         updateWalletAllocationSummary();
         document.getElementById('cpPayBankName')?.focus();
-      } else {
-        reqBox.classList.add('hidden');
-        reqBox.style.display = 'none';
       }
+    }
+
+    let currentInlineQrSession = null;
+
+    function resetCentreQrPayFlow() {
+      currentInlineQrSession = null;
+      const amtInput = document.getElementById('cpQrPayAmount');
+      const genBtn = document.getElementById('cpBtnGenerateInlineQr');
+      const qrCard = document.getElementById('cpQrDisplayCard');
+      const formEl = document.getElementById('cpQrPaymentRequestForm');
+      if (amtInput) {
+        amtInput.readOnly = false;
+        amtInput.disabled = false;
+        amtInput.classList.remove('bg-slate-200', 'cursor-not-allowed');
+      }
+      if (genBtn) {
+        genBtn.disabled = false;
+        genBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      if (qrCard) qrCard.classList.add('hidden');
+      if (formEl) {
+        formEl.classList.add('hidden');
+        formEl.reset();
+      }
+      renderQrPaymentWalletCheckboxes();
+      updateQrWalletAllocationSummary();
+    }
+
+    function generateInlineCentreUpiQr() {
+      const amtEl = document.getElementById('cpQrPayAmount');
+      if (!amtEl) return;
+      const rawAmt = Math.floor(Number(amtEl.value || 0));
+      if (!Number.isFinite(rawAmt) || rawAmt <= 0) {
+        alert('Please enter a valid Amount (₹) first.');
+        amtEl.focus();
+        return;
+      }
+      amtEl.value = String(rawAmt);
+
+      const getLoc = window.__nbceGetActiveCentreLoc;
+      const resolveUpi = window.__nbceResolveActiveUpi;
+      const buildUri = window.__nbceBuildUpiUri;
+
+      if (typeof getLoc !== 'function' || typeof resolveUpi !== 'function' || typeof buildUri !== 'function') {
+        alert('UPI QR engine is not ready. Please reload the page.');
+        return;
+      }
+
+      const loc = getLoc();
+      const resolved = resolveUpi(loc.state, loc.district);
+      if (!resolved || !resolved.mapping) {
+        alert(`Payment Unavailable: No Active UPI ID configured for ${loc.state} (${loc.district}).`);
+        return;
+      }
+
+      const txnRef = 'NBCEQR' + Date.now();
+      const upiUri = buildUri({
+        upiId: resolved.mapping.upiId,
+        upiName: resolved.mapping.upiName,
+        amount: rawAmt,
+        txnRef
+      });
+
+      currentInlineQrSession = {
+        sessionId: 'QRS_' + Date.now(),
+        centreId: loc.centreId,
+        centreName: loc.centreName,
+        state: loc.state,
+        district: loc.district,
+        upiId: resolved.mapping.upiId,
+        upiName: resolved.mapping.upiName,
+        mappingLevel: resolved.level,
+        amount: rawAmt,
+        txnRef,
+        upiUri,
+        createdAt: new Date().toISOString()
+      };
+
+      const qrContainer = document.getElementById('cpInlineQrCanvasContainer');
+      if (qrContainer) {
+        qrContainer.innerHTML = '';
+        if (typeof QRCode === 'function') {
+          new QRCode(qrContainer, {
+            text: upiUri,
+            width: 184,
+            height: 184,
+            colorDark: '#061021',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          qrContainer.innerHTML = `<div class="p-3 rounded-lg bg-slate-100 font-mono text-[11px] break-all">${escapeProfileAttr(upiUri)}</div>`;
+        }
+      }
+
+      const amtTxt = document.getElementById('cpInlineQrAmountText');
+      if (amtTxt) amtTxt.textContent = `₹${rawAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const nmTxt = document.getElementById('cpInlineQrUpiNameText');
+      if (nmTxt) nmTxt.textContent = resolved.mapping.upiName;
+      const idTxt = document.getElementById('cpInlineQrUpiIdText');
+      if (idTxt) idTxt.textContent = resolved.mapping.upiId;
+      const locTxt = document.getElementById('cpInlineQrLocBadge');
+      if (locTxt) locTxt.textContent = `${loc.state} / ${loc.district} (${resolved.level})`;
+      const uriTxt = document.getElementById('cpInlineQrUriText');
+      if (uriTxt) uriTxt.textContent = upiUri;
+
+      const qrCard = document.getElementById('cpQrDisplayCard');
+      if (qrCard) qrCard.classList.remove('hidden');
+
+      const formEl = document.getElementById('cpQrPaymentRequestForm');
+      if (formEl) formEl.classList.add('hidden');
+    }
+
+    function showCentreQrSubmitFields() {
+      if (!currentInlineQrSession) {
+        alert('Please generate QR first.');
+        return;
+      }
+      const amtInput = document.getElementById('cpQrPayAmount');
+      const genBtn = document.getElementById('cpBtnGenerateInlineQr');
+      if (amtInput) {
+        amtInput.readOnly = true;
+        amtInput.disabled = true;
+        amtInput.classList.add('bg-slate-200', 'cursor-not-allowed');
+      }
+      if (genBtn) {
+        genBtn.disabled = true;
+        genBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+      const formEl = document.getElementById('cpQrPaymentRequestForm');
+      if (formEl) {
+        formEl.classList.remove('hidden');
+      }
+      const dateInput = document.getElementById('cpQrDepositDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+      renderQrPaymentWalletCheckboxes();
+      updateQrWalletAllocationSummary();
+      document.getElementById('cpQrDepositDate')?.focus();
+    }
+
+    function renderQrPaymentWalletCheckboxes() {
+      const box = document.getElementById('cpQrActiveWalletCheckboxes');
+      if (!box) return;
+      const targets = getAllWalletTargetsForPayment();
+
+      const prevChecked = new Set(
+        Array.from(document.querySelectorAll('.cp-qr-wallet-chk:checked')).map(c => c.value)
+      );
+      const prevAmounts = {};
+      document.querySelectorAll('.cp-qr-wallet-amt-input').forEach(inp => {
+        prevAmounts[inp.dataset.walletId] = inp.value;
+      });
+
+      box.innerHTML = targets.map(t => {
+        const isChecked = prevChecked.has(t.id);
+        const ruleHint = (!t.isMain && (t.perStudentAmount > 0 || t.perStudentPoint > 0))
+          ? ` <span class="opacity-90 font-mono text-[10px]">(₹${t.perStudentAmount}=${t.perStudentPoint}pt)</span>`
+          : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-bold text-[11px] cursor-pointer shadow-2xs select-none transition ${t.badgeClass}">
+            <input type="checkbox" value="${escapeProfileAttr(t.id)}" data-wallet-name="${escapeProfileAttr(t.name)}" data-is-main="${t.isMain ? '1' : '0'}" ${isChecked ? 'checked' : ''} onchange="onQrWalletCheckboxToggle('${escapeProfileAttr(t.id)}')" class="cp-qr-wallet-chk w-3.5 h-3.5 accent-white rounded cursor-pointer">
+            <span>${escapeProfileAttr(t.name)}${ruleHint}</span>
+          </label>
+        `;
+      }).join('');
+
+      renderQrSelectedWalletNumericInputs(prevAmounts);
+    }
+
+    function onQrWalletCheckboxToggle(walletId) {
+      const chk = document.querySelector(`.cp-qr-wallet-chk[value="${CSS.escape(walletId)}"]`);
+      const totalAmt = Math.max(0, Number(document.getElementById('cpQrPayAmount')?.value) || 0);
+      const currentSum = getCurrentQrWalletInputsSum(walletId);
+
+      if (chk && chk.checked) {
+        if (totalAmt <= 0) {
+          chk.checked = false;
+          alert('Please enter Amount (₹) first!');
+          document.getElementById('cpQrPayAmount')?.focus();
+          return;
+        }
+        if (currentSum >= totalAmt) {
+          chk.checked = false;
+          alert('Full amount has already been allocated to other wallet(s)!');
+          return;
+        }
+      }
+
+      const prevAmounts = {};
+      document.querySelectorAll('.cp-qr-wallet-amt-input').forEach(inp => {
+        prevAmounts[inp.dataset.walletId] = inp.value;
+      });
+      if (chk && !chk.checked) {
+        delete prevAmounts[walletId];
+      }
+      renderQrSelectedWalletNumericInputs(prevAmounts);
+      enforceQrWalletAllocationLimits();
+    }
+
+    function renderQrSelectedWalletNumericInputs(existingVals = {}) {
+      const grid = document.getElementById('cpQrSelectedWalletInputsGrid');
+      if (!grid) return;
+      const targets = getAllWalletTargetsForPayment();
+      const checkedChks = Array.from(document.querySelectorAll('.cp-qr-wallet-chk:checked'));
+
+      if (!checkedChks.length) {
+        grid.innerHTML = '';
+        updateQrWalletAllocationSummary();
+        return;
+      }
+
+      grid.innerHTML = checkedChks.map(chk => {
+        const wId = chk.value;
+        const meta = targets.find(t => t.id === wId) || { id: wId, name: wId, isMain: false };
+        const valStr = String(existingVals[wId] ?? '').replace(/[^0-9]/g, '');
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <label class="font-bold text-brand-950 text-[11px]">${escapeProfileAttr(meta.name)} Amount (₹)</label>
+              <span class="text-[10px] font-mono text-slate-500">Numeric only</span>
+            </div>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" data-wallet-id="${escapeProfileAttr(wId)}" data-wallet-name="${escapeProfileAttr(meta.name)}" data-is-main="${meta.isMain ? '1' : '0'}" value="${escapeProfileAttr(valStr)}" oninput="handleSingleQrWalletAmountInput(this)" placeholder="0" class="cp-qr-wallet-amt-input w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-brand-950 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        `;
+      }).join('');
+
+      enforceQrWalletAllocationLimits();
+    }
+
+    function getCurrentQrWalletInputsSum(excludeWalletId = null) {
+      let sum = 0;
+      document.querySelectorAll('.cp-qr-wallet-amt-input').forEach(inp => {
+        if (excludeWalletId && inp.dataset.walletId === excludeWalletId) return;
+        const n = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        sum += n;
+      });
+      return sum;
+    }
+
+    function handleSingleQrWalletAmountInput(inputEl) {
+      let digitsOnly = String(inputEl.value || '').replace(/[^0-9]/g, '');
+      const totalAmt = Math.max(0, Number(document.getElementById('cpQrPayAmount')?.value) || 0);
+      const wId = inputEl.dataset.walletId;
+      const otherSum = getCurrentQrWalletInputsSum(wId);
+      const maxAllowedForThis = Math.max(0, totalAmt - otherSum);
+
+      let numVal = Number(digitsOnly || 0);
+      if (numVal > maxAllowedForThis) {
+        numVal = maxAllowedForThis;
+        digitsOnly = String(numVal);
+      }
+      inputEl.value = digitsOnly;
+      enforceQrWalletAllocationLimits();
+    }
+
+    function handleQrPayTotalAmountChange() {
+      const amtInput = document.getElementById('cpQrPayAmount');
+      if (amtInput) {
+        amtInput.value = String(amtInput.value || '').replace(/[^0-9]/g, '');
+      }
+      const totalAmt = Math.max(0, Number(amtInput?.value) || 0);
+      let running = 0;
+      document.querySelectorAll('.cp-qr-wallet-amt-input').forEach(inp => {
+        let v = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        if (running + v > totalAmt) {
+          v = Math.max(0, totalAmt - running);
+          inp.value = v > 0 ? String(v) : '';
+        }
+        running += v;
+      });
+      enforceQrWalletAllocationLimits();
+    }
+
+    function enforceQrWalletAllocationLimits() {
+      const totalAmt = Math.max(0, Number(document.getElementById('cpQrPayAmount')?.value) || 0);
+      const allocatedSum = getCurrentQrWalletInputsSum(null);
+      const fullAmountReached = totalAmt > 0 && allocatedSum >= totalAmt;
+
+      document.querySelectorAll('.cp-qr-wallet-chk').forEach(chk => {
+        const parentLbl = chk.closest('label');
+        if (!chk.checked) {
+          chk.disabled = fullAmountReached;
+          if (parentLbl) {
+            parentLbl.classList.toggle('opacity-45', fullAmountReached);
+            parentLbl.classList.toggle('cursor-not-allowed', fullAmountReached);
+            parentLbl.classList.toggle('pointer-events-none', fullAmountReached);
+          }
+        } else {
+          chk.disabled = false;
+          if (parentLbl) {
+            parentLbl.classList.remove('opacity-45', 'cursor-not-allowed', 'pointer-events-none');
+          }
+        }
+      });
+
+      updateQrWalletAllocationSummary();
+    }
+
+    function updateQrWalletAllocationSummary() {
+      const totalAmt = Math.max(0, Number(document.getElementById('cpQrPayAmount')?.value) || 0);
+      const allocatedSum = getCurrentQrWalletInputsSum(null);
+      const remaining = Math.max(0, totalAmt - allocatedSum);
+
+      const allocEl = document.getElementById('cpQrAllocatedSumText');
+      const remEl = document.getElementById('cpQrRemainingAllocText');
+      if (allocEl) {
+        allocEl.textContent = `Allocated: ₹${allocatedSum.toLocaleString('en-IN')} / Total: ₹${totalAmt.toLocaleString('en-IN')}`;
+      }
+      if (remEl) {
+        remEl.textContent = `Remaining: ₹${remaining.toLocaleString('en-IN')}`;
+        remEl.className = remaining === 0 && totalAmt > 0
+          ? 'text-emerald-700 font-mono font-extrabold'
+          : 'text-amber-700 font-mono font-bold';
+      }
+    }
+
+    function submitCentreQrPaymentRequest(e) {
+      e.preventDefault();
+      if (!currentInlineQrSession) {
+        alert('Please generate QR first.');
+        return;
+      }
+
+      const depositDate = (document.getElementById('cpQrDepositDate')?.value || new Date().toISOString().slice(0, 10)).trim();
+      const txnNumber = (document.getElementById('cpQrTxnNumber')?.value || '').trim().toUpperCase();
+      const purpose = (document.getElementById('cpQrPurpose')?.value || '').trim();
+      const amount = Number(currentInlineQrSession.amount) || 0;
+
+      if (!depositDate || !txnNumber || txnNumber.length < 6 || amount <= 0) {
+        alert('Please enter a valid Deposit Date and Transaction Number (min 6 characters).');
+        document.getElementById('cpQrTxnNumber')?.focus();
+        return;
+      }
+
+      // Duplicate UTR Check
+      const utrKey = window.__nbceUtrStorageKey || 'nbce_used_upi_utr_v1';
+      let usedUtrs = [];
+      try { usedUtrs = JSON.parse(localStorage.getItem(utrKey) || '[]'); } catch (err) { usedUtrs = []; }
+      const dupInUsed = Array.isArray(usedUtrs) && usedUtrs.includes(txnNumber);
+      const dupInTxns = (accountTransactions || []).some(t => String(t.txnNumber || '').trim().toUpperCase() === txnNumber);
+      if (dupInUsed || dupInTxns) {
+        alert('Duplicate Transaction Number / UTR rejected!');
+        document.getElementById('cpQrTxnNumber')?.focus();
+        return;
+      }
+
+      const walletSplits = [];
+      document.querySelectorAll('.cp-qr-wallet-amt-input').forEach(inp => {
+        const wAmt = Number(String(inp.value || '').replace(/[^0-9]/g, '')) || 0;
+        if (wAmt > 0) {
+          walletSplits.push({
+            walletId: inp.dataset.walletId,
+            walletName: inp.dataset.walletName,
+            isMain: inp.dataset.isMain === '1',
+            amount: wAmt
+          });
+        }
+      });
+
+      if (!walletSplits.length) {
+        alert('Please select at least one active wallet and enter numeric amount!');
+        return;
+      }
+
+      const splitSum = walletSplits.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+      if (splitSum !== amount) {
+        alert(`Total wallet allocation (₹${splitSum.toLocaleString('en-IN')}) must equal Total Amount (₹${amount.toLocaleString('en-IN')})!`);
+        return;
+      }
+
+      const splitSummaryText = walletSplits.map(s => `${s.walletName}: ₹${Number(s.amount).toLocaleString('en-IN')}`).join(' | ');
+      const mainSplit = walletSplits.find(s => s.isMain);
+      const accountType = mainSplit ? 'Main' : (walletSplits[0]?.walletName || 'Project');
+
+      const entry = {
+        id: 'TXN_UPIQR_' + Date.now(),
+        type: 'Deposit',
+        paymentChannel: 'QR',
+        accountType,
+        walletSplits,
+        splitSummaryText,
+        centreCode: currentInlineQrSession.centreId,
+        centreName: currentInlineQrSession.centreName,
+        state: currentInlineQrSession.state,
+        district: currentInlineQrSession.district,
+        bankName: 'UPI QR',
+        mode: 'UPI QR',
+        upiId: currentInlineQrSession.upiId,
+        upiName: currentInlineQrSession.upiName,
+        depositAcName: currentInlineQrSession.upiName,
+        txnNumber,
+        depositDate,
+        amount,
+        purpose: `${purpose} [${splitSummaryText}]`,
+        rawPurpose: purpose,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      accountTransactions.unshift(entry);
+      saveAccountTransactions();
+
+      if (Array.isArray(usedUtrs)) {
+        usedUtrs.push(txnNumber);
+        try { localStorage.setItem(utrKey, JSON.stringify(usedUtrs)); } catch (err) {}
+      }
+
+      const upiNameSnapshot = currentInlineQrSession.upiName;
+      const upiIdSnapshot = currentInlineQrSession.upiId;
+      document.getElementById('cpQrPayAmount').value = '';
+      resetCentreQrPayFlow();
+
+      alert(
+        `QR Payment Request Submitted!
+` +
+        `UPI Account: ${upiNameSnapshot} (${upiIdSnapshot})
+` +
+        `Txn No: ${txnNumber}
+` +
+        `Amount: ${formatINR(amount)}
+` +
+        `Breakdown: ${splitSummaryText}
+` +
+        `Status: Pending Admin Approval`
+      );
     }
 
     function openCentreAccountSection(subTab, btnEl) {
@@ -13884,12 +14527,7 @@ function toggleCpSubmenu(subId, btnEl) {
         accView.style.display = 'block';
       }
 
-      const reqBox = document.getElementById('cpAccountPaymentRequestBox');
-      if (reqBox) {
-        // Starts hidden until user clicks the Payment Request button on the right
-        reqBox.classList.add('hidden');
-        reqBox.style.display = 'none';
-      }
+      closeCentrePaymentMethodChooser();
       renderAllAccountViews();
     }
 
@@ -14566,17 +15204,33 @@ function toggleCpSubmenu(subId, btnEl) {
       });
     }
 
+    function isQrPaymentTxn(t) {
+      return String(t?.paymentChannel || '').toUpperCase() === 'QR' || String(t?.mode || '').toUpperCase().includes('QR');
+    }
+
     function renderAllAccountViews() {
-      const pendingReqs = accountTransactions.filter(t => t.status === 'Pending');
+      const isPendingTxn = (t) => t.status === 'Pending' || t.status === 'Pending Verification';
+      const qrPendingReqs = accountTransactions.filter(t => isPendingTxn(t) && isQrPaymentTxn(t));
+      const pendingReqs = accountTransactions.filter(t => isPendingTxn(t) && !isQrPaymentTxn(t));
       const approvedDeposits = accountTransactions.filter(t => t.status === 'Approved' && t.type === 'Deposit');
+      const approvedQrDeposits = approvedDeposits.filter(t => isQrPaymentTxn(t));
       const refundRows = accountTransactions.filter(t => t.type === 'Refund');
       const deductRows = accountTransactions.filter(t => t.type === 'Deduct');
 
+      if (document.getElementById('sideCntAccQrPending')) {
+        document.getElementById('sideCntAccQrPending').textContent = String(qrPendingReqs.length);
+      }
       if (document.getElementById('sideCntAccPending')) {
         document.getElementById('sideCntAccPending').textContent = String(pendingReqs.length);
       }
       if (document.getElementById('sideCntAccApproved')) {
         document.getElementById('sideCntAccApproved').textContent = String(approvedDeposits.length);
+      }
+      if (document.getElementById('statAccQrPendingCnt')) {
+        document.getElementById('statAccQrPendingCnt').textContent = String(qrPendingReqs.length);
+        document.getElementById('statAccQrApprovedCnt').textContent = String(approvedQrDeposits.length);
+        const totalQrPendAmt = qrPendingReqs.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+        document.getElementById('statAccQrPendingAmount').textContent = formatINR(totalQrPendAmt);
       }
       if (document.getElementById('statAccPendingCnt')) {
         document.getElementById('statAccPendingCnt').textContent = String(pendingReqs.length);
@@ -14585,7 +15239,27 @@ function toggleCpSubmenu(subId, btnEl) {
         document.getElementById('statAccTotalDeposit').textContent = formatINR(totalDepAmt);
       }
 
-      // Admin Pending Request Table
+      // Admin QR Pending Request Table (Sl No., Centre Code, UPI Account Name, Transaction Number, Date, Amount, Approved button)
+      const qrPendTbody = document.getElementById('adminAccQrPendingTableBody');
+      if (qrPendTbody) {
+        qrPendTbody.innerHTML = qrPendingReqs.length ? qrPendingReqs.map((t, idx) => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-3 font-mono font-semibold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${escapeProfileAttr(t.centreCode || '-')}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeProfileAttr(t.upiName || t.depositAcName || '-')}</td>
+            <td class="py-2.5 px-3 font-mono font-bold">${escapeProfileAttr(t.txnNumber || '-')}</td>
+            <td class="py-2.5 px-3 font-mono">${escapeProfileAttr(t.depositDate || t.date || '-')}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${formatINR(t.amount)}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1">
+              <button type="button" onclick="approveAdminPaymentRequest('${t.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-check"></i> Approved
+              </button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" class="py-5 px-3 text-slate-500 text-center">No pending QR payment requests.</td></tr>';
+      }
+
+      // Admin Bank Pending Request Table (unchanged)
       const pendTbody = document.getElementById('adminAccPendingTableBody');
       if (pendTbody) {
         pendTbody.innerHTML = pendingReqs.length ? pendingReqs.map(t => `
@@ -19792,9 +20466,17 @@ Head Office Solution: ${t.replyText}`;
         }
       }
 
+      // Expose UPI resolution helpers for the dedicated QR Pay option
+      window.__nbceGetActiveCentreLoc = getActiveCentreLocationContext;
+      window.__nbceResolveActiveUpi = resolveActiveUpiForLocation;
+      window.__nbceBuildUpiUri = buildUpiPaymentUri;
+      window.__nbceUtrStorageKey = USED_UTR_STORAGE_KEY;
+
       function enhanceCentrePaymentRequestFormUi() {
         ensureUpiModalsExist();
         seedDefaultUpiMappings();
+        // Bank Pay form remains completely unchanged; QR Pay now uses its dedicated option.
+        return;
 
         const amtInput = document.getElementById('cpPayAmount');
         if (!amtInput || document.getElementById('nbceGenerateQrPayBtn')) return;
