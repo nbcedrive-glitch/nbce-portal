@@ -93,6 +93,8 @@
       animation: verifiedCentreGradientFlow 3.6s ease infinite;
     }
 </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
 
@@ -475,6 +477,9 @@
                   </button>
                   <button type="button" onclick="openAdminWorkspace('account-report', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-chart-column w-3.5 text-sky-300"></i> Report
+                  </button>
+                  <button type="button" onclick="openAdminWorkspace('account-upi-id-generate', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-qrcode w-3.5 text-brand-gold"></i> UPI ID Generate
                   </button>
                 </div>
               </div>
@@ -939,7 +944,7 @@
 
                     <div>
                       <label for="ancSemestersSelect" class="block font-bold text-brand-950 mb-1.5">Total semesters</label>
-                      <select id="ancSemestersSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                      <select id="ancSemestersSelect" onchange="renderAncSemesterBlocks()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="1">1</option>
                         <option value="2" selected>2</option>
                         <option value="3">3</option>
@@ -981,16 +986,33 @@
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <label for="ancClassesInput" class="block font-bold text-brand-950 mb-1.5">Number of classes</label>
                       <input id="ancClassesInput" type="number" min="0" step="1" placeholder="Default for new class batches" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
 
                     <div>
-                      <label for="ancFeesInput" class="block font-bold text-brand-950 mb-1.5">Fees</label>
-                      <input id="ancFeesInput" type="number" min="0" step="1" placeholder="0 (optional)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <label for="ancFullMarksInput" class="block font-bold text-brand-950 mb-1.5">Full Marks (Auto Sum)</label>
+                      <input id="ancFullMarksInput" type="number" min="0" step="1" readonly value="0" class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-mono font-bold text-brand-950 outline-none cursor-not-allowed">
                     </div>
+
+                    <div>
+                      <label for="ancFeesInput" class="block font-bold text-brand-950 mb-1.5">Registration Fees *</label>
+                      <input id="ancFeesInput" type="number" min="0" step="any" required placeholder="Enter registration fees" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+
+                  <!-- Semester-wise Marks & Subject Distribution -->
+                  <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">SEMESTER &amp; SUBJECT MARKS DISTRIBUTION</span>
+                        <h5 class="font-display font-bold text-sm text-brand-950">Semester-wise Full Marks &amp; Subjects</h5>
+                      </div>
+                      <span id="ancCourseTotalMarksBadge" class="font-mono text-xs font-extrabold bg-brand-900 text-brand-gold px-3 py-1 rounded-lg w-fit">Course Full Marks: 0</span>
+                    </div>
+                    <div id="ancSemestersMarksContainer" class="space-y-4"></div>
                   </div>
 
                   <div>
@@ -1154,19 +1176,18 @@
             <div id="ws-course-fees" class="admin-ws-panel hidden space-y-4 text-sm">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Course Fees &amp; Points</p>
-                  <p class="text-xs text-slate-500">Click Add Fees to set state-wise or all-state fees for approved courses.</p>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Registration Fees &amp; Points</p>
+                  <p class="text-xs text-slate-500">Click Add Registration Fees to set state-wise or all-state registration fees for courses.</p>
                 </div>
                 <button id="btnAddCourseFees" type="button" onclick="toggleAddCourseFeesForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
-                  <i class="fa-solid fa-plus"></i> Add Fees
+                  <i class="fa-solid fa-plus"></i> Add Registration Fees
                 </button>
               </div>
 
-              <!-- Small Add / Edit Fees Form -->
-              <!-- Small Add Fees Form -->
+              <!-- Add / Edit Registration Fees Form -->
               <div id="courseFeesFormBox" class="hidden p-4 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h4 id="courseFeesFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Fees</h4>
+                  <h4 id="courseFeesFormTitle" class="font-display font-bold text-sm text-brand-950">Registration Fees</h4>
                   <button type="button" onclick="closeCourseFeesForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                   </button>
@@ -1219,7 +1240,7 @@
                     </div>
                     <div>
                       <label class="block font-bold text-slate-700 mb-1">02. Course Category *</label>
-                      <select id="cfCategorySelect" required onchange="autoCalculateCoursePoint()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                      <select id="cfCategorySelect" required onchange="handleCourseFeeCategoryChange()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="">-- Select Category --</option>
                       </select>
                     </div>
@@ -1230,8 +1251,8 @@
                       </select>
                     </div>
                     <div>
-                      <label class="block font-bold text-slate-700 mb-1">04. Course Fees *</label>
-                      <input id="cfFeesInput" type="text" inputmode="decimal" required oninput="autoCalculateCoursePoint()" placeholder="Enter fees" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <label class="block font-bold text-slate-700 mb-1">04. Registration Fees *</label>
+                      <input id="cfFeesInput" type="number" min="1" step="any" required placeholder="Enter registration fees" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                     <div>
                       <label class="block font-bold text-slate-700 mb-1">05. Point (Auto)</label>
@@ -1246,7 +1267,7 @@
                 </form>
               </div>
 
-              <!-- Course Fees Table -->
+              <!-- Registration Fees Table -->
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
@@ -1255,7 +1276,7 @@
                       <th class="py-3 px-3">State</th>
                       <th class="py-3 px-3">Course Code</th>
                       <th class="py-3 px-3">Course Name</th>
-                      <th class="py-3 px-3">Fees</th>
+                      <th class="py-3 px-3">Registration Fees</th>
                       <th class="py-3 px-3">Point</th>
                       <th class="py-3 px-3 no-print">Action</th>
                     </tr>
@@ -1527,6 +1548,15 @@
 
             <!-- WORKSPACE 5A: Account Panel - Pending Request -->
             <div id="ws-account-pending-request" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Account Payment Requests &amp; UPI QR Mapping</p>
+                  <p class="text-xs text-slate-500">Approve centre payment requests or configure State/District-wise UPI IDs for dynamic QR payment.</p>
+                </div>
+                <button type="button" onclick="openAdminUpiIdManagementModal()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-qrcode"></i> Generate UPI ID
+                </button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-amber-700 font-semibold block">Pending Payment Requests</span><strong id="statAccPendingCnt" class="text-xl text-amber-900">0</strong></div>
                 <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 font-semibold block">Approved Requests</span><strong id="statAccApprovedCnt" class="text-xl text-emerald-900">0</strong></div>
@@ -1857,6 +1887,96 @@
                   </thead>
                   <tbody id="accountPanelReportTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 5H: Account Panel - UPI ID Management & Generate UPI ID -->
+            <div id="ws-account-upi-id-generate" class="admin-ws-panel hidden space-y-5 text-xs text-slate-800">
+              <div class="p-4 rounded-2xl bg-brand-950 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold block">05. ACCOUNT PANEL • PAYMENT SETTINGS</span>
+                  <h4 class="font-display font-extrabold text-lg text-white">UPI ID Management</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">Configure State and District-wise UPI IDs for Centre Panel Dynamic QR Payment.</p>
+                </div>
+                <button type="button" onclick="toggleAdminUpiRightSideForm(true)" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5 w-fit">
+                  <i class="fa-solid fa-qrcode"></i> Generate UPI ID
+                </button>
+              </div>
+
+              <!-- Right-Side Form: Generate UPI ID (Opens when clicking Generate UPI ID) -->
+              <div id="adminUpiRightFormCard" class="rounded-2xl bg-slate-50 border-2 border-brand-gold/70 p-5 sm:p-6 space-y-4 shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 block">ADMIN PANEL</span>
+                    <h5 id="adminUpiFormHeading" class="font-display font-extrabold text-base text-brand-950">Generate UPI ID</h5>
+                  </div>
+                  <button type="button" onclick="resetAdminUpiRightSideForm()" class="text-xs font-bold text-slate-600 hover:text-brand-950 bg-white border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                  </button>
+                </div>
+
+                <form id="adminUpiWorkspaceForm" onsubmit="saveAdminWorkspaceUpiMapping(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                  <input id="wsUpiEditIdInput" type="hidden" value="">
+
+                  <div>
+                    <label for="wsUpiIdInput" class="block font-bold text-slate-800 mb-1.5">1. UPI ID *</label>
+                    <input id="wsUpiIdInput" type="text" required placeholder="example@upi" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <div>
+                    <label for="wsUpiNameInput" class="block font-bold text-slate-800 mb-1.5">2. UPI Name *</label>
+                    <input id="wsUpiNameInput" type="text" required placeholder="NBCE Payment" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+
+                  <div>
+                    <label for="wsUpiStateSelect" class="block font-bold text-slate-800 mb-1.5">3. State *</label>
+                    <select id="wsUpiStateSelect" required onchange="populateWsAdminUpiDistricts()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-brand-500"></select>
+                  </div>
+
+                  <div>
+                    <label for="wsUpiDistrictSelect" class="block font-bold text-slate-800 mb-1.5">4. District *</label>
+                    <select id="wsUpiDistrictSelect" required class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-brand-500"></select>
+                  </div>
+
+                  <div>
+                    <label for="wsUpiStatusSelect" class="block font-bold text-slate-800 mb-1.5">5. Status</label>
+                    <select id="wsUpiStatusSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="Active" selected>Active</option>
+                      <option value="Inactive">Inactive</option>
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                    <p id="wsUpiSaveFeedback" class="text-[11px] font-bold text-emerald-700"></p>
+                    <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+                      <i class="fa-solid fa-floppy-disk"></i> Generate / Save UPI
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Saved UPI ID Mappings Table -->
+              <div class="space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h5 class="font-display font-bold text-sm text-brand-950">Saved UPI ID Mappings (State &amp; District Priority)</h5>
+                  <span class="text-[11px] text-slate-500">District-Specific Active UPI takes priority over State-Level UPI</span>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                        <th class="py-3 px-3 w-14">Sl</th>
+                        <th class="py-3 px-3">UPI ID</th>
+                        <th class="py-3 px-3">UPI Name</th>
+                        <th class="py-3 px-3">State</th>
+                        <th class="py-3 px-3">District</th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3 no-print">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="wsAdminUpiMappingTableBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
@@ -4064,9 +4184,6 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       <div class="bg-brand-950 text-white px-5 py-3 flex justify-between items-center">
         <span class="text-xs font-bold uppercase tracking-wider text-brand-gold">Online Franchise Affiliation Portal</span>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
-            <i class="fa-solid fa-print mr-1"></i> Print Form
-          </button>
           <button type="button" onclick="closeAffiliationFormModal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
             <i class="fa-solid fa-xmark mr-1"></i> Close
           </button>
@@ -5508,7 +5625,26 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     }
 
     const SUPABASE_KEY = 'sb_publishable_BqA6u0D_l2XotfQnu-CZ5w_-WZclyKF';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : {
+          from: () => ({
+            select: async () => ({ data: [], error: null }),
+            insert: async () => ({ data: null, error: null }),
+            update: () => ({ eq: async () => ({ data: null, error: null }) }),
+            delete: () => ({ eq: async () => ({ data: null, error: null }) }),
+            upsert: async () => ({ data: null, error: null })
+          }),
+          storage: {
+            from: () => ({
+              upload: async () => ({ error: null }),
+              getPublicUrl: () => ({ data: { publicUrl: '' } })
+            })
+          },
+          channel: () => ({
+            on: () => ({ subscribe: () => ({}) })
+          })
+        };
 
     const roleMeta = {
       admin: {
@@ -5561,13 +5697,28 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
 
     function closeDesktopLoginMenu() {
       const menu = document.getElementById('desktopLoginMenu');
-      if (menu) menu.classList.add('hidden');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.style.display = 'none';
+      }
     }
 
     function toggleDesktopLogin(ev) {
-      if (ev) ev.stopPropagation();
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
       const menu = document.getElementById('desktopLoginMenu');
-      if (menu) menu.classList.toggle('hidden');
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden') || menu.style.display === 'none' || window.getComputedStyle(menu).display === 'none';
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        menu.style.display = 'block';
+        menu.style.zIndex = '99999';
+      } else {
+        menu.classList.add('hidden');
+        menu.style.display = 'none';
+      }
     }
 
     document.addEventListener('click', (ev) => {
@@ -5580,31 +5731,53 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
     function openLoginModal(role) {
       closeDesktopLoginMenu();
       const meta = roleMeta[role] || roleMeta.student;
-      document.getElementById('loginRoleInput').value = role;
-      document.getElementById('modalRoleTag').textContent = meta.label;
-      document.getElementById('modalRoleTag').className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${meta.badgeClass}`;
-      document.getElementById('modalTitle').textContent = meta.label;
+      const roleInp = document.getElementById('loginRoleInput');
+      const tagEl = document.getElementById('modalRoleTag');
+      const titleEl = document.getElementById('modalTitle');
+      const userInp = document.getElementById('loginUserId');
+      const passInp = document.getElementById('loginPassword');
+      const modalEl = document.getElementById('loginModal');
+
+      if (roleInp) roleInp.value = role;
+      if (tagEl) {
+        tagEl.textContent = meta.label;
+        tagEl.className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${meta.badgeClass}`;
+      }
+      if (titleEl) titleEl.textContent = meta.label;
 
       if (role === 'employee') {
-        const firstEmp = (nbceEmployeesList || [])[0];
-        document.getElementById('loginUserId').value = firstEmp ? firstEmp.empId : '';
-        document.getElementById('loginPassword').value = firstEmp ? firstEmp.password : '';
+        const empArr = (typeof nbceEmployeesList !== 'undefined' && Array.isArray(nbceEmployeesList))
+          ? nbceEmployeesList
+          : safeParseStorage('nbce_employees_list', []);
+        const firstEmp = empArr[0];
+        if (userInp) userInp.value = firstEmp ? firstEmp.empId : '';
+        if (passInp) passInp.value = firstEmp ? firstEmp.password : '';
       } else if (role === 'teacher') {
-        const firstTch = (centreTeachersList || [])[0];
-        document.getElementById('loginUserId').value = firstTch ? firstTch.teacherId : '';
-        document.getElementById('loginPassword').value = firstTch ? firstTch.password : '';
+        const tchArr = (typeof centreTeachersList !== 'undefined' && Array.isArray(centreTeachersList))
+          ? centreTeachersList
+          : safeParseStorage('nbce_centre_teachers_list', []);
+        const firstTch = tchArr[0];
+        if (userInp) userInp.value = firstTch ? firstTch.teacherId : '';
+        if (passInp) passInp.value = firstTch ? firstTch.password : '';
       } else if (role === 'student') {
-        document.getElementById('loginUserId').value = '';
-        document.getElementById('loginPassword').value = '';
+        if (userInp) userInp.value = '';
+        if (passInp) passInp.value = '';
       } else {
-        document.getElementById('loginUserId').value = meta.defaultId;
-        document.getElementById('loginPassword').value = '123456';
+        if (userInp) userInp.value = meta.defaultId;
+        if (passInp) passInp.value = '123456';
       }
-      document.getElementById('loginModal').classList.remove('hidden');
+      if (modalEl) {
+        modalEl.classList.remove('hidden');
+        modalEl.style.display = 'flex';
+      }
     }
 
     function closeLoginModal() {
-      document.getElementById('loginModal').classList.add('hidden');
+      const modalEl = document.getElementById('loginModal');
+      if (modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.style.display = 'none';
+      }
     }
 
     let activeStaffSession = null;
@@ -15015,6 +15188,278 @@ function toggleCpSubmenu(subId, btnEl) {
       closeAddNewCourseForm();
     }
 
+    function getDefaultSubjectsForSemester(semIndex, totalSemesters) {
+      if (totalSemesters === 1) {
+        return [
+          { name: 'MS Word', code: 'SUB101', fullMarks: 100, passMarks: 40 },
+          { name: 'MS Excel', code: 'SUB102', fullMarks: 100, passMarks: 40 },
+          { name: 'MS PowerPoint', code: 'SUB103', fullMarks: 100, passMarks: 40 },
+          { name: 'Computer Fundamentals', code: 'SUB104', fullMarks: 100, passMarks: 40 },
+          { name: 'Practical', code: 'SUB105', fullMarks: 100, passMarks: 40 }
+        ];
+      }
+      if (semIndex === 0) {
+        return [
+          { name: 'Computer Fundamentals', code: 'S101', fullMarks: 100, passMarks: 40 },
+          { name: 'MS Word', code: 'S102', fullMarks: 100, passMarks: 40 },
+          { name: 'MS Excel', code: 'S103', fullMarks: 100, passMarks: 40 },
+          { name: 'Practical', code: 'S104', fullMarks: 200, passMarks: 80 }
+        ];
+      }
+      return [
+        { name: 'Tally Prime', code: 'S201', fullMarks: 100, passMarks: 40 },
+        { name: 'Advanced Excel', code: 'S202', fullMarks: 100, passMarks: 40 },
+        { name: 'DTP', code: 'S203', fullMarks: 100, passMarks: 40 },
+        { name: 'Web Design', code: 'S204', fullMarks: 100, passMarks: 40 },
+        { name: 'Practical', code: 'S205', fullMarks: 200, passMarks: 80 }
+      ];
+    }
+
+    function renderAncSemesterBlocks(existingSemesters = null) {
+      const container = document.getElementById('ancSemestersMarksContainer');
+      const semSel = document.getElementById('ancSemestersSelect');
+      if (!container || !semSel) return;
+
+      const count = Math.max(1, Math.min(8, parseInt(semSel.value || '1', 10) || 1));
+      const blocks = [];
+
+      for (let i = 0; i < count; i++) {
+        const savedSem = Array.isArray(existingSemesters) ? existingSemesters[i] : null;
+        const semName = savedSem?.semesterName || `Semester ${i + 1}`;
+        const subjects = (Array.isArray(savedSem?.subjects) && savedSem.subjects.length)
+          ? savedSem.subjects
+          : getDefaultSubjectsForSemester(i, count);
+
+        const subRowsHtml = subjects.map((sub) => `
+          <div class="anc-subject-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Name</label>
+              <input type="text" value="${escapeProfileAttr(sub.name || '')}" oninput="recalcAncSemesterTotals()" placeholder="Subject name" class="anc-sub-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Code</label>
+              <input type="text" value="${escapeProfileAttr(sub.code || '')}" oninput="recalcAncSemesterTotals()" placeholder="SUB101" class="anc-sub-code w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono uppercase outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Full Marks</label>
+              <input type="number" min="0" step="1" value="${Number(sub.fullMarks || 0)}" oninput="recalcAncSemesterTotals()" class="anc-sub-fm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pass Marks</label>
+              <input type="number" min="0" step="1" value="${Number(sub.passMarks || 0)}" oninput="recalcAncSemesterTotals()" class="anc-sub-pm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
+            </div>
+            <div class="sm:col-span-2 flex justify-end sm:pt-4">
+              <button type="button" onclick="deleteAncSubjectRow(this)" title="Delete Subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        blocks.push(`
+          <div class="anc-semester-block p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3" data-sem-index="${i}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-900 text-brand-gold font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-md">#${i + 1}</span>
+                <input type="text" value="${escapeProfileAttr(semName)}" class="anc-sem-name px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-brand-950 outline-none">
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="anc-sem-total-badge font-mono text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-lg">Semester Full Marks: 0</span>
+                <button type="button" onclick="addAncSubjectRow(${i})" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> Add Subject
+                </button>
+              </div>
+            </div>
+            <div class="anc-subjects-list space-y-2">
+              ${subRowsHtml}
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = blocks.join('');
+      recalcAncSemesterTotals();
+    }
+
+    function addAncSubjectRow(semIndex) {
+      const block = document.querySelector(`.anc-semester-block[data-sem-index="${semIndex}"] .anc-subjects-list`);
+      if (!block) return;
+      const row = document.createElement('div');
+      row.className = 'anc-subject-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <div class="sm:col-span-4">
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Name</label>
+          <input type="text" value="" oninput="recalcAncSemesterTotals()" placeholder="Subject name" class="anc-sub-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Code</label>
+          <input type="text" value="" oninput="recalcAncSemesterTotals()" placeholder="SUB109" class="anc-sub-code w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono uppercase outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Full Marks</label>
+          <input type="number" min="0" step="1" value="100" oninput="recalcAncSemesterTotals()" class="anc-sub-fm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pass Marks</label>
+          <input type="number" min="0" step="1" value="40" oninput="recalcAncSemesterTotals()" class="anc-sub-pm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
+        </div>
+        <div class="sm:col-span-2 flex justify-end sm:pt-4">
+          <button type="button" onclick="deleteAncSubjectRow(this)" title="Delete Subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `;
+      block.appendChild(row);
+      recalcAncSemesterTotals();
+    }
+
+    function deleteAncSubjectRow(btnEl) {
+      const row = btnEl?.closest('.anc-subject-row');
+      if (!row) return;
+      row.remove();
+      recalcAncSemesterTotals();
+    }
+
+    function collectSemesterMarksDistribution() {
+      const semBlocks = Array.from(document.querySelectorAll('#ancSemestersMarksContainer .anc-semester-block'));
+      let courseTotalFullMarks = 0;
+      const semestersData = semBlocks.map((block, idx) => {
+        const semName = (block.querySelector('.anc-sem-name')?.value || '').trim() || `Semester ${idx + 1}`;
+        const subjects = [];
+        let semFullMarks = 0;
+
+        block.querySelectorAll('.anc-subject-row').forEach(r => {
+          const sName = (r.querySelector('.anc-sub-name')?.value || '').trim();
+          const sCode = (r.querySelector('.anc-sub-code')?.value || '').trim().toUpperCase();
+          const fm = parseInt(r.querySelector('.anc-sub-fm')?.value || '0', 10) || 0;
+          const pm = parseInt(r.querySelector('.anc-sub-pm')?.value || '0', 10) || 0;
+          semFullMarks += fm;
+          if (sName || sCode || fm > 0) {
+            subjects.push({ name: sName || `Subject ${subjects.length + 1}`, code: sCode, fullMarks: fm, passMarks: pm });
+          }
+        });
+
+        courseTotalFullMarks += semFullMarks;
+        const badge = block.querySelector('.anc-sem-total-badge');
+        if (badge) badge.textContent = `Semester Full Marks: ${semFullMarks}`;
+
+        return { semesterName: semName, fullMarks: semFullMarks, subjects };
+      });
+
+      return { semestersData, courseTotalFullMarks };
+    }
+
+    function recalcAncSemesterTotals() {
+      const { courseTotalFullMarks } = collectSemesterMarksDistribution();
+      const fmInp = document.getElementById('ancFullMarksInput');
+      if (fmInp) fmInp.value = String(courseTotalFullMarks);
+      const badge = document.getElementById('ancCourseTotalMarksBadge');
+      if (badge) badge.textContent = `Course Full Marks: ${courseTotalFullMarks}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAncSemesterBlocks();
+    });
+
+    function resolveRegistrationFeeForStudent(studentObj) {
+      const courseStr = String(studentObj?.course || '').trim();
+      const courseBaseName = courseStr.split('(')[0].trim().toLowerCase();
+      const cCode = String(studentObj?.centre_code || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+
+      let centreState = '';
+      if (Array.isArray(cachedFranchises)) {
+        const fRow = cachedFranchises.find(f => {
+          const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(f) : {};
+          const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(f.id)]) || {};
+          return String(ov.centreCode || m.centreCode || '').trim().toUpperCase() === cCode;
+        });
+        if (fRow) {
+          const m = typeof parseFranchiseRecord === 'function' ? parseFranchiseRecord(fRow) : {};
+          const ov = (typeof localFranchiseOverrides !== 'undefined' && localFranchiseOverrides[String(fRow.id)]) || {};
+          centreState = String(ov.state || m.state || '').trim().toLowerCase();
+        }
+      }
+
+      const feesArr = (typeof courseFeesList !== 'undefined' && Array.isArray(courseFeesList))
+        ? courseFeesList
+        : safeParseStorage('nbce_course_fees_list', []);
+
+      const matchesCourse = (entry) => {
+        const eName = String(entry?.courseName || '').trim().toLowerCase();
+        return eName && (eName === courseStr.toLowerCase() || eName === courseBaseName || courseStr.toLowerCase().includes(eName));
+      };
+
+      const specificStateMatch = centreState
+        ? feesArr.find(x => matchesCourse(x) && String(x.state || '').trim().toLowerCase() === centreState)
+        : null;
+      if (specificStateMatch) {
+        return { amount: Number(specificStateMatch.fees || 0), point: Number(specificStateMatch.point || 0), source: specificStateMatch.state };
+      }
+
+      const allStateMatch = feesArr.find(x => matchesCourse(x) && String(x.state || '').trim().toLowerCase() === 'all state');
+      if (allStateMatch) {
+        return { amount: Number(allStateMatch.fees || 0), point: Number(allStateMatch.point || 0), source: 'All State' };
+      }
+
+      const courseRec = (Array.isArray(adminCoursesList) ? adminCoursesList : []).find(c => {
+        const cName = String(c.name || c.course_name || '').trim().toLowerCase();
+        return cName && (cName === courseStr.toLowerCase() || cName === courseBaseName || courseStr.toLowerCase().includes(cName));
+      });
+      if (courseRec && Number(courseRec.fees || 0) > 0) {
+        return { amount: Number(courseRec.fees || 0), point: Number(courseRec.points || 0), source: 'Course Default' };
+      }
+
+      return { amount: 0, point: 0, source: 'Default' };
+    }
+
+    const origRegisterAcceptedStudentFn = typeof registerAcceptedStudent === 'function' ? registerAcceptedStudent : null;
+    window.registerAcceptedStudent = async function(appNo) {
+      const targetKey = String(appNo || '');
+      const stObj = (cachedStudents || []).find(s => String(s.app_no || s.reg_no) === targetKey);
+      if (stObj) {
+        const feeInfo = resolveRegistrationFeeForStudent(stObj);
+        const regFee = Number(feeInfo.amount || 0);
+        const cCode = String(stObj.centre_code || document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+
+        if (regFee > 0 && typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions)) {
+          const alreadyDeducted = accountTransactions.some(t =>
+            t.type === 'Deduct' &&
+            String(t.centreCode || '').toUpperCase() === cCode &&
+            String(t.purpose || '').includes(targetKey)
+          );
+          if (!alreadyDeducted) {
+            const newTxn = {
+              id: 'TXN_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              centreCode: cCode,
+              type: 'Deduct',
+              accountType: 'Main',
+              bankName: 'NBCE Wallet',
+              mode: 'Registration Fee',
+              depositAcName: stObj.name || targetKey,
+              txnNumber: 'REG-' + targetKey,
+              depositDate: new Date().toISOString().slice(0, 10),
+              amount: regFee,
+              purpose: `Student Registration Fee (${stObj.course || 'Course'}) - ${stObj.name || ''} [App: ${targetKey}]`,
+              status: 'Approved',
+              createdAt: new Date().toISOString()
+            };
+            accountTransactions.unshift(newTxn);
+            try {
+              localStorage.setItem('nbce_account_transactions', JSON.stringify(accountTransactions));
+            } catch (e) {}
+            if (typeof renderCentreAccountStatementAndBalances === 'function') {
+              renderCentreAccountStatementAndBalances();
+            }
+          }
+        }
+      }
+      if (origRegisterAcceptedStudentFn) {
+        await origRegisterAcceptedStudentFn(appNo);
+      } else {
+        await syncStudentStatusLive(appNo, 'Registered');
+      }
+    };
+
     syncMasterCatalogFromCourses();
     renderAdminCoursesTable();
     renderHomepageCoursesGrid();
@@ -15036,9 +15481,61 @@ function toggleCpSubmenu(subId, btnEl) {
       renderCourseFeesTable();
     }
 
+    function getAllCoursesForFeesFilter() {
+      const combined = [];
+      const seen = new Set();
+      const dynList = (typeof adminCoursesList !== 'undefined' && Array.isArray(adminCoursesList))
+        ? adminCoursesList.map((c, i) => typeof normalizeCourseItem === 'function' ? normalizeCourseItem(c, i) : c)
+        : [];
+      dynList.forEach(c => {
+        const key = String(c.name || '').trim().toLowerCase();
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          combined.push({
+            code: c.code || '',
+            name: c.name || '',
+            category: c.category || '',
+            baseFee: Number(c.fees || 0)
+          });
+        }
+      });
+      (Array.isArray(masterCoursesCatalog) ? masterCoursesCatalog : []).forEach(c => {
+        const key = String(c.name || '').trim().toLowerCase();
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          combined.push({
+            code: c.code || '',
+            name: c.name || '',
+            category: c.category || '',
+            baseFee: Number(c.baseFee || 0)
+          });
+        }
+      });
+      return combined;
+    }
+
+    function filterCourseFeesCourseDropdown(selectedCategory = '', selectedCourseName = '') {
+      const crsSel = document.getElementById('cfCourseSelect');
+      if (!crsSel) return;
+      const catNorm = String(selectedCategory || '').trim().toLowerCase();
+      const allCourses = getAllCoursesForFeesFilter();
+      const matching = catNorm
+        ? allCourses.filter(item => String(item.category || '').trim().toLowerCase() === catNorm)
+        : allCourses;
+      const pool = matching.length ? matching : allCourses;
+      crsSel.innerHTML = `<option value="">-- Select Course --</option>` + pool.map(item =>
+        `<option value="${escapeProfileAttr(item.name)}" data-code="${escapeProfileAttr(item.code)}" data-fee="${escapeProfileAttr(item.baseFee)}" ${item.name === selectedCourseName ? 'selected' : ''}>${escapeProfileAttr(item.name)}${item.code ? ' (' + escapeProfileAttr(item.code) + ')' : ''}</option>`
+      ).join('');
+    }
+
+    function handleCourseFeeCategoryChange() {
+      const catVal = (document.getElementById('cfCategorySelect')?.value || '').trim();
+      filterCourseFeesCourseDropdown(catVal, '');
+      autoCalculateCoursePoint();
+    }
+
     function populateCourseFeesDropdowns(selectedCategory = '', selectedCourseName = '') {
       const catSel = document.getElementById('cfCategorySelect');
-      const crsSel = document.getElementById('cfCourseSelect');
 
       if (catSel) {
         const activeCats = (Array.isArray(courseCategories) ? courseCategories : []).filter(
@@ -15046,18 +15543,11 @@ function toggleCpSubmenu(subId, btnEl) {
         );
         const catOptions = activeCats.length ? activeCats : (Array.isArray(courseCategories) ? courseCategories : []);
         catSel.innerHTML = `<option value="">-- Select Category --</option>` + catOptions.map(c =>
-          `<option value="${c.name}" data-point="${c.point ?? 0}" ${c.name === selectedCategory ? 'selected' : ''}>${c.name}</option>`
+          `<option value="${escapeProfileAttr(c.name)}" data-point="${c.point ?? 0}" ${c.name === selectedCategory ? 'selected' : ''}>${escapeProfileAttr(c.name)}</option>`
         ).join('');
       }
 
-      if (crsSel) {
-        const approvedOnly = (Array.isArray(masterCoursesCatalog) ? masterCoursesCatalog : []).filter(
-          item => String(item.approval || '').trim().toLowerCase() === 'approved'
-        );
-        crsSel.innerHTML = `<option value="">-- Select Approved Course --</option>` + approvedOnly.map(item =>
-          `<option value="${item.name}" data-code="${item.code}" data-fee="${item.baseFee}" ${item.name === selectedCourseName ? 'selected' : ''}>${item.name} (${item.code})</option>`
-        ).join('');
-      }
+      filterCourseFeesCourseDropdown(selectedCategory, selectedCourseName);
     }
 
     function autoCalculateCoursePoint() {
@@ -15163,8 +15653,12 @@ function toggleCpSubmenu(subId, btnEl) {
         return;
       }
 
-      const rawFees = parseFloat(String(document.getElementById('cfFeesInput')?.value || '0').replace(/[^0-9.]/g, ''));
-      if (isNaN(rawFees) || rawFees < 0) return;
+      const rawFeesStr = String(document.getElementById('cfFeesInput')?.value || '').trim();
+      const rawFees = parseFloat(rawFeesStr.replace(/[^0-9.]/g, ''));
+      if (!rawFeesStr || isNaN(rawFees) || rawFees <= 0) {
+        alert('Registration Fees is mandatory and must be greater than 0.');
+        return;
+      }
 
       autoCalculateCoursePoint();
       const pointVal = parseInt(document.getElementById('cfPointInput')?.value || '0', 10) || 0;
@@ -17834,6 +18328,2131 @@ Head Office Solution: ${t.replyText}`;
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-</script>
+
+    
+    // =========================================================================
+    // UNIFIED NBCE FRANCHISE PANEL - STUDENT SECTION ENGINE (ALL 5 MENUS FIXED)
+    // =========================================================================
+    (function initNbceFranchiseStudentEngine() {
+      window.__nbceAppliedSearchQ = window.__nbceAppliedSearchQ || '';
+      window.__nbceAppliedCourseFilter = window.__nbceAppliedCourseFilter || 'ALL';
+      window.__nbceCategorySearchQ = window.__nbceCategorySearchQ || '';
+      window.__nbcePendingDeleteAppNo = window.__nbcePendingDeleteAppNo || '';
+      window.__nbceRegInFlightSet = window.__nbceRegInFlightSet || new Set();
+      window.__nbceRegCompletedSet = window.__nbceRegCompletedSet || new Set();
+
+      let adminExamSchedulesList = safeParseStorage('nbce_admin_exam_schedules', [
+        { id: 1, name: 'ADCA Final Theory & Practical Exam', course: 'ADCA (1 Year)', examDate: '2026-12-28', status: 'Scheduled' }
+      ]);
+
+      let adminTypingCertsList = safeParseStorage('nbce_admin_typing_certs', [
+        { id: 1, student: 'Arijit Sen (NBCE2026101)', wpm: 42, accuracy: 96, status: 'Issued' }
+      ]);
+
+      window.renderAdminExamTables = function() {
+        const exBody = document.getElementById('adminManageExamTableBody');
+        if (exBody) {
+          exBody.innerHTML = adminExamSchedulesList.map((ex, i) => `
+            <tr class="text-xs">
+              <td class="py-2.5 px-3 font-bold">${i + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-brand-950">${escapeProfileAttr(ex.name)}</td>
+              <td class="py-2.5 px-3">${escapeProfileAttr(ex.course)}</td>
+              <td class="py-2.5 px-3 font-mono">${escapeProfileAttr(ex.examDate)}</td>
+              <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${escapeProfileAttr(ex.status || 'Scheduled')}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        const tyBody = document.getElementById('adminTypingCertTableBody');
+        if (tyBody) {
+          tyBody.innerHTML = adminTypingCertsList.map((tc, i) => `
+            <tr class="text-xs">
+              <td class="py-2.5 px-3 font-bold">${i + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-brand-950">${escapeProfileAttr(tc.student)}</td>
+              <td class="py-2.5 px-3 font-mono font-bold">${escapeProfileAttr(tc.wpm)} WPM</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${escapeProfileAttr(tc.accuracy)}%</td>
+              <td class="py-2.5 px-3"><span class="bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full font-bold">${escapeProfileAttr(tc.status || 'Issued')}</span></td>
+            </tr>
+          `).join('');
+        }
+      };
+
+      window.addAdminExamSchedule = function(e) {
+        e.preventDefault();
+        const name = (document.getElementById('admExamNameInput')?.value || '').trim();
+        const course = (document.getElementById('admExamCourseInput')?.value || '').trim();
+        const examDate = (document.getElementById('admExamDateInput')?.value || '').trim();
+        if (!name || !course || !examDate) return;
+        adminExamSchedulesList.unshift({ id: Date.now(), name, course, examDate, status: 'Scheduled' });
+        localStorage.setItem('nbce_admin_exam_schedules', JSON.stringify(adminExamSchedulesList));
+        e.target.reset();
+        window.renderAdminExamTables();
+      };
+
+      window.addAdminTypingCertificate = function(e) {
+        e.preventDefault();
+        const student = (document.getElementById('admTypingStudentInput')?.value || '').trim();
+        const wpm = Number(document.getElementById('admTypingWpmInput')?.value || 0);
+        const accuracy = Number(document.getElementById('admTypingAccInput')?.value || 0);
+        if (!student || !wpm || !accuracy) return;
+        adminTypingCertsList.unshift({ id: Date.now(), student, wpm, accuracy, status: 'Issued' });
+        localStorage.setItem('nbce_admin_typing_certs', JSON.stringify(adminTypingCertsList));
+        e.target.reset();
+        window.renderAdminExamTables();
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.renderAdminExamTables === 'function') window.renderAdminExamTables();
+      });
+
+      function ensureStudentSectionModals() {
+        if (!document.getElementById('nbceAppliedDeleteConfirmModal')) {
+          const delModal = document.createElement('div');
+          delModal.id = 'nbceAppliedDeleteConfirmModal';
+          delModal.className = 'hidden fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          delModal.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs text-slate-800">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-extrabold text-base text-brand-950">Confirm Delete</h3>
+                  <p class="text-sm font-semibold text-slate-700 mt-1">Are you sure you want to delete this application?</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeNbceAppliedDeleteConfirm()" class="px-5 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button type="button" onclick="confirmNbceAppliedDeleteFinal()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs cursor-pointer">Confirm Delete</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(delModal);
+        }
+
+        if (!document.getElementById('nbceStudentRegPopupModal')) {
+          const regModal = document.createElement('div');
+          regModal.id = 'nbceStudentRegPopupModal';
+          regModal.className = 'hidden fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          regModal.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs text-slate-800">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">STUDENT REGISTRATION CONFIRMATION</span>
+                  <h3 class="font-display font-extrabold text-lg text-brand-950">Student Registration Confirmation</h3>
+                </div>
+                <button type="button" onclick="closeNbceStudentRegPopup()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <input id="nbceRegTargetAppNo" type="hidden" value="">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                <p class="font-extrabold text-brand-950">Are you sure you want to register this student? Registration fee will be deducted from the selected wallet.</p>
+                <p id="nbceRegStudentInfoLine" class="text-slate-700 font-semibold"></p>
+              </div>
+              <div id="nbceRegProjectNoticeBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-semibold">
+                This student belongs to a Project Course. Registration fee can only be deducted from the assigned Project Wallet.
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="nbceRegWalletSelect" class="block font-bold text-slate-700 mb-1">Select Wallet *</label>
+                  <select id="nbceRegWalletSelect" onchange="updateNbceRegPopupSummary()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Registration Fees (Locked)</label>
+                  <input id="nbceRegFeeLockedInput" type="text" readonly class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl font-mono font-extrabold text-emerald-800 cursor-not-allowed outline-none">
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="nbceRegWalletAvailText" class="font-mono font-bold text-slate-800">Wallet Balance: ₹0</span>
+                <span id="nbceRegPointPreviewText" class="font-mono font-bold text-brand-900">Bonus / Course Point: 0</span>
+              </div>
+              <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeNbceStudentRegPopup()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button id="nbceConfirmRegSubmitBtn" type="button" onclick="confirmNbceStudentRegistrationAction()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-check-circle"></i> Confirm Registration
+                </button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(regModal);
+        }
+
+        if (!document.getElementById('nbceRegFailedPopupModal')) {
+          const failModal = document.createElement('div');
+          failModal.id = 'nbceRegFailedPopupModal';
+          failModal.className = 'hidden fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          failModal.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-300 space-y-4 text-xs text-slate-800">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div class="space-y-1">
+                  <h3 class="font-display font-extrabold text-base text-rose-900">Registration Failed</h3>
+                  <p id="nbceRegFailedMsgText" class="text-sm font-semibold text-slate-800">Insufficient Project Wallet Balance. Registration cannot be completed. Please recharge the assigned Project Wallet.</p>
+                </div>
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeNbceRegFailedPopup()" class="px-6 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs cursor-pointer">Close</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(failModal);
+        }
+      }
+
+      window.openNbceAppliedDeleteConfirm = function(appNo) {
+        ensureStudentSectionModals();
+        window.__nbcePendingDeleteAppNo = String(appNo || '');
+        const m = document.getElementById('nbceAppliedDeleteConfirmModal');
+        if (m) {
+          m.classList.remove('hidden');
+          m.style.display = 'flex';
+        }
+      };
+
+      window.closeNbceAppliedDeleteConfirm = function() {
+        window.__nbcePendingDeleteAppNo = '';
+        const m = document.getElementById('nbceAppliedDeleteConfirmModal');
+        if (m) {
+          m.classList.add('hidden');
+          m.style.display = 'none';
+        }
+      };
+
+      window.confirmNbceAppliedDeleteFinal = async function() {
+        const targetKey = String(window.__nbcePendingDeleteAppNo || '');
+        window.closeNbceAppliedDeleteConfirm();
+        if (!targetKey) return;
+        await rejectStudentApplication(targetKey);
+      };
+
+      window.handleAppliedActionDropdown = function(appNo, selectEl) {
+        const chosen = String(selectEl?.value || '').trim();
+        if (!chosen) return;
+        selectEl.value = '';
+        if (chosen === 'Accepted') {
+          acceptStudentApplication(appNo);
+        } else if (chosen === 'Delete') {
+          window.openNbceAppliedDeleteConfirm(appNo);
+        }
+      };
+
+      window.toggleStudentExamPermissionDynamic = function(appNo) {
+        const targetKey = String(appNo || '');
+        let nextPerm = 'ENABLE';
+        localCentreStudents = (localCentreStudents || []).map(s => {
+          if (String(s.app_no || s.reg_no) === targetKey) {
+            const cur = String(s.exam_permission || 'DISABLE').toUpperCase();
+            nextPerm = cur === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+            return { ...s, exam_permission: nextPerm };
+          }
+          return s;
+        });
+        localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
+        applyLiveStudentViewsImmediately();
+        if (nbceStudentBroadcast) {
+          nbceStudentBroadcast.postMessage({ type: 'STUDENT_EXAM_PERMISSION', appNo: targetKey, examPermission: nextPerm, ts: Date.now() });
+        }
+      };
+
+      window.printStudentDetailsCard = function(appNo) {
+        const targetKey = String(appNo || '');
+        const st = (cachedStudents || []).find(s => String(s.app_no || s.reg_no) === targetKey);
+        if (!st) return;
+        openStudentViewModal(targetKey, 'print');
+      };
+
+      async function fetchCentreStudentsLatest() {
+        const activeCentreCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+        let dbRows = Array.isArray(window.cachedStudents) ? window.cachedStudents : [];
+
+        try {
+          if (typeof db !== 'undefined' && db && typeof db.from === 'function') {
+            const { data, error } = await db.from('students').select('*').order('id', { ascending: false });
+            if (!error && Array.isArray(data)) {
+              dbRows = data;
+            }
+          }
+        } catch (err) {
+          console.warn('Supabase students fetch fallback to local storage:', err);
+        }
+
+        const merged = typeof getMergedStudents === 'function' ? getMergedStudents(dbRows) : dbRows;
+        window.cachedStudents = merged;
+
+        return merged.filter(s => {
+          const sCode = String(s.centre_code || activeCentreCode).trim().toUpperCase();
+          return !s.centre_code || sCode === activeCentreCode;
+        });
+      }
+
+      window.openCentreStudentCategory = async function(catKey, btnEl) {
+        ensureStudentSectionModals();
+        window.centreKycFormExpanded = false;
+        window.activeCentreStudentCategory = catKey;
+
+        document.querySelectorAll('.cp-nav-item, .cp-sub-link').forEach(b => {
+          b.classList.remove('bg-brand-gold', 'text-brand-950', 'bg-amber-50', 'text-orange-600', 'font-bold');
+          b.classList.add('text-slate-200');
+        });
+
+        const targetBtn = btnEl || document.querySelector(`#cp-sub-students button[onclick*="'${catKey}'"]`);
+        if (targetBtn) {
+          targetBtn.classList.remove('text-slate-200', 'text-slate-300');
+          targetBtn.classList.add('bg-brand-gold', 'text-brand-950', 'font-bold');
+        }
+
+        const titleMap = {
+          'applied': 'Applied Student',
+          'accepted': 'Accepted Student',
+          'registered': 'Registered Student',
+          'exam-complete': 'Exam Completed Student',
+          'certified': 'Certified Student'
+        };
+        const heading = titleMap[catKey] || 'Applied Student';
+        const headingEl = document.getElementById('cpActiveHeading');
+        if (headingEl) headingEl.textContent = heading;
+
+        const kpiRowCat = document.getElementById('cpKpiCardsRow');
+        if (kpiRowCat) {
+          kpiRowCat.classList.remove('hidden');
+          kpiRowCat.style.display = '';
+        }
+
+        document.querySelectorAll('.cp-workspace-panel').forEach(p => {
+          p.classList.add('hidden');
+          p.style.display = 'none';
+        });
+
+        if (typeof syncCentreProjectWalletVisibility === 'function') {
+          syncCentreProjectWalletVisibility(false);
+        }
+
+        const catView = document.getElementById('cp-view-students-category');
+        if (!catView) return;
+        catView.classList.remove('hidden');
+        catView.style.display = 'block';
+
+        catView.innerHTML = `
+          <div class="p-10 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-center gap-3 text-center">
+            <div class="w-9 h-9 border-4 border-brand-900 border-t-brand-gold rounded-full animate-spin"></div>
+            <p class="text-xs font-bold text-brand-950">Loading ${escapeProfileAttr(heading)} Records...</p>
+          </div>
+        `;
+
+        try {
+          const studentsForCentre = await fetchCentreStudentsLatest();
+          window.renderCentreCategoryStudentTable(studentsForCentre);
+        } catch (err) {
+          console.error('Error loading student category:', err);
+          catView.innerHTML = `
+            <div class="p-6 rounded-2xl border border-rose-300 bg-rose-50 text-rose-900 text-xs space-y-2">
+              <p class="font-extrabold text-sm"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>Failed to load student records</p>
+              <p>${escapeProfileAttr(err?.message || 'Unexpected error occurred while fetching student data.')}</p>
+              <button type="button" onclick="openCentreStudentCategory('${escapeProfileAttr(catKey)}', null)" class="mt-2 bg-rose-700 text-white font-bold px-4 py-1.5 rounded-lg cursor-pointer">Retry</button>
+            </div>
+          `;
+        }
+      };
+
+      window.renderCentreCategoryStudentTable = function(preloadedList = null) {
+        ensureStudentSectionModals();
+        const catView = document.getElementById('cp-view-students-category');
+        if (!catView) return;
+
+        const activeCentreCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+        const allList = Array.isArray(preloadedList)
+          ? preloadedList
+          : (typeof getMergedStudents === 'function' ? getMergedStudents(window.cachedStudents || []) : (window.cachedStudents || [])).filter(s => {
+              const sCode = String(s.centre_code || activeCentreCode).trim().toUpperCase();
+              return !s.centre_code || sCode === activeCentreCode;
+            });
+
+        const cat = window.activeCentreStudentCategory || 'applied';
+
+        if (cat === 'applied') {
+          const appliedList = allList.filter(s => {
+            const st = String(s.status || 'Applied').toLowerCase();
+            return st === 'applied' || st === 'pending';
+          });
+
+          const courseSet = new Set();
+          appliedList.forEach(s => { if (s.course) courseSet.add(String(s.course).trim()); });
+          if (Array.isArray(window.adminCoursesList)) {
+            window.adminCoursesList.forEach(c => { if (c && c.name) courseSet.add(String(c.name).trim()); });
+          }
+          const courseOpts = Array.from(courseSet).filter(Boolean);
+
+          const qNorm = String(window.__nbceAppliedSearchQ || '').trim().toLowerCase();
+          const cFilter = String(window.__nbceAppliedCourseFilter || 'ALL');
+
+          const filtered = appliedList.filter(s => {
+            if (cFilter !== 'ALL' && String(s.course || '').trim() !== cFilter) return false;
+            if (!qNorm) return true;
+            return [s.app_no, s.reg_no, s.name, s.mobile, s.whatsapp, s.dob]
+              .some(v => String(v || '').toLowerCase().includes(qNorm));
+          });
+
+          const cardsHtml = filtered.length ? filtered.map(s => {
+            const appNo = String(s.app_no || s.reg_no || '');
+            const phoneVal = String(s.mobile || '-');
+            const waVal = String(s.whatsapp || s.mobile || '-');
+            const dobText = s.dob ? formatReadableDateText(s.dob) : '-';
+            const addrText = String(s.address || '-');
+            const qualText = String(s.qualification || '-');
+            const husbandText = String(s.husband_name || s.guardian_name || s.father_name || '-');
+            const admDateText = String(s.admission_date || new Date().toISOString().slice(0, 10));
+
+            const photoBox = s.photo_url
+              ? `<img src="${escapeProfileAttr(s.photo_url)}" alt="${escapeProfileAttr(s.name)}" class="w-36 h-40 object-cover rounded-md border border-slate-300 shadow-2xs bg-white">`
+              : `<div class="w-36 h-40 rounded-md bg-white border border-slate-300 flex items-center justify-center text-xs font-bold text-slate-500">No Photo</div>`;
+
+            return `
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 sm:p-5 shadow-2xs relative">
+                <div class="flex items-center justify-end gap-2 mb-2 no-print">
+                  <button type="button" onclick="openCentreEditStudentModal('${escapeProfileAttr(appNo)}')" title="Edit Student" class="p-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                  <button type="button" onclick="openStudentViewModal('${escapeProfileAttr(appNo)}', 'print')" title="Print Student" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer"><i class="fa-solid fa-print text-xs"></i></button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                  <div class="md:col-span-4 flex flex-col items-start space-y-2.5">
+                    ${photoBox}
+                    <div class="text-sm font-extrabold text-rose-600">Pending..</div>
+                    <select aria-label="Select Action" onchange="handleAppliedActionDropdown('${escapeProfileAttr(appNo)}', this)" class="w-44 px-3 py-2 bg-white border border-slate-300 rounded-md text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer no-print">
+                      <option value="">Select Action</option>
+                      <option value="Accepted">🟢 Accepted</option>
+                      <option value="Delete">🔴 Delete</option>
+                    </select>
+                  </div>
+                  <div class="md:col-span-8 divide-y divide-emerald-100/90 text-xs sm:text-sm">
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Application No.</span><span class="col-span-7 sm:col-span-8 font-mono font-bold text-slate-900">${escapeProfileAttr(appNo)}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Name</span><span class="col-span-7 sm:col-span-8 font-extrabold uppercase text-slate-950">${escapeProfileAttr(s.name || '-')}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Course</span><span class="col-span-7 sm:col-span-8 font-semibold text-slate-900">${escapeProfileAttr(s.course || '-')}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2 items-center"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Phone</span><span class="col-span-7 sm:col-span-8 font-mono font-bold text-emerald-700 flex flex-wrap items-center gap-3"><span>${escapeProfileAttr(phoneVal)}</span><span class="text-slate-800 font-sans font-bold">Whatsapp No: <span class="font-mono text-emerald-700">${escapeProfileAttr(waVal)}</span></span></span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Date of Birth</span><span class="col-span-7 sm:col-span-8 text-slate-900">${escapeProfileAttr(dobText)}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Address</span><span class="col-span-7 sm:col-span-8 font-semibold uppercase text-slate-900">${escapeProfileAttr(addrText)}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Qualification</span><span class="col-span-7 sm:col-span-8 font-semibold text-slate-900">${escapeProfileAttr(qualText)}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Husband Name</span><span class="col-span-7 sm:col-span-8 font-semibold uppercase text-slate-900">${escapeProfileAttr(husbandText)}</span></div>
+                    <div class="py-1.5 grid grid-cols-12 gap-2"><span class="col-span-5 sm:col-span-4 font-bold text-slate-900">Date of Admission</span><span class="col-span-7 sm:col-span-8 font-mono text-slate-900">${escapeProfileAttr(admDateText)}</span></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs font-bold text-slate-500">No Student Records Found</div>`;
+
+          catView.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                <h4 class="font-display font-extrabold text-xl text-emerald-800">Applied Student List</h4>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <input type="text" value="${escapeProfileAttr(window.__nbceAppliedSearchQ)}" oninput="window.__nbceAppliedSearchQ = this.value; renderCentreCategoryStudentTable();" placeholder="Search by Student Name, Phone, DOB, Form No." class="w-full sm:w-80 px-3.5 py-2 bg-white border border-slate-300 rounded-md text-xs outline-none focus:ring-2 focus:ring-emerald-500">
+                <select onchange="window.__nbceAppliedCourseFilter = this.value; renderCentreCategoryStudentTable();" class="w-full sm:w-56 px-3.5 py-2 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="ALL" ${cFilter === 'ALL' ? 'selected' : ''}>Select Course</option>
+                  ${courseOpts.map(c => `<option value="${escapeProfileAttr(c)}" ${cFilter === c ? 'selected' : ''}>${escapeProfileAttr(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="space-y-4">${cardsHtml}</div>
+            </div>
+          `;
+          return;
+        }
+
+        if (cat === 'accepted') {
+          const acceptedRows = allList.filter(s => {
+            const st = String(s.status || '').toLowerCase();
+            return st === 'accepted' || st === 'verified';
+          });
+
+          const rowsHtml = acceptedRows.length ? acceptedRows.map(s => {
+            const appNo = String(s.app_no || s.reg_no || '');
+            const isExamEnabled = String(s.exam_permission || 'DISABLE').toUpperCase() === 'ENABLE';
+            const examPw = typeof ensureStudentExamPassword === 'function' ? ensureStudentExamPassword(s) : (s.exam_password || 'NBCE1234');
+            const admDateText = s.admission_date ? formatReadableDateText(s.admission_date) : '-';
+            const dobText = s.dob ? formatReadableDateText(s.dob) : '-';
+
+            const photoHtml = s.photo_url
+              ? `<img src="${escapeProfileAttr(s.photo_url)}" alt="${escapeProfileAttr(s.name)}" class="w-12 h-14 object-cover rounded-lg border border-slate-300 shadow-2xs">`
+              : `<div class="w-12 h-14 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-500">Photo</div>`;
+
+            return `
+              <tr class="text-xs align-top bg-white hover:bg-slate-50/70 transition">
+                <td class="py-3 px-3"><div class="flex flex-col items-start gap-1.5"><span class="font-mono font-extrabold text-[11px] bg-slate-900 text-white px-2.5 py-0.5 rounded-md">${escapeProfileAttr(appNo)}</span>${photoHtml}</div></td>
+                <td class="py-3 px-3 space-y-0.5">
+                  <div class="font-extrabold text-sm text-slate-950">${escapeProfileAttr(s.name || '-')}</div>
+                  <div class="text-slate-700 font-semibold">Course: <strong class="text-slate-900">${escapeProfileAttr(s.course || '-')}</strong></div>
+                  <div class="text-slate-600">Admission: ${escapeProfileAttr(admDateText)}</div>
+                  <div class="text-slate-600">DOB: ${escapeProfileAttr(dobText)}</div>
+                  <div class="text-slate-600">Address: ${escapeProfileAttr(s.address || '-')}</div>
+                </td>
+                <td class="py-3 px-3 space-y-0.5">
+                  <div class="font-mono text-slate-800">Phone: <strong>${escapeProfileAttr(s.mobile || '-')}</strong></div>
+                  <div class="font-mono text-emerald-700 font-semibold">WhatsApp: <strong>${escapeProfileAttr(s.whatsapp || s.mobile || '-')}</strong></div>
+                  <div class="text-slate-700">Qualification: <strong>${escapeProfileAttr(s.qualification || '-')}</strong></div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap"><span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold inline-block">Accepted</span></td>
+                <td class="py-3 px-3 space-y-1.5 whitespace-nowrap">
+                  <button type="button" onclick="toggleStudentExamPermissionDynamic('${escapeProfileAttr(appNo)}')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold text-white cursor-pointer inline-flex items-center gap-1.5 shadow-2xs transition ${isExamEnabled ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}">
+                    <span>${isExamEnabled ? '🟢' : '🔴'}</span><span>${isExamEnabled ? 'GREEN – ENABLE' : 'RED – DISABLE'}</span>
+                  </button>
+                  <div class="font-mono text-[11px] text-slate-700">Exam Pass: <strong class="text-slate-950">${escapeProfileAttr(examPw)}</strong></div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <button type="button" onclick="openStudentRegistrationPendingPopup('${escapeProfileAttr(appNo)}')" class="bg-amber-400 hover:bg-amber-500 text-brand-950 font-extrabold text-xs px-3.5 py-1.5 rounded-lg cursor-pointer shadow-2xs transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock"></i><span>Pending</span>
+                  </button>
+                </td>
+                <td class="py-3 px-3 no-print whitespace-nowrap">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="openCentreEditStudentModal('${escapeProfileAttr(appNo)}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                    <button type="button" onclick="openNbceAppliedDeleteConfirm('${escapeProfileAttr(appNo)}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-trash"></i> Delete</button>
+                  </div>
+                  <div class="mt-1.5">
+                    <button type="button" onclick="printStudentDetailsCard('${escapeProfileAttr(appNo)}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Print</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('') : `<tr><td colspan="7" class="py-8 px-3 text-slate-500 text-xs font-bold text-center">No Student Records Found</td></tr>`;
+
+          catView.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="text-xs font-semibold text-slate-700">Showing Accepted Student records (${acceptedRows.length})</p>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3">PHOTO &amp; APP NO.</th>
+                      <th class="py-3 px-3">STUDENT DETAILS</th>
+                      <th class="py-3 px-3">CONTACT &amp; QUAL.</th>
+                      <th class="py-3 px-3">STATUS</th>
+                      <th class="py-3 px-3">EXAM PERMISSION &amp; PASS</th>
+                      <th class="py-3 px-3">REGISTRATION STATUS</th>
+                      <th class="py-3 px-3 no-print">ACTION &amp; TOOLS</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const qCat = String(window.__nbceCategorySearchQ || '').trim().toLowerCase();
+        const filteredList = allList.filter(s => {
+          const st = String(s.status || '').toLowerCase();
+          if (st === 'rejected') return false;
+
+          let matchesCategory = false;
+          if (cat === 'registered') {
+            matchesCategory = (st === 'registered' || st === 'certified' || st === 'evaluated' || st === 'exam complete');
+          } else if (cat === 'exam-complete') {
+            matchesCategory = (st === 'evaluated' || st === 'exam complete' || st === 'certified' || (s.marks !== null && s.marks !== undefined && s.marks !== ''));
+          } else if (cat === 'certified') {
+            matchesCategory = (st === 'certified');
+          }
+
+          if (!matchesCategory) return false;
+          if (!qCat) return true;
+          return [s.registration_no, s.certificate_no, s.app_no, s.reg_no, s.name, s.course, s.mobile]
+            .some(v => String(v || '').toLowerCase().includes(qCat));
+        });
+
+        const isCertifiedTab = cat === 'certified';
+        const isExamTab = cat === 'exam-complete';
+
+        const tableRowsHtml = filteredList.length ? filteredList.map(s => {
+          const appNo = String(s.app_no || s.reg_no || '');
+          if (!s.centre_code) s.centre_code = activeCentreCode;
+          const regNo = typeof ensureStudentRegistrationNo === 'function' ? ensureStudentRegistrationNo(s) : (s.registration_no || appNo);
+          const certNo = s.certificate_no || ('CERT-' + regNo);
+          const isExamEnabled = String(s.exam_permission || 'DISABLE').toUpperCase() === 'ENABLE';
+          const examPw = typeof ensureStudentExamPassword === 'function' ? ensureStudentExamPassword(s) : (s.exam_password || 'NBCE1234');
+
+          const extraColHtml = isCertifiedTab
+            ? `<td class="py-3 px-3 font-mono font-bold text-xs text-purple-800">${escapeProfileAttr(certNo)}</td>`
+            : isExamTab
+            ? `<td class="py-3 px-3 font-mono font-bold text-xs text-sky-800">${s.marks !== null && s.marks !== undefined ? escapeProfileAttr(s.marks) + ' Marks' : 'Completed'}</td>`
+            : `<td class="py-3 px-3 whitespace-nowrap">
+                 <button type="button" onclick="toggleStudentExamPermissionDynamic('${escapeProfileAttr(appNo)}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-white cursor-pointer inline-flex items-center gap-1 ${isExamEnabled ? 'bg-emerald-600' : 'bg-rose-600'}">
+                   <span>${isExamEnabled ? '🟢' : '🔴'}</span><span>${isExamEnabled ? 'ENABLE' : 'DISABLE'}</span>
+                 </button>
+                 <div class="font-mono text-[10px] text-slate-600 mt-0.5">Pass: <strong>${escapeProfileAttr(examPw)}</strong></div>
+               </td>`;
+
+          const statusBadge = isCertifiedTab
+            ? `<span class="bg-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded-full font-bold">Certified</span>`
+            : isExamTab
+            ? `<span class="bg-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded-full font-bold">Exam Completed</span>`
+            : `<span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold">Registered</span>`;
+
+          return `
+            <tr class="text-xs align-middle bg-white hover:bg-slate-50/70 transition">
+              <td class="py-3 px-3 font-mono font-bold text-brand-950">${escapeProfileAttr(appNo)}</td>
+              <td class="py-3 px-3 font-mono font-bold text-emerald-700">${escapeProfileAttr(regNo)}</td>
+              <td class="py-3 px-3">
+                <div class="font-bold text-slate-900">${escapeProfileAttr(s.name || '-')}</div>
+                <div class="text-[11px] text-slate-500">${escapeProfileAttr(s.father_name || '')}</div>
+              </td>
+              <td class="py-3 px-3 font-semibold text-slate-800">${escapeProfileAttr(s.course || '-')}</td>
+              <td class="py-3 px-3 font-mono text-slate-700">${escapeProfileAttr(s.whatsapp || s.mobile || '-')}</td>
+              ${extraColHtml}
+              <td class="py-3 px-3">${statusBadge}</td>
+              <td class="py-3 px-3 no-print whitespace-nowrap space-x-1">
+                <button type="button" onclick="openRegistrationCertification('${escapeProfileAttr(appNo)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                  <i class="fa-solid fa-certificate"></i> Certificate
+                </button>
+                <button type="button" onclick="printStudentDetailsCard('${escapeProfileAttr(appNo)}')" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer inline-flex items-center gap-1">
+                  <i class="fa-solid fa-print"></i> Print
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="8" class="py-8 px-3 text-slate-500 text-xs font-bold text-center">No Student Records Found</td></tr>`;
+
+        const thirdHeader = isCertifiedTab ? 'Certificate No.' : isExamTab ? 'Exam Result' : 'Exam Permission';
+        const labelMap = {
+          'registered': 'Registered Student',
+          'exam-complete': 'Exam Completed Student',
+          'certified': 'Certified Student'
+        };
+
+        catView.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-700">Showing ${labelMap[cat] || 'Student'} records (${filteredList.length})</p>
+              <input type="text" value="${escapeProfileAttr(window.__nbceCategorySearchQ)}" oninput="window.__nbceCategorySearchQ = this.value; renderCentreCategoryStudentTable();" placeholder="Search Reg. No, Name, Course or Phone..." class="w-full sm:w-72 px-3.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                    <th class="py-3 px-3">App. No</th>
+                    <th class="py-3 px-3">Registration No.</th>
+                    <th class="py-3 px-3">Student Name</th>
+                    <th class="py-3 px-3">Course</th>
+                    <th class="py-3 px-3">Contact</th>
+                    <th class="py-3 px-3">${thirdHeader}</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 no-print">Action &amp; Tools</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${tableRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      };
+    })();
+
+    // =========================================================================
+    // ACCEPTED STUDENT REGISTRATION POPUP, PROJECT WALLET & AUTOMATIC ACTIONS
+    // =========================================================================
+    (function initAcceptedStudentRegistrationEngine() {
+      window.__nbceRegInFlightSet = window.__nbceRegInFlightSet || new Set();
+      window.__nbceRegCompletedSet = window.__nbceRegCompletedSet || new Set();
+      window.__nbceRegCurrentContext = window.__nbceRegCurrentContext || null;
+
+      function safeReadJson(key, fallback) {
+        try {
+          if (typeof safeParseStorage === 'function') return safeParseStorage(key, fallback);
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeEsc(val) {
+        if (typeof escapeProfileAttr === 'function') return escapeProfileAttr(val);
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function ensureRegistrationPopupsDom() {
+        let m = document.getElementById('nbceStudentRegPopupModal');
+        if (!m) {
+          m = document.createElement('div');
+          m.id = 'nbceStudentRegPopupModal';
+          m.className = 'hidden fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          m.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs text-slate-800">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">REGISTRATION STATUS • PENDING</span>
+                  <h3 class="font-display font-extrabold text-lg text-brand-950">Student Registration Confirmation</h3>
+                </div>
+                <button type="button" onclick="closeNbceStudentRegPopup()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <input id="nbceRegTargetAppNo" type="hidden" value="">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                <p class="font-extrabold text-brand-950">Are you sure you want to register this student? Registration fee will be deducted from the selected wallet.</p>
+                <p id="nbceRegStudentInfoLine" class="text-slate-700 font-semibold"></p>
+              </div>
+              <div id="nbceRegProjectNoticeBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-semibold">
+                This student belongs to a Project Course. Registration fee can only be deducted from the assigned Project Wallet.
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="nbceRegWalletSelect" class="block font-bold text-slate-700 mb-1">Select Wallet *</label>
+                  <select id="nbceRegWalletSelect" onchange="updateNbceRegPopupSummary()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-bold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Registration Fees (Course Setup)</label>
+                  <input id="nbceRegFeeLockedInput" type="text" readonly class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl font-mono font-extrabold text-emerald-800 cursor-not-allowed outline-none">
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="nbceRegWalletAvailText" class="font-mono font-bold text-slate-800">Available Balance: ₹0</span>
+                <span id="nbceRegPointPreviewText" class="font-mono font-bold text-brand-900">Course/Category Point: +0</span>
+              </div>
+              <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeNbceStudentRegPopup()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button id="nbceConfirmRegSubmitBtn" type="button" onclick="confirmNbceStudentRegistrationAction()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-check-circle"></i> Confirm Registration
+                </button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(m);
+        }
+
+        let fm = document.getElementById('nbceRegFailedPopupModal');
+        if (!fm) {
+          fm = document.createElement('div');
+          fm.id = 'nbceRegFailedPopupModal';
+          fm.className = 'hidden fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          fm.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-300 space-y-4 text-xs text-slate-800">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div class="space-y-1">
+                  <h3 class="font-display font-extrabold text-base text-rose-900">Registration Failed</h3>
+                  <p id="nbceRegFailedMsgText" class="text-sm font-semibold text-slate-800">Insufficient Project Wallet Balance. Registration cannot be completed. Please recharge the assigned Project Wallet.</p>
+                </div>
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeNbceRegFailedPopup()" class="px-6 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs cursor-pointer">Close</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(fm);
+        }
+      }
+
+      function normalizeCourseMatchKey(str) {
+        return String(str || '').toLowerCase().split('(')[0].replace(/[^a-z0-9]+/g, ' ').trim();
+      }
+
+      function resolveCourseFeeAndPointsFromSetup(studentObj) {
+        const sCourseRaw = String(studentObj?.course || '').trim();
+        const sCatRaw = String(studentObj?.course_category || '').trim();
+        const sCourseKey = normalizeCourseMatchKey(sCourseRaw);
+
+        const feesArr = (typeof courseFeesList !== 'undefined' && Array.isArray(courseFeesList))
+          ? courseFeesList
+          : safeReadJson('nbce_course_fees_list', []);
+
+        let matchedFeeItem = null;
+        if (Array.isArray(feesArr) && feesArr.length) {
+          matchedFeeItem = feesArr.find(item => {
+            const cNameKey = normalizeCourseMatchKey(item.courseName || item.course_name || '');
+            return cNameKey && sCourseKey && (cNameKey === sCourseKey || cNameKey.includes(sCourseKey) || sCourseKey.includes(cNameKey));
+          }) || null;
+        }
+
+        const coursesArr = (typeof adminCoursesList !== 'undefined' && Array.isArray(adminCoursesList))
+          ? adminCoursesList
+          : safeReadJson('nbce_admin_courses_list', []);
+
+        const matchedCourseObj = (Array.isArray(coursesArr) ? coursesArr : []).find(c => {
+          const item = typeof normalizeCourseItem === 'function' ? normalizeCourseItem(c, 0) : c;
+          const cKey = normalizeCourseMatchKey(item.name || item.course_name || '');
+          return cKey && sCourseKey && (cKey === sCourseKey || cKey.includes(sCourseKey) || sCourseKey.includes(cKey));
+        }) || null;
+
+        const catsArr = (typeof courseCategories !== 'undefined' && Array.isArray(courseCategories))
+          ? courseCategories
+          : safeReadJson('nbce_course_categories', []);
+
+        const catNameTarget = matchedFeeItem?.categoryName || matchedCourseObj?.category || sCatRaw || '';
+        const matchedCatObj = (Array.isArray(catsArr) ? catsArr : []).find(cat =>
+          String(cat.name || '').trim().toLowerCase() === String(catNameTarget || '').trim().toLowerCase()
+        ) || null;
+
+        let feeAmount = 0;
+        if (matchedFeeItem && Number(matchedFeeItem.fees) > 0) {
+          feeAmount = Number(matchedFeeItem.fees);
+        } else if (matchedCourseObj && Number(matchedCourseObj.fees || matchedCourseObj.regnFees || matchedCourseObj.registration_fees) > 0) {
+          feeAmount = Number(matchedCourseObj.fees || matchedCourseObj.regnFees || matchedCourseObj.registration_fees);
+        } else if (Number(studentObj?.registration_fee) > 0) {
+          feeAmount = Number(studentObj.registration_fee);
+        } else {
+          feeAmount = 500;
+        }
+
+        let pointToAdd = 0;
+        if (matchedFeeItem && Number(matchedFeeItem.point) > 0) {
+          pointToAdd = Number(matchedFeeItem.point);
+        } else if (matchedCourseObj && Number(matchedCourseObj.points) > 0) {
+          pointToAdd = Number(matchedCourseObj.points);
+        } else if (matchedCatObj && Number(matchedCatObj.point) > 0) {
+          pointToAdd = Number(matchedCatObj.point);
+        }
+
+        return {
+          feeAmount: Math.max(0, Number(feeAmount || 0)),
+          pointToAdd: Math.max(0, Number(pointToAdd || 0))
+        };
+      }
+
+      function findMatchingProjectForStudent(studentObj) {
+        const sCourseKey = normalizeCourseMatchKey(studentObj?.course || '');
+        if (!sCourseKey) return null;
+        const projList = (typeof nbceProjectsList !== 'undefined' && Array.isArray(nbceProjectsList))
+          ? nbceProjectsList
+          : safeReadJson('nbce_pm_projects_v1', []);
+
+        return projList.find(prj => {
+          if (!prj || prj.active === false) return false;
+          const pCourses = Array.isArray(prj.courses) ? prj.courses : [];
+          const matchesCourseList = pCourses.some(c => {
+            const pKey = normalizeCourseMatchKey(c);
+            return pKey && (pKey === sCourseKey || pKey.includes(sCourseKey) || sCourseKey.includes(pKey));
+          });
+          const matchesProjectName = normalizeCourseMatchKey(prj.name).includes(sCourseKey);
+          return matchesCourseList || matchesProjectName;
+        }) || null;
+      }
+
+      function parseDisplayedRsAmount(elId) {
+        const txt = document.getElementById(elId)?.textContent || '0';
+        const num = Number(String(txt).replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(num) ? num : 0;
+      }
+
+      function getCentreMainAndSrbBalances(centreCode) {
+        const cNorm = String(centreCode || 'NBCE0001').trim().toUpperCase();
+        const txList = (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions))
+          ? accountTransactions
+          : safeReadJson('nbce_account_transactions', []);
+
+        let mainBal = 0;
+        let srbBal = 0;
+        let hasAnyCentreTx = false;
+
+        (txList || []).forEach(t => {
+          const tCentre = String(t.centreCode || 'NBCE0001').trim().toUpperCase();
+          if (tCentre !== cNorm) return;
+          hasAnyCentreTx = true;
+          const amt = Number(t.amount || 0);
+          const typ = String(t.type || 'Deposit');
+          const st = String(t.status || 'Pending');
+          const acc = String(t.accountType || 'Main');
+
+          if (typ === 'Deposit' && st === 'Approved') {
+            if (Array.isArray(t.walletSplits) && t.walletSplits.length) {
+              t.walletSplits.forEach(sp => {
+                if (sp.isMain) mainBal += Number(sp.amount || 0);
+              });
+            } else if (acc === 'SRB') {
+              srbBal += amt;
+            } else {
+              mainBal += amt;
+            }
+          } else if (typ === 'Refund') {
+            if (acc === 'SRB') srbBal += amt;
+            else mainBal += amt;
+          } else if (typ === 'Deduct') {
+            if (acc === 'SRB') srbBal = Math.max(0, srbBal - amt);
+            else mainBal = Math.max(0, mainBal - amt);
+          }
+        });
+
+        if (!hasAnyCentreTx) {
+          const domMain = parseDisplayedRsAmount('cpMainBalanceAmount');
+          const domSrb = parseDisplayedRsAmount('cpSrbBalanceAmount');
+          if (domMain > 0) mainBal = domMain;
+          if (domSrb > 0) srbBal = domSrb;
+        }
+
+        return { mainBal, srbBal };
+      }
+
+      function getProjectWalletAvailableBalance(prj, centreCode) {
+        if (!prj) return 0;
+        const cNorm = String(centreCode || 'NBCE0001').trim().toUpperCase();
+        let approvedSplitsSum = 0;
+        const txList = (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions))
+          ? accountTransactions
+          : safeReadJson('nbce_account_transactions', []);
+
+        (txList || []).forEach(t => {
+          if (t.status !== 'Approved') return;
+          if (String(t.centreCode || 'NBCE0001').trim().toUpperCase() !== cNorm) return;
+          if (Array.isArray(t.walletSplits)) {
+            t.walletSplits.forEach(sp => {
+              if (!sp.isMain && sp.walletId === prj.id) {
+                approvedSplitsSum += Number(sp.amount || 0);
+              }
+            });
+          }
+        });
+
+        const explicitBal = Math.max(0, Number(prj.availableWallet || 0));
+        return explicitBal > 0 ? explicitBal : approvedSplitsSum;
+      }
+
+      function findStudentByKey(key) {
+        const k = String(key || '').trim();
+        if (!k) return null;
+        const pools = [
+          Array.isArray(window.cachedStudents) ? window.cachedStudents : [],
+          (typeof cachedStudents !== 'undefined' && Array.isArray(cachedStudents)) ? cachedStudents : [],
+          (typeof localCentreStudents !== 'undefined' && Array.isArray(localCentreStudents)) ? localCentreStudents : [],
+          safeReadJson('nbce_local_students', [])
+        ];
+        for (const pool of pools) {
+          const hit = pool.find(s => String(s?.app_no || s?.reg_no || s?.id || '').trim() === k);
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      window.openStudentRegistrationPendingPopup = function(appNo) {
+        ensureRegistrationPopupsDom();
+        const key = String(appNo || '').trim();
+        if (!key) return;
+        if (window.__nbceRegInFlightSet.has(key) || window.__nbceRegCompletedSet.has(key)) return;
+
+        const st = findStudentByKey(key) || { app_no: key, reg_no: key, name: 'Student', course: 'General Course' };
+        const activeCentreCode = (document.getElementById('centrePanelCodePill')?.textContent || st.centre_code || 'NBCE0001').trim().toUpperCase();
+        const feeMeta = resolveCourseFeeAndPointsFromSetup(st);
+        const matchedProject = findMatchingProjectForStudent(st);
+        const balances = getCentreMainAndSrbBalances(activeCentreCode);
+
+        const walletOptions = [];
+        if (matchedProject) {
+          const pWalletBal = getProjectWalletAvailableBalance(matchedProject, activeCentreCode);
+          walletOptions.push({
+            id: `PROJECT::${matchedProject.id}`,
+            label: `${matchedProject.name} Wallet`,
+            balance: pWalletBal,
+            isProject: true,
+            projectId: matchedProject.id
+          });
+        } else {
+          walletOptions.push({
+            id: 'MAIN',
+            label: 'Main Balance',
+            balance: balances.mainBal,
+            isProject: false,
+            projectId: ''
+          });
+          walletOptions.push({
+            id: 'SRB',
+            label: 'SRB Balance',
+            balance: balances.srbBal,
+            isProject: false,
+            projectId: ''
+          });
+        }
+
+        window.__nbceRegCurrentContext = {
+          appNo: key,
+          student: st,
+          centreCode: activeCentreCode,
+          feeAmount: feeMeta.feeAmount,
+          pointToAdd: feeMeta.pointToAdd,
+          matchedProject,
+          walletOptions
+        };
+
+        const targetInput = document.getElementById('nbceRegTargetAppNo');
+        if (targetInput) targetInput.value = key;
+
+        const infoLine = document.getElementById('nbceRegStudentInfoLine');
+        if (infoLine) {
+          infoLine.textContent = `Student: ${st.name || '-'} • App No: ${key} • Course: ${st.course || '-'}`;
+        }
+
+        const feeInput = document.getElementById('nbceRegFeeLockedInput');
+        if (feeInput) {
+          feeInput.value = `₹${Number(feeMeta.feeAmount).toLocaleString('en-IN')}`;
+        }
+
+        const projNotice = document.getElementById('nbceRegProjectNoticeBox');
+        if (projNotice) {
+          projNotice.classList.toggle('hidden', !matchedProject);
+        }
+
+        const selEl = document.getElementById('nbceRegWalletSelect');
+        if (selEl) {
+          selEl.innerHTML = walletOptions.map(w =>
+            `<option value="${safeEsc(w.id)}">${safeEsc(w.label)} (₹${Number(w.balance).toLocaleString('en-IN')})</option>`
+          ).join('');
+        }
+
+        window.updateNbceRegPopupSummary();
+
+        const modal = document.getElementById('nbceStudentRegPopupModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.style.display = 'flex';
+        }
+      };
+
+      window.updateNbceRegPopupSummary = function() {
+        const ctx = window.__nbceRegCurrentContext;
+        if (!ctx) return;
+        const selId = document.getElementById('nbceRegWalletSelect')?.value;
+        const wObj = (ctx.walletOptions || []).find(w => w.id === selId) || ctx.walletOptions[0];
+        const availText = document.getElementById('nbceRegWalletAvailText');
+        const ptText = document.getElementById('nbceRegPointPreviewText');
+        if (availText && wObj) {
+          availText.textContent = `${wObj.label} Balance: ₹${Number(wObj.balance || 0).toLocaleString('en-IN')}`;
+        }
+        if (ptText) {
+          ptText.textContent = `Course/Category Point: +${Number(ctx.pointToAdd || 0)}`;
+        }
+      };
+
+      window.closeNbceStudentRegPopup = function() {
+        const m = document.getElementById('nbceStudentRegPopupModal');
+        if (m) {
+          m.classList.add('hidden');
+          m.style.display = 'none';
+        }
+      };
+
+      window.openNbceRegFailedPopup = function(msg) {
+        ensureRegistrationPopupsDom();
+        const msgEl = document.getElementById('nbceRegFailedMsgText');
+        if (msgEl && msg) msgEl.textContent = msg;
+        const fm = document.getElementById('nbceRegFailedPopupModal');
+        if (fm) {
+          fm.classList.remove('hidden');
+          fm.style.display = 'flex';
+        }
+      };
+
+      window.closeNbceRegFailedPopup = function() {
+        const fm = document.getElementById('nbceRegFailedPopupModal');
+        if (fm) {
+          fm.classList.add('hidden');
+          fm.style.display = 'none';
+        }
+      };
+
+      function buildFallbackRegNumber(centreCode) {
+        if (typeof generateStudentRegistrationNumber === 'function') {
+          return generateStudentRegistrationNumber(centreCode);
+        }
+        const yr = new Date().getFullYear();
+        const rnd = Math.floor(100000 + Math.random() * 900000);
+        return `${String(centreCode || 'NBCE0001').replace(/[^A-Z0-9]/gi, '').toUpperCase()}-${yr}-${rnd}`;
+      }
+
+      window.confirmNbceStudentRegistrationAction = async function() {
+        const ctx = window.__nbceRegCurrentContext;
+        if (!ctx) return;
+        const key = String(ctx.appNo || '').trim();
+        if (!key) return;
+
+        if (window.__nbceRegInFlightSet.has(key) || window.__nbceRegCompletedSet.has(key)) return;
+        window.__nbceRegInFlightSet.add(key);
+
+        const submitBtn = document.getElementById('nbceConfirmRegSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const selId = document.getElementById('nbceRegWalletSelect')?.value;
+          const wObj = (ctx.walletOptions || []).find(w => w.id === selId) || ctx.walletOptions[0];
+          const feeAmt = Number(ctx.feeAmount || 0);
+          const availBal = Number(wObj?.balance || 0);
+
+          if (!wObj || availBal < feeAmt) {
+            window.closeNbceStudentRegPopup();
+            window.openNbceRegFailedPopup(
+              ctx.matchedProject
+                ? 'Insufficient Project Wallet Balance. Registration cannot be completed. Please recharge the assigned Project Wallet.'
+                : `Insufficient ${wObj?.label || 'Wallet'} Balance (Available: ₹${availBal.toLocaleString('en-IN')}, Required: ₹${feeAmt.toLocaleString('en-IN')}).`
+            );
+            return;
+          }
+
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const regNoGenerated = buildFallbackRegNumber(ctx.centreCode);
+          const ptsAdded = Number(ctx.pointToAdd || 0);
+
+          const debitTxn = {
+            id: 'TXN_REG_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            centreCode: ctx.centreCode,
+            bankName: 'NBCE Wallet',
+            mode: wObj.label,
+            depositAcName: ctx.student?.name || key,
+            txnNumber: 'REG-' + regNoGenerated,
+            depositDate: todayIso,
+            amount: feeAmt,
+            purpose: `Student Registration Fee (${ctx.student?.course || 'Course'}) - Reg No: ${regNoGenerated}`,
+            status: 'Approved',
+            type: 'Deduct',
+            accountType: wObj.isProject ? 'Project' : (wObj.id === 'SRB' ? 'SRB' : 'Main'),
+            date: todayIso,
+            walletLabel: wObj.label
+          };
+
+          if (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions)) {
+            accountTransactions.unshift(debitTxn);
+            localStorage.setItem('nbce_account_transactions', JSON.stringify(accountTransactions));
+          } else {
+            const storedTx = safeReadJson('nbce_account_transactions', []);
+            storedTx.unshift(debitTxn);
+            localStorage.setItem('nbce_account_transactions', JSON.stringify(storedTx));
+          }
+
+          if (wObj.isProject && ctx.matchedProject) {
+            const updateProjFn = (list) => (list || []).map(p => {
+              if (p.id === ctx.matchedProject.id) {
+                const curW = Number(p.availableWallet ?? availBal);
+                const curPts = Number(p.totalPoints || 0);
+                const nextLedger = Array.isArray(p.ledger) ? [...p.ledger] : [];
+                nextLedger.unshift({
+                  date: todayIso,
+                  centre: ctx.centreCode,
+                  type: `${wObj.label} Debited`,
+                  amount: `-₹${feeAmt.toLocaleString('en-IN')}`,
+                  points: ptsAdded > 0 ? `+${ptsAdded}` : '+0',
+                  cashback: '₹0',
+                  note: `Reg ${regNoGenerated} (${ctx.student?.name || ''})`
+                });
+                return {
+                  ...p,
+                  availableWallet: Math.max(0, curW - feeAmt),
+                  totalPoints: curPts + ptsAdded,
+                  ledger: nextLedger
+                };
+              }
+              return p;
+            });
+
+            if (typeof nbceProjectsList !== 'undefined' && Array.isArray(nbceProjectsList)) {
+              nbceProjectsList = updateProjFn(nbceProjectsList);
+              localStorage.setItem('nbce_pm_projects_v1', JSON.stringify(nbceProjectsList));
+            } else {
+              const storedPrj = updateProjFn(safeReadJson('nbce_pm_projects_v1', []));
+              localStorage.setItem('nbce_pm_projects_v1', JSON.stringify(storedPrj));
+            }
+            if (typeof renderAllProjectViews === 'function') renderAllProjectViews();
+          } else if (ptsAdded > 0) {
+            const ptsMapKey = 'nbce_centre_earned_points_v1';
+            const ptsMap = safeReadJson(ptsMapKey, {});
+            ptsMap[ctx.centreCode] = (Number(ptsMap[ctx.centreCode]) || 0) + ptsAdded;
+            localStorage.setItem(ptsMapKey, JSON.stringify(ptsMap));
+          }
+
+          window.__nbceRegCompletedSet.add(key);
+
+          const patchStudent = (s) => {
+            if (String(s?.app_no || s?.reg_no || s?.id || '').trim() === key) {
+              return {
+                ...s,
+                status: 'Registered',
+                registration_status: 'Registered',
+                registration_no: regNoGenerated,
+                fund_used: wObj.label,
+                registered_date: todayIso,
+                points_earned: ptsAdded
+              };
+            }
+            return s;
+          };
+
+          const localArr = (typeof localCentreStudents !== 'undefined' && Array.isArray(localCentreStudents))
+            ? localCentreStudents
+            : safeReadJson('nbce_local_students', []);
+          const patchedLocal = localArr.map(patchStudent);
+          if (typeof localCentreStudents !== 'undefined') {
+            localCentreStudents = patchedLocal;
+          }
+          localStorage.setItem('nbce_local_students', JSON.stringify(patchedLocal));
+
+          if (Array.isArray(window.cachedStudents)) {
+            window.cachedStudents = window.cachedStudents.map(patchStudent);
+          }
+          if (typeof cachedStudents !== 'undefined' && Array.isArray(cachedStudents)) {
+            cachedStudents = cachedStudents.map(patchStudent);
+          }
+
+          try {
+            if (typeof db !== 'undefined' && db && typeof db.from === 'function') {
+              await db.from('students').update({ status: 'Registered' }).eq('reg_no', key);
+            }
+          } catch (dbErr) {
+            console.warn('Supabase registration update note:', dbErr);
+          }
+
+          const waRaw = String(ctx.student?.whatsapp || ctx.student?.mobile || '').replace(/[^0-9]/g, '');
+          if (waRaw) {
+            const waMsg =
+              `🎓 NBCE REGISTRATION CONFIRMED! 🎓\n\n` +
+              `Dear ${ctx.student?.name || 'Student'},\n` +
+              `Your registration is confirmed under Study Centre ${ctx.centreCode}.\n\n` +
+              `🆔 Registration No.: ${regNoGenerated}\n` +
+              `📚 Course: ${ctx.student?.course || '-'}\n` +
+              `💳 Wallet Used: ${wObj.label} (₹${feeAmt.toLocaleString('en-IN')})`;
+            if (typeof sendStudentCredentialsViaWhatsappApi === 'function') {
+              await sendStudentCredentialsViaWhatsappApi(waRaw, waMsg);
+            }
+          }
+
+          window.closeNbceStudentRegPopup();
+          if (typeof refreshDashboardData === 'function') await refreshDashboardData();
+          if (typeof applyLiveStudentViewsImmediately === 'function') applyLiveStudentViewsImmediately();
+          if (typeof renderCentreCategoryStudentTable === 'function') renderCentreCategoryStudentTable();
+          if (typeof renderCentreAccountStatementView === 'function') renderCentreAccountStatementView();
+          if (typeof refreshCentreBalanceCards === 'function') refreshCentreBalanceCards();
+
+          alert(`Registration Successful!\nStudent: ${ctx.student?.name || '-'}\nRegistration No.: ${regNoGenerated}\nDeducted from: ${wObj.label} (₹${feeAmt.toLocaleString('en-IN')})`);
+        } catch (err) {
+          console.error('Registration confirmation error:', err);
+          alert('Registration processing failed: ' + (err?.message || err));
+        } finally {
+          window.__nbceRegInFlightSet.delete(key);
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      };
+
+      // Event delegation fallback so clicking any Pending registration button always opens the popup
+      document.addEventListener('click', function(ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('button[onclick*="openStudentRegistrationPendingPopup"]') : null;
+        if (!btn) return;
+        const rawAttr = btn.getAttribute('onclick') || '';
+        const match = rawAttr.match(/openStudentRegistrationPendingPopup\(['"]([^'"]+)['"]\)/);
+        if (match && match[1]) {
+          window.openStudentRegistrationPendingPopup(match[1]);
+        }
+      }, true);
+    })();
+
+  
+    // =========================================================================
+    // DYNAMIC UPI QR PAYMENT SYSTEM (CENTRE PANEL + ADMIN UPI MAPPING + SECURITY)
+    // =========================================================================
+    (function initDynamicUpiQrPaymentEngine() {
+      const UPI_MAP_STORAGE_KEY = 'nbce_admin_upi_mappings_v1';
+      const UPI_QR_SESSION_KEY = 'nbce_upi_qr_sessions_v1';
+      const USED_UTR_STORAGE_KEY = 'nbce_used_upi_utr_v1';
+
+      const INDIA_STATES_DISTRICTS = {
+        'West Bengal': ['Nadia', 'Kolkata', 'North 24 Parganas', 'South 24 Parganas', 'Hooghly', 'Howrah', 'Murshidabad', 'Purba Bardhaman', 'Paschim Bardhaman', 'Darjeeling', 'Jalpaiguri', 'Malda', 'Purba Medinipur', 'Paschim Medinipur', 'All Districts'],
+        'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Darbhanga', 'Purnia', 'All Districts'],
+        'Assam': ['Kamrup Metropolitan', 'Dibrugarh', 'Silchar', 'Jorhat', 'Nagaon', 'All Districts'],
+        'Jharkhand': ['Ranchi', 'Dhanbad', 'East Singhbhum', 'Bokaro', 'Hazaribagh', 'All Districts'],
+        'Odisha': ['Khordha', 'Cuttack', 'Puri', 'Ganjam', 'Sambalpur', 'All Districts'],
+        'Uttar Pradesh': ['Lucknow', 'Varanasi', 'Prayagraj', 'Kanpur Nagar', 'Noida', 'All Districts'],
+        'Maharashtra': ['Mumbai Suburban', 'Pune', 'Nagpur', 'Nashik', 'Thane', 'All Districts'],
+        'Delhi': ['Central Delhi', 'New Delhi', 'South Delhi', 'North Delhi', 'All Districts']
+      };
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function escHtml(v) {
+        if (typeof escapeProfileAttr === 'function') return escapeProfileAttr(v);
+        return String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function seedDefaultUpiMappings() {
+        const existing = readJson(UPI_MAP_STORAGE_KEY, null);
+        if (Array.isArray(existing) && existing.length > 0) return existing;
+        const defaults = [
+          {
+            id: 'UPI_MAP_WB_NADIA',
+            upiId: 'nbce.nadia@upi',
+            upiName: 'NBCE Payment',
+            state: 'West Bengal',
+            district: 'Nadia',
+            status: 'Active',
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'UPI_MAP_WB_ALL',
+            upiId: 'nbce.wb@upi',
+            upiName: 'NBCE Payment',
+            state: 'West Bengal',
+            district: 'All Districts',
+            status: 'Active',
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'UPI_MAP_BIHAR_ALL',
+            upiId: 'nbce.bihar@upi',
+            upiName: 'NBCE Payment',
+            state: 'Bihar',
+            district: 'All Districts',
+            status: 'Active',
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'UPI_MAP_ASSAM_ALL',
+            upiId: 'nbce.assam@upi',
+            upiName: 'NBCE Payment',
+            state: 'Assam',
+            district: 'All Districts',
+            status: 'Active',
+            updatedAt: new Date().toISOString()
+          }
+        ];
+        writeJson(UPI_MAP_STORAGE_KEY, defaults);
+        return defaults;
+      }
+
+      function getActiveCentreLocationContext() {
+        const centreCode = (document.getElementById('centrePanelCodePill')?.textContent || 'NBCE0001').trim().toUpperCase();
+        const centres = (typeof createdCentresList !== 'undefined' && Array.isArray(createdCentresList))
+          ? createdCentresList
+          : readJson('nbce_created_centres_list', []);
+        const found = (centres || []).find(c => String(c.code || '').trim().toUpperCase() === centreCode) || null;
+        return {
+          centreId: centreCode,
+          centreName: found?.centreName || (document.getElementById('stFixedCentreNameInput')?.value || `${centreCode} Study Centre`),
+          state: String(found?.state || 'West Bengal').trim(),
+          district: String(found?.district || 'Nadia').trim()
+        };
+      }
+
+      // Priority:
+      // 1. District-Specific Active UPI mapping (exact State + District)
+      // 2. State-Level Active UPI mapping (State + All Districts / empty)
+      // 3. Otherwise null (Payment Unavailable)
+      function resolveActiveUpiForLocation(stateName, districtName) {
+        const mappings = seedDefaultUpiMappings();
+        const stNorm = String(stateName || '').trim().toLowerCase();
+        const distNorm = String(districtName || '').trim().toLowerCase();
+        const activeList = mappings.filter(m => String(m.status || 'Active') === 'Active');
+
+        if (stNorm && distNorm && distNorm !== 'all districts') {
+          const exactDistrict = activeList.find(m =>
+            String(m.state || '').trim().toLowerCase() === stNorm &&
+            String(m.district || '').trim().toLowerCase() === distNorm
+          );
+          if (exactDistrict) return { mapping: exactDistrict, level: 'District Mapping' };
+        }
+
+        const stateDefault = activeList.find(m =>
+          String(m.state || '').trim().toLowerCase() === stNorm &&
+          (!String(m.district || '').trim() || String(m.district || '').trim().toLowerCase() === 'all districts')
+        );
+        if (stateDefault) return { mapping: stateDefault, level: 'State-Level Mapping' };
+
+        return null;
+      }
+
+      function buildUpiPaymentUri({ upiId, upiName, amount, txnRef }) {
+        const pa = encodeURIComponent(String(upiId || '').trim());
+        const pn = encodeURIComponent(String(upiName || 'NBCE Payment').trim());
+        const am = Number(amount || 0).toFixed(2);
+        const tr = encodeURIComponent(String(txnRef || ('NBCE' + Date.now())).trim());
+        return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tr=${tr}&tn=${tr}`;
+      }
+
+      function ensureUpiModalsExist() {
+        if (!document.getElementById('nbceDynamicUpiQrModal')) {
+          const qrModal = document.createElement('div');
+          qrModal.id = 'nbceDynamicUpiQrModal';
+          qrModal.className = 'hidden fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          qrModal.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs text-slate-800">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">Payment Pending • UPI QR Payment</span>
+                  <h3 class="font-display font-extrabold text-lg text-brand-950">UPI QR Payment</h3>
+                </div>
+                <button type="button" onclick="closeNbceUpiQrModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+
+              <p class="text-center font-semibold text-slate-700">Scan QR using any supported UPI App</p>
+
+              <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-white border-2 border-dashed border-slate-300 space-y-2">
+                <div id="nbceUpiQrCanvasContainer" class="flex items-center justify-center min-h-[188px]"></div>
+                <p id="nbceUpiUriPreviewText" class="text-[10px] font-mono text-slate-500 break-all text-center max-w-full"></p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Amount:</span><strong id="nbceQrModalAmountText" class="font-mono text-sm font-extrabold text-emerald-700">₹5,000.00</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">UPI ID:</span><strong id="nbceQrModalUpiId" class="font-mono text-brand-950">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">UPI Name:</span><strong id="nbceQrModalUpiName" class="text-slate-900">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Mapping Rule:</span><span id="nbceQrModalLocBadge" class="font-bold text-indigo-700">-</span></div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 space-y-1">
+                <p class="font-bold"><i class="fa-solid fa-circle-info mr-1 text-amber-700"></i>What Is UPI ID | Understanding Its Functionality and Benefits</p>
+                <p>UPI ID is a virtual payment address linked to your bank/merchant account for instant INR settlement. Balance is credited only after Admin verification.</p>
+              </div>
+
+              <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
+                <button type="button" onclick="closeNbceUpiQrModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button type="button" onclick="handleNbceQrPaymentDoneClick()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-check-double"></i> Payment Done
+                </button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(qrModal);
+        }
+
+        if (!document.getElementById('nbceAdminUpiMgmtModal')) {
+          const admModal = document.createElement('div');
+          admModal.id = 'nbceAdminUpiMgmtModal';
+          admModal.className = 'hidden fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4 no-print';
+          admModal.innerHTML = `
+            <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 text-xs text-slate-800 my-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 block">UPI ID MANAGEMENT • ADMIN PANEL</span>
+                  <h3 class="font-display font-extrabold text-lg text-brand-950">Generate UPI ID</h3>
+                </div>
+                <button type="button" onclick="closeAdminUpiIdManagementModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+
+              <form id="nbceAdminUpiMappingForm" onsubmit="saveAdminUpiMappingEntry(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                <input id="admUpiEditIdInput" type="hidden" value="">
+                <div>
+                  <label for="admUpiIdInput" class="block font-bold text-slate-700 mb-1">1. UPI ID *</label>
+                  <input id="admUpiIdInput" type="text" required placeholder="example@upi" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label for="admUpiNameInput" class="block font-bold text-slate-700 mb-1">2. UPI Name *</label>
+                  <input id="admUpiNameInput" type="text" required placeholder="NBCE Payment" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                  <label for="admUpiStateSelect" class="block font-bold text-slate-700 mb-1">3. State *</label>
+                  <select id="admUpiStateSelect" required onchange="populateAdminUpiDistricts()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold outline-none focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                  <label for="admUpiDistrictSelect" class="block font-bold text-slate-700 mb-1">4. District *</label>
+                  <select id="admUpiDistrictSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold outline-none focus:ring-2 focus:ring-brand-500"></select>
+                </div>
+                <div>
+                  <label for="admUpiStatusSelect" class="block font-bold text-slate-700 mb-1">5. Status *</label>
+                  <select id="admUpiStatusSelect" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+                <button type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold py-2 px-4 rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-floppy-disk"></i> Generate / Save UPI
+                </button>
+              </form>
+
+              <p class="text-[11px] text-slate-500">Note: Configure UPI ID &amp; UPI Name issued by your bank or UPI provider. District-specific Active UPI takes priority over State-level Active UPI.</p>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase">
+                      <th class="py-2.5 px-3">Sl</th>
+                      <th class="py-2.5 px-3">UPI ID</th>
+                      <th class="py-2.5 px-3">UPI Name</th>
+                      <th class="py-2.5 px-3">State</th>
+                      <th class="py-2.5 px-3">District</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nbceAdminUpiMappingTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(admModal);
+        }
+      }
+
+      function enhanceCentrePaymentRequestFormUi() {
+        ensureUpiModalsExist();
+        seedDefaultUpiMappings();
+
+        const amtInput = document.getElementById('cpPayAmount');
+        if (!amtInput || document.getElementById('nbceGenerateQrPayBtn')) return;
+
+        const parentBox = amtInput.parentElement;
+        if (!parentBox) return;
+
+        amtInput.classList.add('flex-1');
+        const rowWrapper = document.createElement('div');
+        rowWrapper.className = 'flex items-center gap-2';
+
+        const genBtn = document.createElement('button');
+        genBtn.id = 'nbceGenerateQrPayBtn';
+        genBtn.type = 'button';
+        genBtn.onclick = function() { window.triggerGenerateDynamicUpiQr(); };
+        genBtn.className = 'bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-[11px] px-3 py-2.5 rounded-xl cursor-pointer shrink-0 inline-flex items-center gap-1.5 shadow-2xs';
+        genBtn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Generate QR Pay';
+
+        amtInput.parentNode.insertBefore(rowWrapper, amtInput);
+        rowWrapper.appendChild(amtInput);
+        rowWrapper.appendChild(genBtn);
+
+        const qrStateBlock = document.createElement('div');
+        qrStateBlock.id = 'nbceUpiQrPaymentStateBlock';
+        qrStateBlock.className = 'hidden sm:col-span-2 lg:col-span-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-300 space-y-3 text-xs';
+        qrStateBlock.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[11px]">Payment Amount (Fixed) 🔒</span>
+              <span id="nbceQrLockedSummaryText" class="font-mono font-bold text-brand-950"></span>
+            </div>
+            <span class="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">Pending Verification after Submit</span>
+          </div>
+          <div>
+            <label for="nbceUpiUtrInput" class="block font-bold text-slate-800 mb-1">UPI Transaction Number * <span class="text-[11px] font-semibold text-rose-700">(Enter UPI Transaction ID / UTR)</span></label>
+            <input id="nbceUpiUtrInput" type="text" oninput="syncUpiSubmitButtonState()" placeholder="Enter UPI Transaction ID / UTR" class="w-full px-3.5 py-2.5 bg-white border-2 border-emerald-500 rounded-xl font-mono font-bold text-brand-950 outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <p id="nbceUpiQrFeedbackMsg" class="text-[11px] font-semibold text-slate-700">Transaction Number অবশ্যই দিতে হবে।</p>
+        `;
+        parentBox.insertAdjacentElement('afterend', qrStateBlock);
+      }
+
+      function syncUpiSubmitButtonState() {
+        const stateBlock = document.getElementById('nbceUpiQrPaymentStateBlock');
+        const submitBtn = document.querySelector('#cpPaymentRequestForm button[type="submit"]');
+        if (!submitBtn) return;
+
+        const isQrModeActive = stateBlock && !stateBlock.classList.contains('hidden');
+        if (!isQrModeActive) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          return;
+        }
+
+        const utrVal = (document.getElementById('nbceUpiUtrInput')?.value || '').trim();
+        const valid = utrVal.length >= 6;
+        submitBtn.disabled = !valid;
+        submitBtn.classList.toggle('opacity-50', !valid);
+        submitBtn.classList.toggle('cursor-not-allowed', !valid);
+      }
+
+      window.triggerGenerateDynamicUpiQr = function() {
+        ensureUpiModalsExist();
+        const amtEl = document.getElementById('cpPayAmount');
+        if (!amtEl || amtEl.disabled) return;
+
+        const rawAmt = Number(amtEl.value || 0);
+        if (!Number.isFinite(rawAmt) || rawAmt <= 0) {
+          alert('Please enter a valid positive Amount (₹) first.');
+          amtEl.focus();
+          return;
+        }
+
+        const loc = getActiveCentreLocationContext();
+        const resolved = resolveActiveUpiForLocation(loc.state, loc.district);
+
+        if (!resolved || !resolved.mapping) {
+          alert(`Payment Unavailable: No Active UPI ID configured for ${loc.state} (${loc.district}).`);
+          return;
+        }
+
+        const txnRef = 'NBCEQR' + Date.now();
+        const upiUri = buildUpiPaymentUri({
+          upiId: resolved.mapping.upiId,
+          upiName: resolved.mapping.upiName,
+          amount: rawAmt,
+          txnRef
+        });
+
+        window.__nbceActiveQrSession = {
+          sessionId: 'QRS_' + Date.now(),
+          centreId: loc.centreId,
+          centreName: loc.centreName,
+          state: loc.state,
+          district: loc.district,
+          upiId: resolved.mapping.upiId,
+          upiName: resolved.mapping.upiName,
+          mappingLevel: resolved.level,
+          amount: rawAmt,
+          txnRef,
+          upiUri,
+          locked: false,
+          createdAt: new Date().toISOString()
+        };
+
+        const sessions = readJson(UPI_QR_SESSION_KEY, []);
+        sessions.unshift(window.__nbceActiveQrSession);
+        writeJson(UPI_QR_SESSION_KEY, sessions.slice(0, 100));
+
+        document.getElementById('nbceQrModalUpiId').textContent = resolved.mapping.upiId;
+        document.getElementById('nbceQrModalUpiName').textContent = resolved.mapping.upiName;
+        document.getElementById('nbceQrModalLocBadge').textContent = `${loc.state} / ${loc.district} (${resolved.level})`;
+        document.getElementById('nbceQrModalAmountText').textContent = `₹${rawAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('nbceUpiUriPreviewText').textContent = upiUri;
+
+        const qrContainer = document.getElementById('nbceUpiQrCanvasContainer');
+        qrContainer.innerHTML = '';
+        if (typeof QRCode === 'function') {
+          new QRCode(qrContainer, {
+            text: upiUri,
+            width: 184,
+            height: 184,
+            colorDark: '#061021',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          qrContainer.innerHTML = `<div class="p-3 rounded-lg bg-slate-100 font-mono text-[11px] break-all">${escHtml(upiUri)}</div>`;
+        }
+
+        const modal = document.getElementById('nbceDynamicUpiQrModal');
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      };
+
+      window.closeNbceUpiQrModal = function() {
+        const modal = document.getElementById('nbceDynamicUpiQrModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
+      };
+
+      window.handleNbceQrPaymentDoneClick = function() {
+        const sess = window.__nbceActiveQrSession;
+        if (!sess) {
+          window.closeNbceUpiQrModal();
+          return;
+        }
+
+        const amtInput = document.getElementById('cpPayAmount');
+        const qrBtn = document.getElementById('nbceGenerateQrPayBtn');
+        const modeSel = document.getElementById('cpPayMode');
+        const txnMainInput = document.getElementById('cpPayTxnNumber');
+
+        sess.locked = true;
+        sess.lockedAmount = Number(sess.amount);
+
+        if (amtInput) {
+          amtInput.value = String(sess.lockedAmount);
+          amtInput.readOnly = true;
+          amtInput.disabled = true;
+          amtInput.classList.add('bg-slate-200', 'cursor-not-allowed');
+        }
+        if (qrBtn) {
+          qrBtn.disabled = true;
+          qrBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        if (modeSel) {
+          if (!Array.from(modeSel.options).some(o => o.value === 'UPI QR')) {
+            const opt = document.createElement('option');
+            opt.value = 'UPI QR';
+            opt.textContent = 'UPI QR';
+            modeSel.appendChild(opt);
+          }
+          modeSel.value = 'UPI QR';
+          modeSel.disabled = true;
+          modeSel.classList.add('bg-slate-200', 'cursor-not-allowed');
+        }
+        if (txnMainInput) {
+          txnMainInput.required = false;
+        }
+
+        const stateBlock = document.getElementById('nbceUpiQrPaymentStateBlock');
+        if (stateBlock) {
+          stateBlock.classList.remove('hidden');
+          document.getElementById('nbceQrLockedSummaryText').textContent =
+            `₹${sess.lockedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • UPI: ${sess.upiId}`;
+        }
+
+        const utrInput = document.getElementById('nbceUpiUtrInput');
+        if (utrInput) {
+          utrInput.required = true;
+          if (txnMainInput && txnMainInput.value.trim()) {
+            utrInput.value = txnMainInput.value.trim();
+          }
+          utrInput.focus();
+        }
+
+        window.closeNbceUpiQrModal();
+        syncUpiSubmitButtonState();
+      };
+
+      window.openAdminUpiIdManagementModal = function() {
+        ensureUpiModalsExist();
+        seedDefaultUpiMappings();
+        const stateSel = document.getElementById('admUpiStateSelect');
+        if (stateSel && !stateSel.options.length) {
+          stateSel.innerHTML = Object.keys(INDIA_STATES_DISTRICTS)
+            .map(st => `<option value="${escHtml(st)}">${escHtml(st)}</option>`)
+            .join('');
+        }
+        populateAdminUpiDistricts();
+        renderAdminUpiMappingTable();
+
+        const modal = document.getElementById('nbceAdminUpiMgmtModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.style.display = 'flex';
+        }
+      };
+
+      window.closeAdminUpiIdManagementModal = function() {
+        const modal = document.getElementById('nbceAdminUpiMgmtModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
+      };
+
+      window.populateAdminUpiDistricts = function() {
+        const stVal = document.getElementById('admUpiStateSelect')?.value || 'West Bengal';
+        const distSel = document.getElementById('admUpiDistrictSelect');
+        if (!distSel) return;
+        const distList = INDIA_STATES_DISTRICTS[stVal] || ['All Districts'];
+        distSel.innerHTML = distList
+          .map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`)
+          .join('');
+      };
+
+      window.saveAdminUpiMappingEntry = function(e) {
+        if (e) e.preventDefault();
+        const editId = (document.getElementById('admUpiEditIdInput')?.value || '').trim();
+        const upiId = (document.getElementById('admUpiIdInput')?.value || '').trim();
+        const upiName = (document.getElementById('admUpiNameInput')?.value || '').trim();
+        const state = (document.getElementById('admUpiStateSelect')?.value || '').trim();
+        const district = (document.getElementById('admUpiDistrictSelect')?.value || 'All Districts').trim();
+        const status = (document.getElementById('admUpiStatusSelect')?.value || 'Active').trim();
+
+        if (!upiId || !upiName || !state) return;
+
+        let list = seedDefaultUpiMappings();
+        if (editId) {
+          list = list.map(item => item.id === editId
+            ? { ...item, upiId, upiName, state, district, status, updatedAt: new Date().toISOString() }
+            : item
+          );
+        } else {
+          list.unshift({
+            id: 'UPI_MAP_' + Date.now(),
+            upiId,
+            upiName,
+            state,
+            district,
+            status,
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        document.getElementById('admUpiEditIdInput').value = '';
+        document.getElementById('nbceAdminUpiMappingForm').reset();
+        populateAdminUpiDistricts();
+        renderAdminUpiMappingTable();
+      };
+
+      window.editAdminUpiMapping = function(id) {
+        const list = seedDefaultUpiMappings();
+        const hit = list.find(x => x.id === id);
+        if (!hit) return;
+        document.getElementById('admUpiEditIdInput').value = hit.id;
+        document.getElementById('admUpiIdInput').value = hit.upiId;
+        document.getElementById('admUpiNameInput').value = hit.upiName;
+        document.getElementById('admUpiStateSelect').value = hit.state;
+        populateAdminUpiDistricts();
+        document.getElementById('admUpiDistrictSelect').value = hit.district || 'All Districts';
+        document.getElementById('admUpiStatusSelect').value = hit.status || 'Active';
+      };
+
+      window.toggleAdminUpiMappingStatus = function(id) {
+        const list = seedDefaultUpiMappings().map(x => {
+          if (x.id !== id) return x;
+          return { ...x, status: x.status === 'Active' ? 'Inactive' : 'Active', updatedAt: new Date().toISOString() };
+        });
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        renderAdminUpiMappingTable();
+      };
+
+      window.deleteAdminUpiMapping = function(id) {
+        const list = seedDefaultUpiMappings().filter(x => x.id !== id);
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        renderAdminUpiMappingTable();
+      };
+
+      window.renderAdminUpiMappingTable = function() {
+        const tbody = document.getElementById('nbceAdminUpiMappingTableBody');
+        if (!tbody) return;
+        const list = seedDefaultUpiMappings();
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">No UPI mappings configured yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map((item, idx) => {
+          const isAct = item.status === 'Active';
+          return `
+            <tr>
+              <td class="py-2.5 px-3 font-mono">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${escHtml(item.upiId)}</td>
+              <td class="py-2.5 px-3 font-semibold">${escHtml(item.upiName)}</td>
+              <td class="py-2.5 px-3">${escHtml(item.state)}</td>
+              <td class="py-2.5 px-3">${escHtml(item.district || 'All Districts')}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${isAct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escHtml(item.status)}</span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap space-x-1.5">
+                <button type="button" onclick="editAdminUpiMapping('${escHtml(item.id)}')" class="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold cursor-pointer">Edit</button>
+                <button type="button" onclick="toggleAdminUpiMappingStatus('${escHtml(item.id)}')" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold cursor-pointer">${isAct ? 'Inactive' : 'Active'}</button>
+                <button type="button" onclick="deleteAdminUpiMapping('${escHtml(item.id)}')" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold cursor-pointer">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      document.addEventListener('submit', function(ev) {
+        if (!ev.target || ev.target.id !== 'cpPaymentRequestForm') return;
+        const sess = window.__nbceActiveQrSession;
+        const stateBlock = document.getElementById('nbceUpiQrPaymentStateBlock');
+        const isQrFlow = Boolean(sess && sess.locked && stateBlock && !stateBlock.classList.contains('hidden'));
+        if (!isQrFlow) return;
+
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+
+        if (window.__nbceUpiSubmitInFlight) return;
+        window.__nbceUpiSubmitInFlight = true;
+
+        try {
+          const utrInput = document.getElementById('nbceUpiUtrInput');
+          const utrVal = (utrInput?.value || '').trim().toUpperCase();
+          if (!utrVal || utrVal.length < 6) {
+            alert('Transaction Number / UTR is required.');
+            utrInput?.focus();
+            return;
+          }
+
+          const usedUtrs = readJson(USED_UTR_STORAGE_KEY, []);
+          const existingTxns = (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions))
+            ? accountTransactions
+            : readJson('nbce_account_transactions', []);
+
+          const dupInUsed = usedUtrs.includes(utrVal);
+          const dupInTxns = (existingTxns || []).some(t => String(t.txnNumber || '').trim().toUpperCase() === utrVal);
+          if (dupInUsed || dupInTxns) {
+            alert('Duplicate Transaction Number / UTR rejected!');
+            utrInput?.focus();
+            return;
+          }
+
+          const sessions = readJson(UPI_QR_SESSION_KEY, []);
+          const matchedSession = sessions.find(s => s.sessionId === sess.sessionId) || sess;
+          const validatedAmount = Number(matchedSession.lockedAmount ?? matchedSession.amount ?? 0);
+          if (!Number.isFinite(validatedAmount) || validatedAmount <= 0) {
+            alert('Invalid QR session amount. Please regenerate QR Pay.');
+            return;
+          }
+
+          const loc = getActiveCentreLocationContext();
+          const activeUpi = resolveActiveUpiForLocation(loc.state, loc.district);
+          if (!activeUpi || !activeUpi.mapping) {
+            alert('Payment Unavailable for this State/District.');
+            return;
+          }
+
+          const bankName = (document.getElementById('cpPayBankName')?.value || 'UPI QR').trim();
+          const depositAcName = (document.getElementById('cpPayDepositAcName')?.value || activeUpi.mapping.upiName).trim();
+          const depositDate = (document.getElementById('cpPayDepositDate')?.value || new Date().toISOString().slice(0, 10)).trim();
+          const purpose = (document.getElementById('cpPayPurpose')?.value || `UPI QR Payment (${activeUpi.mapping.upiId})`).trim();
+          const slipImg = document.getElementById('cpPaySlipPreviewImg')?.getAttribute('src') || '';
+
+          const selectedSplits = [];
+          document.querySelectorAll('#cpSelectedWalletInputsGrid input[data-wallet-id]').forEach(inp => {
+            const wAmt = Number(inp.value || 0);
+            if (wAmt > 0) {
+              selectedSplits.push({
+                walletId: inp.dataset.walletId,
+                walletLabel: inp.dataset.walletLabel || 'Main Balance',
+                isMain: inp.dataset.isMain === '1',
+                amount: wAmt
+              });
+            }
+          });
+
+          const newRequestTxn = {
+            id: 'TXN_UPIQR_' + Date.now(),
+            centreId: loc.centreId,
+            centreCode: loc.centreId,
+            centreName: loc.centreName,
+            state: loc.state,
+            district: loc.district,
+            bankName,
+            mode: 'UPI QR',
+            upiId: activeUpi.mapping.upiId,
+            upiName: activeUpi.mapping.upiName,
+            depositAcName,
+            txnNumber: utrVal,
+            depositDate,
+            amount: validatedAmount,
+            purpose,
+            slipDataUrl: slipImg,
+            walletSplits: selectedSplits,
+            status: 'Pending Verification',
+            type: 'Deposit',
+            accountType: 'Main',
+            date: depositDate,
+            createdAt: new Date().toISOString()
+          };
+
+          if (typeof accountTransactions !== 'undefined' && Array.isArray(accountTransactions)) {
+            accountTransactions.unshift(newRequestTxn);
+            writeJson('nbce_account_transactions', accountTransactions);
+          } else {
+            existingTxns.unshift(newRequestTxn);
+            writeJson('nbce_account_transactions', existingTxns);
+          }
+
+          usedUtrs.push(utrVal);
+          writeJson(USED_UTR_STORAGE_KEY, usedUtrs);
+
+          window.__nbceActiveQrSession = null;
+          const amtEl = document.getElementById('cpPayAmount');
+          const qrBtn = document.getElementById('nbceGenerateQrPayBtn');
+          const modeSel = document.getElementById('cpPayMode');
+          if (amtEl) {
+            amtEl.disabled = false;
+            amtEl.readOnly = false;
+            amtEl.value = '';
+            amtEl.classList.remove('bg-slate-200', 'cursor-not-allowed');
+          }
+          if (qrBtn) {
+            qrBtn.disabled = false;
+            qrBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+          if (modeSel) {
+            modeSel.disabled = false;
+            modeSel.classList.remove('bg-slate-200', 'cursor-not-allowed');
+          }
+          if (stateBlock) stateBlock.classList.add('hidden');
+          if (utrInput) utrInput.value = '';
+          syncUpiSubmitButtonState();
+
+          if (typeof renderCentreAccountStatementView === 'function') renderCentreAccountStatementView();
+          if (typeof renderAdminAccountPanel === 'function') renderAdminAccountPanel();
+          if (typeof refreshCentreBalanceCards === 'function') refreshCentreBalanceCards();
+
+          alert(
+            `Payment Request Submitted (Pending Verification)!\n` +
+            `Centre ID: ${loc.centreId} (${loc.centreName})\n` +
+            `Location: ${loc.state} - ${loc.district}\n` +
+            `UPI ID: ${activeUpi.mapping.upiId}\n` +
+            `Amount: ₹${validatedAmount.toLocaleString('en-IN')} • UTR: ${utrVal}\n` +
+            `Main Balance will update only after Admin verification & approval.`
+          );
+        } finally {
+          window.__nbceUpiSubmitInFlight = false;
+        }
+      }, true);
+
+      const observer = new MutationObserver(() => {
+        enhanceCentrePaymentRequestFormUi();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', enhanceCentrePaymentRequestFormUi);
+      window.populateWsAdminUpiDistricts = function() {
+        const stVal = document.getElementById('wsUpiStateSelect')?.value || 'West Bengal';
+        const distSel = document.getElementById('wsUpiDistrictSelect');
+        if (!distSel) return;
+        const distList = INDIA_STATES_DISTRICTS[stVal] || ['All Districts'];
+        distSel.innerHTML = distList
+          .map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`)
+          .join('');
+      };
+
+      window.initAdminUpiWorkspaceView = function() {
+        seedDefaultUpiMappings();
+        const stateSel = document.getElementById('wsUpiStateSelect');
+        if (stateSel && !stateSel.options.length) {
+          stateSel.innerHTML = Object.keys(INDIA_STATES_DISTRICTS)
+            .map(st => `<option value="${escHtml(st)}">${escHtml(st)}</option>`)
+            .join('');
+          stateSel.value = 'West Bengal';
+        }
+        populateWsAdminUpiDistricts();
+        const distSel = document.getElementById('wsUpiDistrictSelect');
+        if (distSel && !document.getElementById('wsUpiEditIdInput')?.value) {
+          if (Array.from(distSel.options).some(o => o.value === 'Nadia')) distSel.value = 'Nadia';
+        }
+        renderWsAdminUpiMappingTable();
+      };
+
+      window.toggleAdminUpiRightSideForm = function(focusInput) {
+        const card = document.getElementById('adminUpiRightFormCard');
+        if (card) {
+          card.classList.remove('hidden');
+          card.style.display = 'block';
+        }
+        initAdminUpiWorkspaceView();
+        if (focusInput) {
+          const inp = document.getElementById('wsUpiIdInput');
+          if (inp) inp.focus();
+        }
+      };
+
+      window.resetAdminUpiRightSideForm = function() {
+        const form = document.getElementById('adminUpiWorkspaceForm');
+        if (form) form.reset();
+        const editEl = document.getElementById('wsUpiEditIdInput');
+        if (editEl) editEl.value = '';
+        const headingEl = document.getElementById('adminUpiFormHeading');
+        if (headingEl) headingEl.textContent = 'Generate UPI ID';
+        const stateSel = document.getElementById('wsUpiStateSelect');
+        if (stateSel) stateSel.value = 'West Bengal';
+        populateWsAdminUpiDistricts();
+        const distSel = document.getElementById('wsUpiDistrictSelect');
+        if (distSel && Array.from(distSel.options).some(o => o.value === 'Nadia')) distSel.value = 'Nadia';
+        const stSel = document.getElementById('wsUpiStatusSelect');
+        if (stSel) stSel.value = 'Active';
+      };
+
+      window.saveAdminWorkspaceUpiMapping = function(e) {
+        if (e) e.preventDefault();
+        const editId = (document.getElementById('wsUpiEditIdInput')?.value || '').trim();
+        const upiId = (document.getElementById('wsUpiIdInput')?.value || '').trim();
+        const upiName = (document.getElementById('wsUpiNameInput')?.value || '').trim();
+        const state = (document.getElementById('wsUpiStateSelect')?.value || '').trim();
+        const district = (document.getElementById('wsUpiDistrictSelect')?.value || 'All Districts').trim();
+        const status = (document.getElementById('wsUpiStatusSelect')?.value || 'Active').trim();
+
+        if (!upiId || !upiName || !state) return;
+
+        let list = seedDefaultUpiMappings();
+        if (editId) {
+          list = list.map(item => item.id === editId
+            ? { ...item, upiId, upiName, state, district, status, updatedAt: new Date().toISOString() }
+            : item
+          );
+        } else {
+          list.unshift({
+            id: 'UPI_MAP_' + Date.now(),
+            upiId,
+            upiName,
+            state,
+            district,
+            status,
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        resetAdminUpiRightSideForm();
+        renderWsAdminUpiMappingTable();
+        if (typeof renderAdminUpiMappingTable === 'function') renderAdminUpiMappingTable();
+
+        const fb = document.getElementById('wsUpiSaveFeedback');
+        if (fb) {
+          fb.textContent = `Saved: ${upiId} (${state} • ${district}) [${status}]`;
+          setTimeout(() => { if (fb) fb.textContent = ''; }, 4000);
+        }
+      };
+
+      window.editWsAdminUpiMapping = function(id) {
+        const list = seedDefaultUpiMappings();
+        const hit = list.find(x => x.id === id);
+        if (!hit) return;
+        toggleAdminUpiRightSideForm(false);
+        document.getElementById('wsUpiEditIdInput').value = hit.id;
+        document.getElementById('wsUpiIdInput').value = hit.upiId;
+        document.getElementById('wsUpiNameInput').value = hit.upiName;
+        document.getElementById('wsUpiStateSelect').value = hit.state;
+        populateWsAdminUpiDistricts();
+        document.getElementById('wsUpiDistrictSelect').value = hit.district || 'All Districts';
+        document.getElementById('wsUpiStatusSelect').value = hit.status || 'Active';
+        const headingEl = document.getElementById('adminUpiFormHeading');
+        if (headingEl) headingEl.textContent = 'Edit UPI ID Mapping';
+        document.getElementById('wsUpiIdInput').focus();
+      };
+
+      window.toggleWsAdminUpiStatus = function(id) {
+        const list = seedDefaultUpiMappings().map(x => {
+          if (x.id !== id) return x;
+          return { ...x, status: x.status === 'Active' ? 'Inactive' : 'Active', updatedAt: new Date().toISOString() };
+        });
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        renderWsAdminUpiMappingTable();
+        if (typeof renderAdminUpiMappingTable === 'function') renderAdminUpiMappingTable();
+      };
+
+      window.deleteWsAdminUpiMapping = function(id) {
+        const list = seedDefaultUpiMappings().filter(x => x.id !== id);
+        writeJson(UPI_MAP_STORAGE_KEY, list);
+        renderWsAdminUpiMappingTable();
+        if (typeof renderAdminUpiMappingTable === 'function') renderAdminUpiMappingTable();
+      };
+
+      window.renderWsAdminUpiMappingTable = function() {
+        const tbody = document.getElementById('wsAdminUpiMappingTableBody');
+        if (!tbody) return;
+        const list = seedDefaultUpiMappings();
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-5 text-center text-slate-500">No UPI ID mappings added yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map((item, idx) => {
+          const isAct = item.status === 'Active';
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-mono">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-brand-950">${escHtml(item.upiId)}</td>
+              <td class="py-2.5 px-3 font-semibold">${escHtml(item.upiName)}</td>
+              <td class="py-2.5 px-3">${escHtml(item.state)}</td>
+              <td class="py-2.5 px-3">${escHtml(item.district || 'All Districts')}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${isAct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escHtml(item.status)}</span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap space-x-1.5 no-print">
+                <button type="button" onclick="editWsAdminUpiMapping('${escHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold cursor-pointer">Edit</button>
+                <button type="button" onclick="toggleWsAdminUpiStatus('${escHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold cursor-pointer">${isAct ? 'Inactive' : 'Active'}</button>
+                <button type="button" onclick="deleteWsAdminUpiMapping('${escHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold cursor-pointer">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      // Hook openAdminWorkspace so opening 'account-upi-id-generate' initializes the right-side form & table
+      if (typeof window.openAdminWorkspace === 'function') {
+        const origOpenAdminWorkspace = window.openAdminWorkspace;
+        window.openAdminWorkspace = function(key, btnEl) {
+          origOpenAdminWorkspace(key, btnEl);
+          if (key === 'account-upi-id-generate') {
+            initAdminUpiWorkspaceView();
+          }
+        };
+      }
+
+      enhanceCentrePaymentRequestFormUi();
+    })();
+
+  </script>
 </body>
 </html>
