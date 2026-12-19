@@ -410,8 +410,8 @@
                   <button type="button" onclick="openAdminWorkspace('course-fees', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-indian-rupee-sign w-3.5"></i> Fees
                   </button>
-                  <button type="button" onclick="openAdminWorkspace('course-category', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-layer-group w-3.5"></i> Category
+                  <button type="button" onclick="openAdminWorkspace('course-duration', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-clock w-3.5"></i> Course Duration
                   </button>
                   <button type="button" onclick="openAdminWorkspace('course-subject', this)" class="admin-side-link w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white font-medium flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-list-check w-3.5"></i> Subject
@@ -918,7 +918,7 @@
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label for="ancCategorySelect" class="block font-bold text-brand-950 mb-1.5">Category</label>
-                      <select id="ancCategorySelect" onchange="syncCoursePointsFromCategory()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                      <select id="ancCategorySelect" onchange="handleAncCategoryChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="1 Year Course">1 Year Course</option>
                         <option value="6 Months Course">6 Months Course</option>
                         <option value="3 Months Course">3 Months Course</option>
@@ -951,15 +951,20 @@
                     </div>
 
                     <div>
-                      <label for="ancCourseCodeInput" class="block font-bold text-brand-950 mb-1.5">Course code</label>
-                      <input id="ancCourseCodeInput" type="text" placeholder="e.g. ADA0900" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <label for="ancCourseCodePrefixInput" class="block font-bold text-brand-950 mb-1.5">Course code * <span class="font-normal text-slate-500">(4-char prefix + auto 4 digits)</span></label>
+                      <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-center">
+                        <input id="ancCourseCodePrefixInput" type="text" maxlength="4" minlength="4" required oninput="updateAncCourseCodePreview()" placeholder="e.g. ADCA" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold uppercase tracking-wider outline-none focus:ring-2 focus:ring-brand-500">
+                        <span id="ancCourseCodeAutoPreview" class="px-3 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs font-mono font-extrabold text-brand-900 select-all whitespace-nowrap">____0001</span>
+                      </div>
+                      <input id="ancCourseCodeInput" type="hidden" value="">
+                      <p id="ancCourseCodeHint" class="text-[11px] text-slate-500 mt-1">First 4 letters/digits are manual; last 4 serial digits are generated automatically on submit.</p>
                     </div>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
                     <div>
                       <label for="ancDurationSelect" class="block font-bold text-brand-950 mb-1.5">Duration</label>
-                      <select id="ancDurationSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                      <select id="ancDurationSelect" onchange="syncCourseFieldsFromDuration()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="1 Year">1 Year</option>
                         <option value="6 Months">6 Months</option>
                         <option value="3 Months">3 Months</option>
@@ -967,15 +972,27 @@
                       </select>
                     </div>
 
-                    <div>
-                      <label for="ancSemestersSelect" class="block font-bold text-brand-950 mb-1.5">Total semesters</label>
-                      <select id="ancSemestersSelect" onchange="renderAncSemesterBlocks()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="1">1</option>
-                        <option value="2" selected>2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                      </select>
-                      <p class="text-[11px] text-slate-500 mt-1">Semester slots are created automatically, queue subjects below.</p>
+                    <div id="ancSemesterSystemWrapper">
+                      <label class="block font-bold text-brand-950 mb-1.5">Semester System</label>
+                      <div class="flex items-center gap-4 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                          <input id="ancSemSysYes" type="checkbox" checked onchange="toggleAncSemesterSystem('yes')" class="w-4 h-4 accent-brand-900 rounded cursor-pointer">
+                          <span>Yes</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                          <input id="ancSemSysNo" type="checkbox" onchange="toggleAncSemesterSystem('no')" class="w-4 h-4 accent-brand-900 rounded cursor-pointer">
+                          <span>No</span>
+                        </label>
+                      </div>
+                      <div id="ancTotalSemestersWrap" class="mt-2">
+                        <label for="ancSemestersSelect" class="block font-bold text-slate-700 mb-1 text-[11px]">Total semesters</label>
+                        <select id="ancSemestersSelect" onchange="renderAncSemesterBlocks()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-brand-950 outline-none focus:ring-2 focus:ring-brand-500">
+                          <option value="1">1</option>
+                          <option value="2" selected>2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                        </select>
+                      </div>
                     </div>
 
                     <div>
@@ -1007,14 +1024,14 @@
 
                     <div>
                       <label for="ancPointsInput" class="block font-bold text-brand-950 mb-1.5">Points</label>
-                      <input id="ancPointsInput" type="number" min="0" step="1" placeholder="Leave blank to inherit from category" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <input id="ancPointsInput" type="number" min="0" step="1" onwheel="this.blur()" placeholder="Leave blank to inherit from duration" class="no-scroll-num w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                   </div>
 
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <label for="ancClassesInput" class="block font-bold text-brand-950 mb-1.5">Number of classes</label>
-                      <input id="ancClassesInput" type="number" min="0" step="1" placeholder="Default for new class batches" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <input id="ancClassesInput" type="number" min="0" step="1" onwheel="this.blur()" placeholder="Default for new class batches" class="no-scroll-num w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
 
                     <div>
@@ -1024,7 +1041,7 @@
 
                     <div>
                       <label for="ancFeesInput" class="block font-bold text-brand-950 mb-1.5">Registration Fees *</label>
-                      <input id="ancFeesInput" type="number" min="0" step="any" required placeholder="Enter registration fees" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                      <input id="ancFeesInput" type="number" min="0" step="any" required onwheel="this.blur()" placeholder="Enter registration fees" class="no-scroll-num w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                   </div>
 
@@ -1033,16 +1050,11 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
                       <div>
                         <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">SEMESTER &amp; SUBJECT MARKS DISTRIBUTION</span>
-                        <h5 class="font-display font-bold text-sm text-brand-950">Semester-wise Full Marks &amp; Subjects</h5>
+                        <h5 id="ancMarksSectionHeading" class="font-display font-bold text-sm text-brand-950">Semester-wise Full Marks &amp; Subjects</h5>
                       </div>
                       <span id="ancCourseTotalMarksBadge" class="font-mono text-xs font-extrabold bg-brand-900 text-brand-gold px-3 py-1 rounded-lg w-fit">Course Full Marks: 0</span>
                     </div>
                     <div id="ancSemestersMarksContainer" class="space-y-4"></div>
-                  </div>
-
-                  <div>
-                    <label for="ancDescriptionInput" class="block font-bold text-brand-950 mb-1.5">Course description</label>
-                    <textarea id="ancDescriptionInput" rows="3" placeholder="Overview of what this course covers" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand-500"></textarea>
                   </div>
 
                   <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
@@ -1311,19 +1323,21 @@
               </div>
             </div>
 
-            <!-- WORKSPACE 3D: Course Category -->
+            <!-- WORKSPACE 3D-A: Course Category Management (Independent Module) -->
             <div id="ws-course-category" class="admin-ws-panel hidden space-y-4 text-sm">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
                   <p class="font-bold text-brand-950 text-xs sm:text-sm">Course Category Management</p>
-                  <p class="text-xs text-slate-500">Click Add Category to create a category with points, toggle status, or edit/delete.</p>
+                  <p class="text-xs text-slate-500">Create and manage course categories.</p>
                 </div>
                 <button type="button" onclick="toggleAddCourseCategoryForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
                   <i class="fa-solid fa-plus"></i> Add Category
                 </button>
               </div>
 
-              <!-- Add / Edit Course Category Form -->
+              <div id="courseCategoryNotice" class="hidden px-4 py-2.5 rounded-xl text-xs font-bold border"></div>
+
+              <!-- Add / Edit Course Category Form (Category Name ONLY) -->
               <div id="courseCategoryFormBox" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
                 <div class="flex items-center justify-between">
                   <h4 id="courseCategoryFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Category</h4>
@@ -1331,21 +1345,17 @@
                     <i class="fa-solid fa-xmark"></i> Close
                   </button>
                 </div>
-                <form id="courseCategoryForm" onsubmit="saveCourseCategoryForm(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+                <form id="courseCategoryForm" onsubmit="saveCourseCategoryForm(event)" class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 items-end text-xs">
                   <input id="ccEditIdInput" type="hidden" value="">
                   <div>
-                    <label class="block font-bold text-slate-700 mb-1">Category Name *</label>
-                    <input id="ccNameInput" type="text" required placeholder="e.g. Diploma in Computer" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">Point *</label>
-                    <input id="ccPointInput" type="number" min="0" step="1" required placeholder="e.g. 100" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    <label for="ccNameInput" class="block font-bold text-slate-700 mb-1">Category Name *</label>
+                    <input id="ccNameInput" type="text" required placeholder="e.g. Computer, Accounting, Programming, Digital Marketing" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
                   </div>
                   <div class="flex items-center gap-2">
-                    <button id="ccSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer">
+                    <button id="ccSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer whitespace-nowrap">
                       Submit
                     </button>
-                    <button type="button" onclick="closeCourseCategoryForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer">
+                    <button type="button" onclick="closeCourseCategoryForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer whitespace-nowrap">
                       Cancel
                     </button>
                   </div>
@@ -1359,13 +1369,81 @@
                     <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
                       <th class="py-3 px-3 w-16">Sl No.</th>
                       <th class="py-3 px-3">Category Name</th>
-                      <th class="py-3 px-3">Point</th>
                       <th class="py-3 px-3">Status</th>
                       <th class="py-3 px-3">Create Date</th>
                       <th class="py-3 px-3 no-print">Action</th>
                     </tr>
                   </thead>
                   <tbody id="courseCategoryTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- WORKSPACE 3D-B: Course Duration Management (Independent Module) -->
+            <div id="ws-course-duration" class="admin-ws-panel hidden space-y-4 text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="font-bold text-brand-950 text-xs sm:text-sm">Course Duration Management</p>
+                  <p class="text-xs text-slate-500">Click Add Duration to create a duration with points and registration fees, toggle status, or edit/delete.</p>
+                </div>
+                <button type="button" onclick="toggleAddCourseDurationForm()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-plus"></i> Add Duration
+                </button>
+              </div>
+
+              <div id="courseDurationNotice" class="hidden px-4 py-2.5 rounded-xl text-xs font-bold border"></div>
+
+              <!-- Add / Edit Course Duration Form (Duration, Point, Registration Fees ONLY) -->
+              <div id="courseDurationFormBox" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 id="courseDurationFormTitle" class="font-display font-bold text-sm text-brand-950">Add Course Duration</h4>
+                  <button type="button" onclick="closeCourseDurationForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i> Close
+                  </button>
+                </div>
+                <form id="courseDurationForm" onsubmit="saveCourseDurationForm(event)" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] gap-3 items-end text-xs">
+                  <input id="cdEditIdInput" type="hidden" value="">
+                  <div>
+                    <label for="cdNameInput" class="block font-bold text-slate-700 mb-1">Duration *</label>
+                    <input id="cdNameInput" type="text" required placeholder="e.g. 1 Month, 3 Months, 6 Months, 1 Year" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="cdPointInput" class="block font-bold text-slate-700 mb-1">Point *</label>
+                    <input id="cdPointInput" type="number" min="0" step="1" required onwheel="this.blur()" placeholder="e.g. 100" class="no-scroll-num w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <div>
+                    <label for="cdFeesInput" class="block font-bold text-slate-700 mb-1">Registration Fees *</label>
+                    <div class="relative">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">₹</span>
+                      <input id="cdFeesInput" type="number" min="0" step="0.01" required onwheel="this.blur()" placeholder="e.g. 250" class="no-scroll-num w-full pl-7 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="cdSubmitBtn" type="submit" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2 rounded-xl cursor-pointer whitespace-nowrap">
+                      Submit
+                    </button>
+                    <button type="button" onclick="closeCourseDurationForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2 rounded-xl cursor-pointer whitespace-nowrap">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Course Duration Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase">
+                      <th class="py-3 px-3 w-16">Sl No.</th>
+                      <th class="py-3 px-3">Duration</th>
+                      <th class="py-3 px-3">Point</th>
+                      <th class="py-3 px-3">Registration Fees</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3">Create Date</th>
+                      <th class="py-3 px-3 no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="courseDurationTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
             </div>
@@ -1406,7 +1484,8 @@
                         <th class="py-3 px-3 w-14">Sl No.</th>
                         <th class="py-3 px-3">Code <span class="text-slate-400 font-mono">↕</span></th>
                         <th class="py-3 px-3">Name <span class="text-slate-400 font-mono">↕</span></th>
-                        <th class="py-3 px-3">Details <span class="text-slate-400 font-mono">↕</span></th>
+                        <th class="py-3 px-3">Level</th>
+                        <th class="py-3 px-3">Resources</th>
                         <th class="py-3 px-3">Status</th>
                         <th class="py-3 px-3">Created <span class="text-slate-400 font-mono">↕</span></th>
                         <th class="py-3 px-3 text-center w-20 no-print">Action</th>
@@ -1426,36 +1505,94 @@
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-                  <div class="p-5 sm:p-6 border-b border-slate-100">
-                    <h4 id="subFormHeadingTitle" class="font-display font-extrabold text-xl text-slate-900">Add subject</h4>
-                    <p class="text-xs text-slate-500 mt-0.5">Reusable subject catalog entry — name, code and syllabus</p>
+                  <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h4 id="subFormHeadingTitle" class="font-display font-extrabold text-xl text-slate-900">Create Subject</h4>
+                      <p class="text-xs text-slate-500 mt-0.5">Manage Subject Name, Level, Automatic Code, Course PDFs, Question Excel &amp; Videos in one form.</p>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-orange-50 border border-orange-200 flex items-center gap-2">
+                      <span class="text-[11px] font-bold text-slate-600">Auto Subject Code:</span>
+                      <span id="subAutoCodePreviewBadge" class="font-mono font-extrabold text-sm text-orange-600">—</span>
+                    </div>
                   </div>
 
-                  <form id="subCatalogForm" onsubmit="saveSubCatalogForm(event)" class="p-5 sm:p-6 space-y-4">
+                  <form id="subCatalogForm" onsubmit="saveSubCatalogForm(event)" class="p-5 sm:p-6 space-y-5">
                     <input id="subEditIdInput" type="hidden" value="">
+                    <input id="subCodeInput" type="hidden" value="">
 
+                    <!-- 1. Subject Name & Level (Same Row) -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label for="subNameInput" class="block font-bold text-slate-900 mb-1.5">Name</label>
-                        <input id="subNameInput" type="text" required placeholder="Computer Fundamentals" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                        <label for="subNameInput" class="block font-bold text-slate-900 mb-1.5">Subject Name *</label>
+                        <input id="subNameInput" type="text" required oninput="updateAutoSubjectCode()" placeholder="e.g. MS Word, MS Excel, Computer Basic" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
                       </div>
                       <div>
-                        <label for="subCodeInput" class="block font-bold text-slate-900 mb-1.5">Code</label>
-                        <input id="subCodeInput" type="text" required placeholder="SUB101" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono uppercase text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                        <label for="subLevelSelect" class="block font-bold text-slate-900 mb-1.5">Level *</label>
+                        <select id="subLevelSelect" required onchange="updateAutoSubjectCode()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer">
+                          <option value="">-- Select Level --</option>
+                          <option value="Beginner">Beginner (Code: A)</option>
+                          <option value="Expert">Expert (Code: B)</option>
+                          <option value="Pro">Pro (Code: C)</option>
+                        </select>
                       </div>
                     </div>
 
-                    <div>
-                      <label for="subDetailsInput" class="block font-bold text-slate-900 mb-1.5">Details / syllabus</label>
-                      <textarea id="subDetailsInput" rows="4" placeholder="What this subject covers — shared across every course it's linked to" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:ring-2 focus:ring-orange-400"></textarea>
+                    <!-- Auto Code Info Row (Readonly, Automatic) -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="font-semibold text-slate-600"><i class="fa-solid fa-wand-magic-sparkles text-orange-500 mr-1.5"></i>Automatic Subject Code (Generated from Subject Name + Level):</span>
+                      <input id="subCodeDisplayInput" type="text" readonly placeholder="WORD-A / EXCE-B / COMP-C" class="px-3 py-1.5 bg-white border border-orange-300 rounded-lg font-mono font-extrabold text-orange-600 text-xs text-center w-44 outline-none cursor-default">
+                    </div>
+
+                    <!-- 2. Course PDF Upload Section (+ Add PDF, Multiple Supported) -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p class="font-bold text-slate-900 text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-rose-600"></i> Course PDF</p>
+                          <p class="text-[11px] text-slate-500">Upload one or more PDF study materials for this subject.</p>
+                        </div>
+                        <button type="button" onclick="triggerSubPdfUpload(-1)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                          <i class="fa-solid fa-plus"></i> Add PDF
+                        </button>
+                      </div>
+                      <input id="subPdfHiddenInput" type="file" accept=".pdf,application/pdf" multiple onchange="handleSubPdfFilePicked(this)" class="hidden">
+                      <div id="subPdfListContainer" class="space-y-2"></div>
+                    </div>
+
+                    <!-- 3. Add Question (Excel Upload, Multiple Supported) -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p class="font-bold text-slate-900 text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel text-emerald-600"></i> Question Bank (Excel Upload)</p>
+                          <p class="text-[11px] text-slate-500">Upload one or more Excel (.xlsx, .xls, .csv) question files.</p>
+                        </div>
+                        <button type="button" onclick="triggerSubQuestionExcelUpload(-1)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                          <i class="fa-solid fa-plus"></i> Add Question
+                        </button>
+                      </div>
+                      <input id="subQuestionExcelHiddenInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple onchange="handleSubQuestionExcelPicked(this)" class="hidden">
+                      <div id="subQuestionExcelListContainer" class="space-y-2"></div>
+                    </div>
+
+                    <!-- 4. Add Video Section (Multiple Video Title + URL Links) -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p class="font-bold text-slate-900 text-xs flex items-center gap-1.5"><i class="fa-brands fa-youtube text-red-600"></i> Subject Videos</p>
+                          <p class="text-[11px] text-slate-500">Add YouTube or other supported video URLs with titles.</p>
+                        </div>
+                        <button type="button" onclick="addSubVideoRow()" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-3.5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                          <i class="fa-solid fa-plus"></i> Add Video
+                        </button>
+                      </div>
+                      <div id="subVideoListContainer" class="space-y-2.5"></div>
                     </div>
 
                     <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
                       <button type="button" onclick="closeSubFormView()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs cursor-pointer">
                         Cancel
                       </button>
-                      <button type="submit" id="subFormSubmitBtn" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm cursor-pointer">
-                        Create subject
+                      <button type="submit" id="subFormSubmitBtn" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-sm cursor-pointer inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> Create Subject
                       </button>
                     </div>
                   </form>
@@ -3214,6 +3351,34 @@
               </div>
             </div>
 
+            <!-- PRIMARY ACTION: ADD STUDENT (First Card on Centre Dashboard) -->
+            <div id="cpTopAddStudentWrapper" class="space-y-3">
+              <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand-900 to-brand-950 text-white shadow-sm border border-brand-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-gold block">Primary Action • Centre Dashboard</span>
+                  <p class="font-display font-extrabold text-base text-white mt-0.5">Add New Student Application</p>
+                  <p class="text-xs text-slate-300 mt-0.5">Quickly verify WhatsApp number, register a new student, and print the official A4 Admission Form.</p>
+                </div>
+                <button type="button" onclick="toggleAddStudentSearchBox()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-extrabold text-xs px-5 py-3 rounded-xl shadow-sm cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                  <i class="fa-solid fa-user-plus text-sm"></i> Add Student
+                </button>
+              </div>
+
+              <!-- Search Student by WhatsApp Number Box (Revealed on clicking Add Student) -->
+              <div id="cpAddStudentSearchPanel" class="hidden p-4 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2.5 text-xs">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <div class="relative flex-1">
+                    <input id="cpStudentWhatsappSearchInput" type="tel" placeholder="Student WhatsApp Number (e.g. 9876543210)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
+                  </div>
+                  <button type="button" onclick="searchAndProceedNewStudentByWhatsapp()" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer shrink-0">
+                    Submit
+                  </button>
+                </div>
+                <p id="cpWhatsappSearchFeedback" class="text-[11px] font-semibold text-slate-600">Enter student WhatsApp number to check if student is new.</p>
+                <div id="cpMatchedStudentsResultBox" class="hidden pt-2 space-y-2"></div>
+              </div>
+            </div>
+
             <!-- 2 BALANCE KPI CARDS (Applied / Reg. / Certified Student Cards Removed) -->
             <div id="cpKpiCardsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div onclick="openCentreAccountSection('account-statement', null)" title="Click to view Account Statement" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-brand-400 transition">
@@ -3244,28 +3409,9 @@
 
             <!-- DEFAULT VIEW: Dashboard -->
             <div id="cp-view-dashboard" class="cp-workspace-panel space-y-4">
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p class="font-bold text-sm text-brand-950">Centre Overview</p>
-                  <p class="text-xs text-slate-500 mt-0.5">Select any menu option from the left sidebar to manage students, classes, exams, or finance.</p>
-                </div>
-                <button type="button" onclick="toggleAddStudentSearchBox()" class="bg-brand-gold hover:bg-amber-400 text-brand-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-2 shrink-0">
-                  <i class="fa-solid fa-user-plus"></i> Add Student
-                </button>
-              </div>
-
-              <!-- Search Student by WhatsApp Number Box (Revealed on clicking Add Student) -->
-              <div id="cpAddStudentSearchPanel" class="hidden p-4 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2.5 text-xs">
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <div class="relative flex-1">
-                    <input id="cpStudentWhatsappSearchInput" type="tel" placeholder="Student WhatsApp Number (e.g. 9876543210)" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-brand-500">
-                  </div>
-                  <button type="button" onclick="searchAndProceedNewStudentByWhatsapp()" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer shrink-0">
-                    Submit
-                  </button>
-                </div>
-                <p id="cpWhatsappSearchFeedback" class="text-[11px] font-semibold text-slate-600">Enter student WhatsApp number to check if student is new.</p>
-                <div id="cpMatchedStudentsResultBox" class="hidden pt-2 space-y-2"></div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-sm text-brand-950">Centre Overview</p>
+                <p class="text-xs text-slate-500 mt-0.5">Select any menu option from the left sidebar to manage students, classes, exams, or finance.</p>
               </div>
             </div>
 
@@ -6286,8 +6432,12 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
       });
     }
 
+    let __scmObsTimer = null;
     const scmAutoObserver = new MutationObserver(() => {
-      scanAndInjectStaffTeacherPasswordBoxes();
+      const cp = document.getElementById('centreDashboard');
+      if (!cp || cp.classList.contains('hidden')) return;
+      if (__scmObsTimer) clearTimeout(__scmObsTimer);
+      __scmObsTimer = setTimeout(scanAndInjectStaffTeacherPasswordBoxes, 250);
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -6305,8 +6455,6 @@ Courses & Fee Structure Brochure')" class="bg-brand-gold text-brand-950 font-bol
           const tchPw = document.getElementById('scmTeacherPasswordInput');
           if (tchPw && !tchPw.value.trim()) tchPw.value = generateAutoCredentialPassword('TCH');
         }, 60);
-      } else {
-        setTimeout(scanAndInjectStaffTeacherPasswordBoxes, 80);
       }
     });
 
@@ -7896,16 +8044,131 @@ Password: ${pwVal}`;
       `;
     }
 
-    function logoutUser() {
+    function logoutUser(reasonMsg) {
+      localStorage.removeItem('nbce_session_active');
+      localStorage.removeItem('nbce_session_role');
+      localStorage.removeItem('nbce_last_activity_ts');
+      if (window.nbceSessionApi && typeof window.nbceSessionApi.logout === 'function') {
+        window.nbceSessionApi.logout();
+      }
       document.getElementById('activeDashboardSection').classList.add('hidden');
       if (document.getElementById('publicHomepageWrapper')) {
         document.getElementById('publicHomepageWrapper').classList.remove('hidden');
       }
       ['adminDashboard', 'centreDashboard', 'staffDashboard', 'studentDashboard', 'employeeDashboard', 'teacherDashboard'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (reasonMsg) {
+        showNbceSessionExpiredBanner(reasonMsg);
+      }
     }
+
+    function showNbceSessionExpiredBanner(message) {
+      let modal = document.getElementById('nbceSessionExpiredModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'nbceSessionExpiredModal';
+        modal.className = 'fixed inset-0 z-[10050] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4';
+        modal.innerHTML = `
+          <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-rose-200 p-6 space-y-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-base text-brand-950">Session Expired</h3>
+            <p id="nbceSessionExpiredText" class="text-xs font-semibold text-slate-700 leading-relaxed"></p>
+            <button type="button" onclick="document.getElementById('nbceSessionExpiredModal').classList.add('hidden')" class="w-full bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+              OK, Login Again
+            </button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      const tEl = document.getElementById('nbceSessionExpiredText');
+      if (tEl) tEl.textContent = message;
+      modal.classList.remove('hidden');
+    }
+
+    (function initNbceInactivityAutoLogout() {
+      const INACTIVITY_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
+      const EXPIRED_MSG = 'Your session has expired due to 30 minutes of inactivity. Please login again.';
+      let lastWriteTs = 0;
+      let lastPingTs = 0;
+
+      function isDashboardOpen() {
+        const sec = document.getElementById('activeDashboardSection');
+        if (!sec || sec.classList.contains('hidden')) return false;
+        const adm = document.getElementById('adminDashboard');
+        const ctr = document.getElementById('centreDashboard');
+        return Boolean((adm && !adm.classList.contains('hidden')) || (ctr && !ctr.classList.contains('hidden')));
+      }
+
+      function markSessionActive(forceServerLogin) {
+        const now = Date.now();
+        const adm = document.getElementById('adminDashboard');
+        const role = (adm && !adm.classList.contains('hidden')) ? 'admin' : 'centre';
+        localStorage.setItem('nbce_session_active', '1');
+        localStorage.setItem('nbce_session_role', role);
+        localStorage.setItem('nbce_last_activity_ts', String(now));
+        lastWriteTs = now;
+        if (forceServerLogin && window.nbceSessionApi && typeof window.nbceSessionApi.login === 'function') {
+          window.nbceSessionApi.login(role, role);
+          lastPingTs = now;
+        }
+      }
+
+      function recordActivity() {
+        if (!isDashboardOpen()) return;
+        const now = Date.now();
+        if (now - lastWriteTs < 5000) return; // Throttle to 5s for zero lag
+        lastWriteTs = now;
+        localStorage.setItem('nbce_last_activity_ts', String(now));
+        if (now - lastPingTs > 120000 && window.nbceSessionApi && typeof window.nbceSessionApi.ping === 'function') {
+          lastPingTs = now;
+          window.nbceSessionApi.ping();
+        }
+      }
+
+      window.nbceForceSessionExpiredLogout = function() {
+        logoutUser(EXPIRED_MSG);
+      };
+
+      function checkExpiry() {
+        const sessionFlag = localStorage.getItem('nbce_session_active');
+        const lastTs = Number(localStorage.getItem('nbce_last_activity_ts') || 0);
+        const dashVisible = isDashboardOpen();
+
+        if (!dashVisible) {
+          // On page refresh, ensure expired flag cannot linger
+          if (sessionFlag === '1' && lastTs > 0 && (Date.now() - lastTs) >= INACTIVITY_LIMIT_MS) {
+            localStorage.removeItem('nbce_session_active');
+            localStorage.removeItem('nbce_session_role');
+            localStorage.removeItem('nbce_last_activity_ts');
+          }
+          return;
+        }
+
+        if (sessionFlag !== '1') {
+          markSessionActive(true);
+          return;
+        }
+
+        if (lastTs > 0 && (Date.now() - lastTs) >= INACTIVITY_LIMIT_MS) {
+          logoutUser(EXPIRED_MSG);
+        }
+      }
+
+      ['mousemove', 'mousedown', 'click', 'keydown', 'touchstart'].forEach(evtName => {
+        document.addEventListener(evtName, recordActivity, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkExpiry();
+      });
+
+      setInterval(checkExpiry, 15000);
+      document.addEventListener('DOMContentLoaded', checkExpiry);
+    })();
 
     let cachedStudents = [];
     let currentStudentFilterTab = 'applied';
@@ -7928,7 +8191,8 @@ Password: ${pwVal}`;
       'course-request': ['03. Course Section', 'Course Request'],
       'course-approval': ['03. Course Section', 'Approval'],
       'course-fees': ['03. Course Section', 'Fees'],
-      'course-category': ['03. Course Section', 'Category'],
+      'course-category': ['03. Course Section', 'Course Category'],
+      'course-duration': ['03. Course Section', 'Course Duration'],
       'course-subject': ['03. Course Section', 'Subject'],
       'course-types': ['03. Course Section', 'Types'],
       'franchise-application': ['04. Franchise', 'Franchise Application'],
@@ -8090,6 +8354,9 @@ Password: ${pwVal}`;
         }
         if (key === 'course-category') {
           if (typeof renderCourseCategoryTable === 'function') renderCourseCategoryTable();
+        }
+        if (key === 'course-duration') {
+          if (typeof renderCourseDurationTable === 'function') renderCourseDurationTable();
         }
         if (key === 'employee-add') {
           if (typeof renderEmployeePermissionMatrix === 'function') renderEmployeePermissionMatrix();
@@ -11134,8 +11401,102 @@ function toggleCpSubmenu(subId, btnEl) {
       }
     }
 
+    function ensureStudentSubmitSuccessModal() {
+      if (document.getElementById('nbceStudentSubmitSuccessModal')) return;
+      const m = document.createElement('div');
+      m.id = 'nbceStudentSubmitSuccessModal';
+      m.className = 'hidden fixed inset-0 z-[10000] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4';
+      m.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-brand-950">Application Submitted Successfully!</h3>
+            <p id="nbceSuccessModalSubtext" class="text-xs text-slate-600 mt-1"></p>
+          </div>
+          <div id="nbceSuccessModalDetails" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs font-mono space-y-1"></div>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" id="nbceBtnPrintSubmittedApp" class="flex-1 bg-brand-900 hover:bg-brand-800 text-brand-gold font-extrabold text-xs px-4 py-3 rounded-xl cursor-pointer inline-flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-print"></i> Print Application
+            </button>
+            <button type="button" id="nbceBtnCloseSubmittedApp" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-4 py-3 rounded-xl cursor-pointer">
+              Close &amp; New Form
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(m);
+    }
+
+    function resetStudentApplicationFormForNew() {
+      const formEl = document.getElementById('newStudentApplicationForm');
+      if (formEl) formEl.reset();
+      currentPickedPhotoDataUrl = '';
+      const prevImg = document.getElementById('stPhotoPreviewImg');
+      if (prevImg) { prevImg.src = ''; prevImg.classList.add('hidden'); }
+      const ageEl = document.getElementById('stCurrentAgeText');
+      if (ageEl) ageEl.textContent = 'Current Age: -';
+      const searchBox = document.getElementById('cpStudentWhatsappSearchInput');
+      if (searchBox) searchBox.value = '';
+      const resBox = document.getElementById('cpMatchedStudentsResultBox');
+      if (resBox) { resBox.innerHTML = ''; resBox.classList.add('hidden'); }
+      document.getElementById('cpAddStudentSearchPanel')?.classList.add('hidden');
+    }
+
+    function showStudentSubmitSuccessDialog({ appNo, name, course, userId, password, isReapply }) {
+      ensureStudentSubmitSuccessModal();
+      const modal = document.getElementById('nbceStudentSubmitSuccessModal');
+      const subEl = document.getElementById('nbceSuccessModalSubtext');
+      const detEl = document.getElementById('nbceSuccessModalDetails');
+      const printBtn = document.getElementById('nbceBtnPrintSubmittedApp');
+      const closeBtn = document.getElementById('nbceBtnCloseSubmittedApp');
+
+      if (subEl) subEl.textContent = `${name} (${course}) has been saved to the database.`;
+      if (detEl) {
+        detEl.innerHTML = isReapply
+          ? `<div><strong>Application No.:</strong> ${escapeProfileAttr(appNo)}</div><div><strong>Status:</strong> Applied</div>`
+          : `<div><strong>Application No.:</strong> ${escapeProfileAttr(appNo)}</div><div><strong>User ID:</strong> ${escapeProfileAttr(userId)}</div><div><strong>Password:</strong> ${escapeProfileAttr(password)}</div><div><strong>Status:</strong> Applied</div>`;
+      }
+
+      if (printBtn) {
+        printBtn.onclick = () => {
+          modal.classList.add('hidden');
+          closeStudentApplicationModal();
+          resetStudentApplicationFormForNew();
+          if (typeof window.openNbceA4AdmissionForm === 'function') {
+            window.openNbceA4AdmissionForm(appNo);
+          } else {
+            window.printStudentDetailsCard(appNo);
+          }
+        };
+      }
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          modal.classList.add('hidden');
+          resetStudentApplicationFormForNew();
+          closeStudentApplicationModal();
+        };
+      }
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    window.__nbceStudentSubmitInFlight = false;
+
     async function submitStudentApplicationForm(e) {
       e.preventDefault();
+      if (window.__nbceStudentSubmitInFlight) return;
+      const formEl = e.target;
+      const submitBtn = formEl?.querySelector('button[type="submit"]');
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      window.__nbceStudentSubmitInFlight = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Submitting...';
+      }
+      try {
       const name = (document.getElementById('stFullName').value || '').trim();
       const courseCategory = document.getElementById('stCourseCategory').value || '1 Year Course';
       const course = document.getElementById('stCourseName').value || 'ADCA (1 Year Diploma)';
@@ -11277,23 +11638,18 @@ function toggleCpSubmenu(subId, btnEl) {
 
       localCentreStudents.unshift(studentRecord);
       localStorage.setItem('nbce_local_students', JSON.stringify(localCentreStudents));
-
-      try {
-        await db.from('students').insert([{
-          reg_no: app_no,
-          name,
-          course,
-          status: 'Applied'
-        }]);
-      } catch (err) {
-        console.warn('Supabase student insert note:', err);
+      if (Array.isArray(window.cachedStudents)) {
+        window.cachedStudents = typeof getMergedStudents === 'function'
+          ? getMergedStudents(window.cachedStudents)
+          : [studentRecord, ...window.cachedStudents];
       }
 
-      currentPickedPhotoDataUrl = '';
-      const prevImg = document.getElementById('stPhotoPreviewImg');
-      if (prevImg) { prevImg.src = ''; prevImg.classList.add('hidden'); }
-      if (document.getElementById('stCurrentAgeText')) {
-        document.getElementById('stCurrentAgeText').textContent = 'Current Age: -';
+      try {
+        if (typeof db !== 'undefined' && db && typeof db.from === 'function') {
+          await db.from('students').insert([studentRecord]);
+        }
+      } catch (err) {
+        console.warn('Database student insert note:', err);
       }
 
       const cleanWa = whatsapp.replace(/[^0-9]/g, '');
@@ -11320,25 +11676,36 @@ function toggleCpSubmenu(subId, btnEl) {
           );
 
       window.latestStudentWelcomeMessage = messageText;
-      if (!isReapply && waTarget) {
-        await sendStudentCredentialsViaWhatsappApi(waTarget, messageText);
+
+      // Non-blocking background WhatsApp notification & dashboard refresh (fast UX!)
+      if (!isReapply && waTarget && typeof sendStudentCredentialsViaWhatsappApi === 'function') {
+        sendStudentCredentialsViaWhatsappApi(waTarget, messageText).catch(() => {});
+      }
+      if (typeof refreshDashboardData === 'function') {
+        Promise.resolve().then(() => refreshDashboardData()).catch(() => {});
+      }
+      if (typeof renderCentreCategoryStudentTable === 'function') {
+        renderCentreCategoryStudentTable();
       }
 
-      e.target.reset();
-      const searchBox = document.getElementById('cpStudentWhatsappSearchInput');
-      if (searchBox) searchBox.value = '';
-      const resBox = document.getElementById('cpMatchedStudentsResultBox');
-      if (resBox) { resBox.innerHTML = ''; resBox.classList.add('hidden'); }
-      document.getElementById('cpAddStudentSearchPanel')?.classList.add('hidden');
-
-      closeStudentApplicationModal();
-      await refreshDashboardData();
-      renderCentreCategoryStudentTable();
-      alert(
+      // Show "Application Submitted Successfully!" dialog with "Print Application" button.
+      // Form resets cleanly AFTER Print Application (or Close & New Form) is clicked.
+      showStudentSubmitSuccessDialog({
+        appNo: app_no,
+        name,
+        course,
+        userId: isReapply ? (reapplyBaseStudentRecord.student_user_id || whatsapp) : creds.userId,
+        password: isReapply ? (reapplyBaseStudentRecord.student_password || '') : creds.password,
         isReapply
-          ? `Application Submitted!\nApplication No: ${app_no}\nWhatsApp message sent to ${whatsapp}.`
-          : `Student Application Created!\nApplication No: ${app_no}\nLifetime User ID: ${creds.userId}\nPassword: ${creds.password}\nWhatsApp message sent to ${whatsapp}.`
-      );
+      });
+      } finally {
+        window.__nbceStudentSubmitInFlight = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
     }
 
     let centreAppledCoursesList = safeParseStorage('nbce_centre_appled_courses', []);
@@ -15566,6 +15933,43 @@ function toggleCpSubmenu(subId, btnEl) {
     }
 
     // =========================================================================
+    // 03. COURSE SECTION -> COURSE DURATION (INDEPENDENT STORAGE & CRUD)
+    // =========================================================================
+    let courseDurations = safeParseStorage('nbce_course_durations', null);
+    if (!Array.isArray(courseDurations)) {
+      const migrated = [];
+      if (Array.isArray(courseCategories)) {
+        courseCategories.forEach(c => {
+          const nm = String(c?.name || '').trim();
+          const hasDurationPattern = /(month|months|year|years|week|weeks|day|days)/i.test(nm);
+          const hasRegFee = Number(c?.registrationFees ?? c?.regFees ?? c?.fees ?? 0) > 0;
+          if (nm && (hasDurationPattern || hasRegFee)) {
+            migrated.push({
+              id: c.id || (Date.now() + migrated.length),
+              name: nm,
+              point: Number(c.point ?? 0),
+              registrationFees: Number(c.registrationFees ?? c.regFees ?? c.fees ?? 0),
+              status: c.status || 'Active',
+              createDate: c.createDate || new Date().toISOString().slice(0, 10)
+            });
+          }
+        });
+      }
+      courseDurations = migrated.length ? migrated : [
+        { id: 1001, name: '1 Month', point: 20, registrationFees: 250, status: 'Active', createDate: '2026-01-15' },
+        { id: 1002, name: '3 Months', point: 100, registrationFees: 300, status: 'Active', createDate: '2026-01-15' },
+        { id: 1003, name: '6 Months', point: 200, registrationFees: 500, status: 'Active', createDate: '2026-01-15' },
+        { id: 1004, name: '1 Year', point: 400, registrationFees: 800, status: 'Active', createDate: '2026-01-15' }
+      ];
+      localStorage.setItem('nbce_course_durations', JSON.stringify(courseDurations));
+    }
+
+    function saveCourseDurationsToStorage() {
+      localStorage.setItem('nbce_course_durations', JSON.stringify(courseDurations));
+      renderCourseDurationTable();
+    }
+
+    // =========================================================================
     // 03. COURSE SECTION -> FEES (APPROVED COURSES ONLY + AUTO POINT + TABLE)
     // =========================================================================
     const masterCoursesCatalog = [
@@ -15782,6 +16186,15 @@ function toggleCpSubmenu(subId, btnEl) {
       if (document.getElementById('ancCourseNameInput')) document.getElementById('ancCourseNameInput').value = norm.name || '';
       if (document.getElementById('ancShortNameInput')) document.getElementById('ancShortNameInput').value = norm.shortName || norm.name || '';
       if (document.getElementById('ancCourseCodeInput')) document.getElementById('ancCourseCodeInput').value = norm.code || '';
+      const pfxEl = document.getElementById('ancCourseCodePrefixInput');
+      const autoPrevEl = document.getElementById('ancCourseCodeAutoPreview');
+      if (pfxEl) {
+        const cleanExisting = String(norm.code || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        pfxEl.value = cleanExisting.slice(0, 4);
+        pfxEl.readOnly = true;
+        pfxEl.classList.add('bg-slate-100', 'cursor-not-allowed');
+      }
+      if (autoPrevEl) autoPrevEl.textContent = String(norm.code || '');
       if (document.getElementById('ancDurationSelect')) document.getElementById('ancDurationSelect').value = norm.duration || '1 Year';
       if (document.getElementById('ancSemestersSelect')) document.getElementById('ancSemestersSelect').value = String(norm.semesters || 2);
       if (document.getElementById('ancTypingCertSelect')) document.getElementById('ancTypingCertSelect').value = norm.typingCertificate || 'No';
@@ -15790,7 +16203,8 @@ function toggleCpSubmenu(subId, btnEl) {
       if (document.getElementById('ancPointsInput')) document.getElementById('ancPointsInput').value = norm.points ?? '';
       if (document.getElementById('ancClassesInput')) document.getElementById('ancClassesInput').value = norm.classesCount ?? '';
       if (document.getElementById('ancFeesInput')) document.getElementById('ancFeesInput').value = norm.fees ?? '';
-      if (document.getElementById('ancDescriptionInput')) document.getElementById('ancDescriptionInput').value = norm.description || '';
+      const hasSemSys = norm.semesterSystem === 'No' ? false : (norm.semesterSystem === 'Yes' ? true : (Number(norm.semesters || 1) > 1));
+      applyAncTypingAndSemesterState(hasSemSys);
 
       box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       document.getElementById('ancCourseNameInput')?.focus();
@@ -15881,7 +16295,67 @@ function toggleCpSubmenu(subId, btnEl) {
       } else {
         catSel.selectedIndex = 0;
       }
+      populateAddCourseDurationDropdown();
       syncCoursePointsFromCategory();
+    }
+
+    function findCourseDurationRecord(durationText) {
+      const target = String(durationText || '').trim().toLowerCase();
+      if (!target) return null;
+      const list = Array.isArray(courseDurations) ? courseDurations : [];
+      return list.find(d => String(d.name || '').trim().toLowerCase() === target) || null;
+    }
+
+    function populateAddCourseDurationDropdown(selectedDuration = '') {
+      const durSel = document.getElementById('ancDurationSelect');
+      if (!durSel) return;
+      const list = Array.isArray(courseDurations) ? courseDurations : [];
+      const activeList = list.filter(c => (c.status || 'Active') === 'Active');
+      const sourceList = activeList.length ? activeList : list;
+      const currentVal = selectedDuration || durSel.value || '';
+      const optionNames = [];
+      sourceList.forEach(c => {
+        const nm = String(c.name || '').trim();
+        if (nm && !optionNames.includes(nm)) optionNames.push(nm);
+      });
+      ['3 Months', '6 Months', '1 Year', '2 Years'].forEach(d => {
+        if (!optionNames.includes(d)) optionNames.push(d);
+      });
+      if (currentVal && !optionNames.includes(currentVal)) {
+        optionNames.unshift(currentVal);
+      }
+      durSel.innerHTML = optionNames.map(name => {
+        const escaped = escapeProfileAttr(name);
+        return `<option value="${escaped}">${escaped}</option>`;
+      }).join('');
+      if (currentVal && optionNames.includes(currentVal)) {
+        durSel.value = currentVal;
+      }
+      syncCourseFieldsFromDuration(false);
+    }
+
+    function syncCourseFieldsFromDuration(forceOverwrite = true) {
+      const durVal = (document.getElementById('ancDurationSelect')?.value || '').trim();
+      const matched = findCourseDurationRecord(durVal);
+      const ptsInput = document.getElementById('ancPointsInput');
+      const feesInput = document.getElementById('ancFeesInput');
+      if (!matched) return;
+      const matchedPts = Number(matched.point ?? 0);
+      const matchedFees = Number(matched.registrationFees ?? matched.regFees ?? matched.fees ?? 0);
+      if (ptsInput) {
+        if (forceOverwrite || ptsInput.value.trim() === '') {
+          ptsInput.value = matchedPts > 0 ? String(matchedPts) : ptsInput.value;
+        }
+        ptsInput.placeholder = `Duration default: ${matchedPts} pts`;
+      }
+      if (feesInput) {
+        if (forceOverwrite || feesInput.value.trim() === '') {
+          if (matchedFees > 0) feesInput.value = String(matchedFees);
+        }
+        if (matchedFees > 0) {
+          feesInput.placeholder = `Duration default: ₹${matchedFees}`;
+        }
+      }
     }
 
     function toggleAddNewCourseForm() {
@@ -15904,7 +16378,15 @@ function toggleCpSubmenu(subId, btnEl) {
         if (submitBtn) submitBtn.textContent = 'Save Course';
         formEl.reset();
       }
+      const pfxEl = document.getElementById('ancCourseCodePrefixInput');
+      if (pfxEl) {
+        pfxEl.value = '';
+        pfxEl.readOnly = false;
+        pfxEl.classList.remove('bg-slate-100', 'cursor-not-allowed');
+      }
       populateAddCourseCategoryDropdown();
+      handleAncCategoryChange();
+      updateAncCourseCodePreview();
       box.classList.remove('hidden');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -15937,6 +16419,106 @@ function toggleCpSubmenu(subId, btnEl) {
       }
     }
 
+    function getNextCourseSerialNumber() {
+      const list = Array.isArray(adminCoursesList) ? adminCoursesList : [];
+      let maxSerial = 0;
+      list.forEach(c => {
+        const cd = String(c?.code || '').trim().toUpperCase();
+        const m = cd.match(/(\d{4})$/);
+        if (m) {
+          const num = parseInt(m[1], 10);
+          if (Number.isFinite(num) && num > maxSerial) maxSerial = num;
+        }
+      });
+      return String(maxSerial + 1).padStart(4, '0');
+    }
+
+    function generateUniqueCourseCode(prefixRaw) {
+      const prefix = String(prefixRaw || '').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4);
+      const existing = new Set((Array.isArray(adminCoursesList) ? adminCoursesList : []).map(c => String(c?.code || '').trim().toUpperCase()));
+      let seq = parseInt(getNextCourseSerialNumber(), 10);
+      let candidate = prefix + String(seq).padStart(4, '0');
+      while (existing.has(candidate)) {
+        seq += 1;
+        candidate = prefix + String(seq).padStart(4, '0');
+      }
+      return candidate;
+    }
+
+    function updateAncCourseCodePreview() {
+      const formEl = document.getElementById('addNewCourseForm');
+      if (formEl?.dataset?.editingCourseId) return;
+      const pfxEl = document.getElementById('ancCourseCodePrefixInput');
+      const prevEl = document.getElementById('ancCourseCodeAutoPreview');
+      const hiddenEl = document.getElementById('ancCourseCodeInput');
+      if (!pfxEl || !prevEl) return;
+      const clean = String(pfxEl.value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4);
+      if (pfxEl.value !== clean) pfxEl.value = clean;
+      const nextSerial = getNextCourseSerialNumber();
+      prevEl.textContent = (clean.padEnd(4, '_')) + nextSerial;
+      if (hiddenEl) hiddenEl.value = clean.length === 4 ? (clean + nextSerial) : '';
+    }
+
+    function isTypingCategorySelected() {
+      const cat = String(document.getElementById('ancCategorySelect')?.value || '').trim().toLowerCase();
+      return cat.includes('typing');
+    }
+
+    function applyAncTypingAndSemesterState(semesterYes) {
+      const isTyping = isTypingCategorySelected();
+      const semWrap = document.getElementById('ancSemesterSystemWrapper');
+      const totalSemWrap = document.getElementById('ancTotalSemestersWrap');
+      const yesCb = document.getElementById('ancSemSysYes');
+      const noCb = document.getElementById('ancSemSysNo');
+      const typingSel = document.getElementById('ancTypingCertSelect');
+      const marksHeading = document.getElementById('ancMarksSectionHeading');
+
+      if (isTyping) {
+        if (typingSel) typingSel.value = 'Yes';
+        if (yesCb) { yesCb.checked = false; yesCb.disabled = true; }
+        if (noCb) { noCb.checked = true; noCb.disabled = true; }
+        if (semWrap) semWrap.classList.add('hidden');
+        if (totalSemWrap) totalSemWrap.classList.add('hidden');
+        if (marksHeading) marksHeading.textContent = 'Course Subject';
+      } else {
+        if (semWrap) semWrap.classList.remove('hidden');
+        if (yesCb) yesCb.disabled = false;
+        if (noCb) noCb.disabled = false;
+        const useYes = Boolean(semesterYes);
+        if (yesCb) yesCb.checked = useYes;
+        if (noCb) noCb.checked = !useYes;
+        if (totalSemWrap) {
+          totalSemWrap.classList.toggle('hidden', !useYes);
+        }
+        if (marksHeading) {
+          marksHeading.textContent = 'Course Subject';
+        }
+      }
+      renderAncSemesterBlocks();
+    }
+
+    function handleAncCategoryChange() {
+      syncCoursePointsFromCategory();
+      const isTyping = isTypingCategorySelected();
+      const typingSel = document.getElementById('ancTypingCertSelect');
+      if (isTyping) {
+        if (typingSel) typingSel.value = 'Yes';
+        applyAncTypingAndSemesterState(false);
+      } else {
+        if (typingSel) typingSel.value = 'No';
+        const yesCb = document.getElementById('ancSemSysYes');
+        applyAncTypingAndSemesterState(yesCb ? yesCb.checked : true);
+      }
+    }
+
+    function toggleAncSemesterSystem(choice) {
+      if (isTypingCategorySelected()) {
+        applyAncTypingAndSemesterState(false);
+        return;
+      }
+      applyAncTypingAndSemesterState(choice === 'yes');
+    }
+
     function saveNewCourseForm(e) {
       e.preventDefault();
       const formEl = e.currentTarget || document.getElementById('addNewCourseForm');
@@ -15948,12 +16530,26 @@ function toggleCpSubmenu(subId, btnEl) {
       if (!fullName) return;
 
       const shortName = (document.getElementById('ancShortNameInput')?.value || '').trim() || fullName;
-      const rawCode = (document.getElementById('ancCourseCodeInput')?.value || '').trim().toUpperCase();
-      const autoCode = 'CRS-' + shortName.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 8);
-      const code = rawCode || autoCode;
+      let code = '';
+      if (editingId) {
+        const existingCourse = (Array.isArray(adminCoursesList) ? adminCoursesList : []).find(c => String(c.id) === String(editingId));
+        code = existingCourse?.code || String(document.getElementById('ancCourseCodeInput')?.value || '').trim().toUpperCase();
+      } else {
+        const prefix = String(document.getElementById('ancCourseCodePrefixInput')?.value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        if (prefix.length !== 4) {
+          alert('Course Code prefix must be exactly 4 letters/digits (e.g. ADCA).');
+          document.getElementById('ancCourseCodePrefixInput')?.focus();
+          return;
+        }
+        code = generateUniqueCourseCode(prefix);
+      }
+
       const duration = document.getElementById('ancDurationSelect')?.value || '1 Year';
-      const semesters = parseInt(document.getElementById('ancSemestersSelect')?.value || '2', 10) || 2;
-      const typingCertificate = document.getElementById('ancTypingCertSelect')?.value || 'No';
+      const isTyping = isTypingCategorySelected();
+      const isSemYes = !isTyping && Boolean(document.getElementById('ancSemSysYes')?.checked);
+      const semesters = isSemYes ? (parseInt(document.getElementById('ancSemestersSelect')?.value || '1', 10) || 1) : 1;
+      const semesterSystem = isSemYes ? 'Yes' : 'No';
+      const typingCertificate = isTyping ? 'Yes' : (document.getElementById('ancTypingCertSelect')?.value || 'No');
       const studentKit = document.getElementById('ancStudentKitSelect')?.value || 'No';
       const enrolmentMode = document.getElementById('ancEnrolmentModeSelect')?.value || 'Both';
       const rawPoints = document.getElementById('ancPointsInput')?.value;
@@ -15962,7 +16558,6 @@ function toggleCpSubmenu(subId, btnEl) {
       const classesCount = rawClasses !== '' && rawClasses !== undefined ? parseInt(rawClasses, 10) : 0;
       const rawFees = document.getElementById('ancFeesInput')?.value;
       const fees = rawFees !== '' && rawFees !== undefined ? (parseFloat(rawFees) || 0) : 0;
-      const description = (document.getElementById('ancDescriptionInput')?.value || '').trim();
 
       if (editingId) {
         adminCoursesList = (Array.isArray(adminCoursesList) ? adminCoursesList : []).map((c, idx) => {
@@ -15977,13 +16572,13 @@ function toggleCpSubmenu(subId, btnEl) {
             type,
             duration,
             semesters,
+            semesterSystem,
             typingCertificate,
             studentKit,
             enrolmentMode,
             points,
             classesCount,
-            fees,
-            description
+            fees
           };
         });
       } else {
@@ -15996,6 +16591,7 @@ function toggleCpSubmenu(subId, btnEl) {
           type,
           duration,
           semesters,
+          semesterSystem,
           typingCertificate,
           studentKit,
           enrolmentMode,
@@ -16004,7 +16600,7 @@ function toggleCpSubmenu(subId, btnEl) {
           fees,
           approval: 'Approved',
           status: 'Active',
-          description
+          description: ''
         });
       }
 
@@ -16044,41 +16640,19 @@ function toggleCpSubmenu(subId, btnEl) {
       const semSel = document.getElementById('ancSemestersSelect');
       if (!container || !semSel) return;
 
-      const count = Math.max(1, Math.min(8, parseInt(semSel.value || '1', 10) || 1));
+      const isTyping = isTypingCategorySelected();
+      const isSemYes = !isTyping && Boolean(document.getElementById('ancSemSysYes')?.checked);
+      const count = isSemYes ? Math.max(1, Math.min(8, parseInt(semSel.value || '1', 10) || 1)) : 1;
       const blocks = [];
 
       for (let i = 0; i < count; i++) {
         const savedSem = Array.isArray(existingSemesters) ? existingSemesters[i] : null;
-        const semName = savedSem?.semesterName || `Semester ${i + 1}`;
+        const semName = isSemYes ? (savedSem?.semesterName || `Semester ${i + 1}`) : (savedSem?.semesterName || 'Course Subject');
         const subjects = (Array.isArray(savedSem?.subjects) && savedSem.subjects.length)
           ? savedSem.subjects
           : getDefaultSubjectsForSemester(i, count);
 
-        const subRowsHtml = subjects.map((sub) => `
-          <div class="anc-subject-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <div class="sm:col-span-4">
-              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Name</label>
-              <input type="text" value="${escapeProfileAttr(sub.name || '')}" oninput="recalcAncSemesterTotals()" placeholder="Subject name" class="anc-sub-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Code</label>
-              <input type="text" value="${escapeProfileAttr(sub.code || '')}" oninput="recalcAncSemesterTotals()" placeholder="SUB101" class="anc-sub-code w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono uppercase outline-none">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Full Marks</label>
-              <input type="number" min="0" step="1" value="${Number(sub.fullMarks || 0)}" oninput="recalcAncSemesterTotals()" class="anc-sub-fm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pass Marks</label>
-              <input type="number" min="0" step="1" value="${Number(sub.passMarks || 0)}" oninput="recalcAncSemesterTotals()" class="anc-sub-pm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
-            </div>
-            <div class="sm:col-span-2 flex justify-end sm:pt-4">
-              <button type="button" onclick="deleteAncSubjectRow(this)" title="Delete Subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
+        const subRowsHtml = subjects.map((sub) => buildAncSubjectRowHtml(sub, true)).join('');
 
         blocks.push(`
           <div class="anc-semester-block p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3" data-sem-index="${i}">
@@ -16088,7 +16662,7 @@ function toggleCpSubmenu(subId, btnEl) {
                 <input type="text" value="${escapeProfileAttr(semName)}" class="anc-sem-name px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-brand-950 outline-none">
               </div>
               <div class="flex items-center gap-2.5">
-                <span class="anc-sem-total-badge font-mono text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-lg">Semester Full Marks: 0</span>
+                <span class="anc-sem-total-badge font-mono text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-lg">${isSemYes ? 'Semester Full Marks' : 'Total Full Marks'}: 0</span>
                 <button type="button" onclick="addAncSubjectRow(${i})" class="bg-brand-900 hover:bg-brand-800 text-brand-gold font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1">
                   <i class="fa-solid fa-plus"></i> Add Subject
                 </button>
@@ -16105,36 +16679,197 @@ function toggleCpSubmenu(subId, btnEl) {
       recalcAncSemesterTotals();
     }
 
+    function getActiveMasterSubjects() {
+      const raw = (typeof adminSubjectsCatalog !== 'undefined' && Array.isArray(adminSubjectsCatalog))
+        ? adminSubjectsCatalog
+        : (safeParseStorage('nbce_admin_subjects_catalog', []) || []);
+      return raw.filter(s => String(s?.status || 'Active').trim().toLowerCase() === 'active' && String(s?.name || '').trim());
+    }
+
+    function calcPassMarks50(fullMarks) {
+      const fm = Number(fullMarks || 0);
+      if (!Number.isFinite(fm) || fm <= 0) return 0;
+      return Math.ceil(fm * 0.5);
+    }
+
+    function getSelectedCourseSubjectCodes(excludeRow = null) {
+      const set = new Set();
+      document.querySelectorAll('#ancSemestersMarksContainer .anc-subject-row').forEach(r => {
+        if (excludeRow && r === excludeRow) return;
+        const cd = String(r.querySelector('.anc-sub-code')?.value || '').trim().toUpperCase();
+        if (cd) set.add(cd);
+      });
+      return set;
+    }
+
+    function buildAncSubjectRowHtml(sub = {}, preserveUnmatched = false) {
+      const sName = String(sub?.name || '').trim();
+      const sCode = String(sub?.code || '').trim().toUpperCase();
+      const fm = Number(sub?.fullMarks ?? (preserveUnmatched ? 0 : 100));
+      const pm = calcPassMarks50(fm);
+      const isMasterMatched = sCode && getActiveMasterSubjects().some(m => String(m.code || '').trim().toUpperCase() === sCode);
+      const displayName = (preserveUnmatched || isMasterMatched) ? sName : '';
+      const displayCode = (preserveUnmatched || isMasterMatched) ? sCode : '';
+      return `
+        <div class="anc-subject-row relative grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="sm:col-span-4 relative">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Course Subject</label>
+            <input type="text" value="${escapeProfileAttr(displayName)}" autocomplete="off"
+              onfocus="showAncSubjectSuggestions(this)"
+              oninput="showAncSubjectSuggestions(this)"
+              onblur="setTimeout(() => validateAndHideAncSuggestions(this), 180)"
+              placeholder="Search created subject..."
+              data-selected-code="${escapeProfileAttr(displayCode)}"
+              class="anc-sub-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500">
+            <div class="anc-sub-suggest-list hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-48 overflow-y-auto bg-white border border-slate-300 rounded-xl shadow-lg divide-y divide-slate-100"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Code</label>
+            <input type="text" value="${escapeProfileAttr(displayCode)}" readonly placeholder="Auto Fetch"
+              class="anc-sub-code w-full px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-700 uppercase outline-none cursor-not-allowed">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Full Marks</label>
+            <input type="number" min="0" step="1" value="${fm}" onwheel="this.blur()" oninput="onAncFullMarksInput(this)"
+              class="anc-sub-fm no-scroll-num w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pass Marks (50%)</label>
+            <input type="number" value="${pm}" readonly
+              class="anc-sub-pm w-full px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-lg text-xs font-mono font-bold text-emerald-700 outline-none cursor-not-allowed">
+          </div>
+          <div class="sm:col-span-2 flex justify-end sm:pt-4">
+            <button type="button" onclick="deleteAncSubjectRow(this)" title="Remove Subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+              <i class="fa-solid fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showAncSubjectSuggestions(inputEl) {
+      const row = inputEl?.closest('.anc-subject-row');
+      const box = row?.querySelector('.anc-sub-suggest-list');
+      if (!row || !box) return;
+      const q = String(inputEl.value || '').trim().toLowerCase();
+      const activeMaster = getActiveMasterSubjects();
+      const usedCodes = getSelectedCourseSubjectCodes(row);
+
+      const matches = activeMaster.filter(s => {
+        if (!q) return true;
+        return String(s.name || '').toLowerCase().includes(q) || String(s.code || '').toLowerCase().includes(q);
+      });
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="px-3 py-2 text-[11px] text-slate-500 italic">No active subject found in Subject Master. Create it first.</div>`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 30).map(s => {
+        const codeUp = String(s.code || '').trim().toUpperCase();
+        const isDup = usedCodes.has(codeUp);
+        return `
+          <button type="button"
+            onmousedown="event.preventDefault(); selectAncMasterSubject(this, '${escapeProfileAttr(s.code)}', '${escapeProfileAttr(s.name)}')"
+            class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 ${isDup ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : 'hover:bg-amber-50 text-brand-950 cursor-pointer'}">
+            <span class="font-semibold truncate">${escapeProfileAttr(s.name)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0 ${isDup ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${isDup ? 'Added' : escapeProfileAttr(codeUp)}</span>
+          </button>
+        `;
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function selectAncMasterSubject(btnEl, codeRaw, nameRaw) {
+      const row = btnEl?.closest('.anc-subject-row');
+      if (!row) return;
+      const codeUp = String(codeRaw || '').trim().toUpperCase();
+      const usedCodes = getSelectedCourseSubjectCodes(row);
+      if (usedCodes.has(codeUp)) {
+        alert('This subject has already been added.');
+        return;
+      }
+      const nameInput = row.querySelector('.anc-sub-name');
+      const codeInput = row.querySelector('.anc-sub-code');
+      const box = row.querySelector('.anc-sub-suggest-list');
+      if (nameInput) {
+        nameInput.value = nameRaw || '';
+        nameInput.dataset.selectedCode = codeUp;
+      }
+      if (codeInput) codeInput.value = codeUp;
+      if (box) box.classList.add('hidden');
+      recalcAncSemesterTotals();
+    }
+
+    function validateAndHideAncSuggestions(inputEl) {
+      const row = inputEl?.closest('.anc-subject-row');
+      if (!row) return;
+      const box = row.querySelector('.anc-sub-suggest-list');
+      if (box) box.classList.add('hidden');
+      const typed = String(inputEl.value || '').trim();
+      const codeInput = row.querySelector('.anc-sub-code');
+      if (!typed) {
+        if (codeInput) codeInput.value = '';
+        inputEl.dataset.selectedCode = '';
+        recalcAncSemesterTotals();
+        return;
+      }
+      const activeMaster = getActiveMasterSubjects();
+      const exactMatch = activeMaster.find(s =>
+        String(s.name || '').trim().toLowerCase() === typed.toLowerCase()
+      );
+      if (exactMatch) {
+        const codeUp = String(exactMatch.code || '').trim().toUpperCase();
+        const usedCodes = getSelectedCourseSubjectCodes(row);
+        if (usedCodes.has(codeUp)) {
+          alert('This subject has already been added.');
+          inputEl.value = '';
+          inputEl.dataset.selectedCode = '';
+          if (codeInput) codeInput.value = '';
+        } else {
+          inputEl.value = exactMatch.name;
+          inputEl.dataset.selectedCode = codeUp;
+          if (codeInput) codeInput.value = codeUp;
+        }
+      } else {
+        // Prevent non-existing manual subject entry
+        if (inputEl.dataset.selectedCode && codeInput?.value) {
+          const prev = activeMaster.find(s => String(s.code || '').trim().toUpperCase() === String(inputEl.dataset.selectedCode).toUpperCase());
+          if (prev) {
+            inputEl.value = prev.name;
+          } else {
+            inputEl.value = '';
+            inputEl.dataset.selectedCode = '';
+            if (codeInput) codeInput.value = '';
+          }
+        } else {
+          inputEl.value = '';
+          inputEl.dataset.selectedCode = '';
+          if (codeInput) codeInput.value = '';
+        }
+      }
+      recalcAncSemesterTotals();
+    }
+
+    function onAncFullMarksInput(fmInput) {
+      const row = fmInput?.closest('.anc-subject-row');
+      if (row) {
+        const pmInput = row.querySelector('.anc-sub-pm');
+        if (pmInput) pmInput.value = String(calcPassMarks50(fmInput.value));
+      }
+      recalcAncSemesterTotals();
+    }
+
     function addAncSubjectRow(semIndex) {
       const block = document.querySelector(`.anc-semester-block[data-sem-index="${semIndex}"] .anc-subjects-list`);
       if (!block) return;
-      const row = document.createElement('div');
-      row.className = 'anc-subject-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
-      row.innerHTML = `
-        <div class="sm:col-span-4">
-          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Name</label>
-          <input type="text" value="" oninput="recalcAncSemesterTotals()" placeholder="Subject name" class="anc-sub-name w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subject Code</label>
-          <input type="text" value="" oninput="recalcAncSemesterTotals()" placeholder="SUB109" class="anc-sub-code w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono uppercase outline-none">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Full Marks</label>
-          <input type="number" min="0" step="1" value="100" oninput="recalcAncSemesterTotals()" class="anc-sub-fm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold outline-none">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pass Marks</label>
-          <input type="number" min="0" step="1" value="40" oninput="recalcAncSemesterTotals()" class="anc-sub-pm w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
-        </div>
-        <div class="sm:col-span-2 flex justify-end sm:pt-4">
-          <button type="button" onclick="deleteAncSubjectRow(this)" title="Delete Subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>
-      `;
-      block.appendChild(row);
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = buildAncSubjectRowHtml({ name: '', code: '', fullMarks: 100 }, false);
+      const row = wrapper.firstElementChild;
+      if (row) block.appendChild(row);
       recalcAncSemesterTotals();
+      row?.querySelector('.anc-sub-name')?.focus();
     }
 
     function deleteAncSubjectRow(btnEl) {
@@ -16145,10 +16880,12 @@ function toggleCpSubmenu(subId, btnEl) {
     }
 
     function collectSemesterMarksDistribution() {
+      const isTyping = isTypingCategorySelected();
+      const isSemYes = !isTyping && Boolean(document.getElementById('ancSemSysYes')?.checked);
       const semBlocks = Array.from(document.querySelectorAll('#ancSemestersMarksContainer .anc-semester-block'));
       let courseTotalFullMarks = 0;
       const semestersData = semBlocks.map((block, idx) => {
-        const semName = (block.querySelector('.anc-sem-name')?.value || '').trim() || `Semester ${idx + 1}`;
+        const semName = (block.querySelector('.anc-sem-name')?.value || '').trim() || (isSemYes ? `Semester ${idx + 1}` : 'Course Subject');
         const subjects = [];
         let semFullMarks = 0;
 
@@ -16156,16 +16893,18 @@ function toggleCpSubmenu(subId, btnEl) {
           const sName = (r.querySelector('.anc-sub-name')?.value || '').trim();
           const sCode = (r.querySelector('.anc-sub-code')?.value || '').trim().toUpperCase();
           const fm = parseInt(r.querySelector('.anc-sub-fm')?.value || '0', 10) || 0;
-          const pm = parseInt(r.querySelector('.anc-sub-pm')?.value || '0', 10) || 0;
+          const pm = calcPassMarks50(fm);
+          const pmEl = r.querySelector('.anc-sub-pm');
+          if (pmEl) pmEl.value = String(pm);
           semFullMarks += fm;
-          if (sName || sCode || fm > 0) {
-            subjects.push({ name: sName || `Subject ${subjects.length + 1}`, code: sCode, fullMarks: fm, passMarks: pm });
+          if (sName && sCode) {
+            subjects.push({ name: sName, code: sCode, fullMarks: fm, passMarks: pm });
           }
         });
 
         courseTotalFullMarks += semFullMarks;
         const badge = block.querySelector('.anc-sem-total-badge');
-        if (badge) badge.textContent = `Semester Full Marks: ${semFullMarks}`;
+        if (badge) badge.textContent = `${isSemYes ? 'Semester Full Marks' : 'Total Full Marks'}: ${semFullMarks}`;
 
         return { semesterName: semName, fullMarks: semFullMarks, subjects };
       });
@@ -16229,6 +16968,19 @@ function toggleCpSubmenu(subId, btnEl) {
         const cName = String(c.name || c.course_name || '').trim().toLowerCase();
         return cName && (cName === courseStr.toLowerCase() || cName === courseBaseName || courseStr.toLowerCase().includes(cName));
       });
+      const linkedDuration = String(courseRec?.duration || stObj?.course_duration || stObj?.duration || '').trim().toLowerCase();
+      if (linkedDuration && Array.isArray(courseDurations)) {
+        const durMatch = courseDurations.find(d =>
+          String(d.name || '').trim().toLowerCase() === linkedDuration &&
+          (d.status || 'Active') === 'Active'
+        );
+        const durFee = Number(durMatch?.registrationFees ?? durMatch?.regFees ?? durMatch?.fees ?? 0);
+        const durPts = Number(durMatch?.point ?? 0);
+        if (durFee > 0) {
+          return { amount: durFee, point: Number(courseRec?.points || durPts || 0), source: 'Course Duration' };
+        }
+      }
+
       if (courseRec && Number(courseRec.fees || 0) > 0) {
         return { amount: Number(courseRec.fees || 0), point: Number(courseRec.points || 0), source: 'Course Default' };
       }
@@ -16556,6 +17308,27 @@ function toggleCpSubmenu(subId, btnEl) {
 
     renderCourseFeesTable();
 
+    function formatInrAmount(val) {
+      const num = Number(val ?? 0);
+      if (!Number.isFinite(num)) return '₹0';
+      return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // ---------- INDEPENDENT MODULE 1: COURSE CATEGORY ----------
+    function showCourseCategoryNotice(message, isError = false) {
+      const el = document.getElementById('courseCategoryNotice');
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? 'px-4 py-2.5 rounded-xl text-xs font-bold border bg-red-50 text-red-700 border-red-200'
+        : 'px-4 py-2.5 rounded-xl text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(window.__nbceCourseCatNoticeTimer);
+      window.__nbceCourseCatNoticeTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4000);
+    }
+
     function toggleAddCourseCategoryForm() {
       const box = document.getElementById('courseCategoryFormBox');
       if (!box) return;
@@ -16563,7 +17336,6 @@ function toggleCpSubmenu(subId, btnEl) {
       document.getElementById('courseCategoryFormTitle').textContent = 'Add Course Category';
       document.getElementById('ccSubmitBtn').textContent = 'Submit';
       document.getElementById('ccNameInput').value = '';
-      document.getElementById('ccPointInput').value = '';
       box.classList.remove('hidden');
       document.getElementById('ccNameInput')?.focus();
     }
@@ -16573,33 +17345,43 @@ function toggleCpSubmenu(subId, btnEl) {
       if (box) box.classList.add('hidden');
       document.getElementById('ccEditIdInput').value = '';
       document.getElementById('ccNameInput').value = '';
-      document.getElementById('ccPointInput').value = '';
     }
 
     function saveCourseCategoryForm(e) {
       e.preventDefault();
       const editId = document.getElementById('ccEditIdInput').value;
       const name = (document.getElementById('ccNameInput').value || '').trim();
-      const point = parseInt(document.getElementById('ccPointInput').value, 10);
-      if (!name || isNaN(point)) return;
-
+      if (!name) {
+        showCourseCategoryNotice('Please enter a valid Category Name.', true);
+        return;
+      }
+      const dup = (Array.isArray(courseCategories) ? courseCategories : []).some(c =>
+        String(c.name || '').trim().toLowerCase() === name.toLowerCase() &&
+        String(c.id) !== String(editId || '')
+      );
+      if (dup) {
+        showCourseCategoryNotice('This Category Name already exists. Duplicate category is not allowed.', true);
+        return;
+      }
       if (editId) {
         courseCategories = courseCategories.map(c =>
-          String(c.id) === String(editId) ? { ...c, name, point } : c
+          String(c.id) === String(editId) ? { ...c, name } : c
         );
+        saveCourseCategoriesToStorage();
+        closeCourseCategoryForm();
+        showCourseCategoryNotice('Category Updated Successfully!', false);
       } else {
         const todayStr = new Date().toISOString().slice(0, 10);
         courseCategories.push({
           id: Date.now(),
           name,
-          point,
           status: 'Active',
           createDate: todayStr
         });
+        saveCourseCategoriesToStorage();
+        closeCourseCategoryForm();
+        showCourseCategoryNotice('Category Added Successfully!', false);
       }
-
-      saveCourseCategoriesToStorage();
-      closeCourseCategoryForm();
     }
 
     function toggleCourseCategoryStatus(catId) {
@@ -16619,7 +17401,6 @@ function toggleCpSubmenu(subId, btnEl) {
       document.getElementById('courseCategoryFormTitle').textContent = 'Edit Course Category';
       document.getElementById('ccSubmitBtn').textContent = 'Update';
       document.getElementById('ccNameInput').value = item.name || '';
-      document.getElementById('ccPointInput').value = item.point ?? 0;
       document.getElementById('ccNameInput')?.focus();
     }
 
@@ -16643,7 +17424,6 @@ function toggleCpSubmenu(subId, btnEl) {
           <tr>
             <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
             <td class="py-2.5 px-3 font-semibold text-brand-950">${c.name}</td>
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${c.point}</td>
             <td class="py-2.5 px-3">
               <button type="button" onclick="toggleCourseCategoryStatus('${c.id}')" title="Click to toggle Active / Inactive" class="text-xs font-bold px-3 py-1 rounded-full cursor-pointer transition ${statusBtnClass}">
                 ${isActive ? 'Active' : 'Inactive'}
@@ -16660,10 +17440,168 @@ function toggleCpSubmenu(subId, btnEl) {
             </td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="6" class="py-5 px-3 text-slate-500 text-xs text-center">No course categories found. Click "Add Category" to create one.</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="py-5 px-3 text-slate-500 text-xs text-center">No course categories found. Click "Add Category" to create one.</td></tr>';
+    }
+
+    // ---------- INDEPENDENT MODULE 2: COURSE DURATION ----------
+    function showCourseDurationNotice(message, isError = false) {
+      const el = document.getElementById('courseDurationNotice');
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? 'px-4 py-2.5 rounded-xl text-xs font-bold border bg-red-50 text-red-700 border-red-200'
+        : 'px-4 py-2.5 rounded-xl text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(window.__nbceCourseDurNoticeTimer);
+      window.__nbceCourseDurNoticeTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4000);
+    }
+
+    function toggleAddCourseDurationForm() {
+      const box = document.getElementById('courseDurationFormBox');
+      if (!box) return;
+      document.getElementById('cdEditIdInput').value = '';
+      document.getElementById('courseDurationFormTitle').textContent = 'Add Course Duration';
+      document.getElementById('cdSubmitBtn').textContent = 'Submit';
+      document.getElementById('cdNameInput').value = '';
+      document.getElementById('cdPointInput').value = '';
+      document.getElementById('cdFeesInput').value = '';
+      box.classList.remove('hidden');
+      document.getElementById('cdNameInput')?.focus();
+    }
+
+    function closeCourseDurationForm() {
+      const box = document.getElementById('courseDurationFormBox');
+      if (box) box.classList.add('hidden');
+      document.getElementById('cdEditIdInput').value = '';
+      document.getElementById('cdNameInput').value = '';
+      document.getElementById('cdPointInput').value = '';
+      document.getElementById('cdFeesInput').value = '';
+    }
+
+    function saveCourseDurationForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('cdEditIdInput').value;
+      const name = (document.getElementById('cdNameInput').value || '').trim();
+      const point = parseInt(document.getElementById('cdPointInput').value, 10);
+      const registrationFees = parseFloat(document.getElementById('cdFeesInput').value);
+      if (!name || isNaN(point) || point < 0 || isNaN(registrationFees) || registrationFees < 0) {
+        showCourseDurationNotice('Please enter valid Duration, Point, and Registration Fees.', true);
+        return;
+      }
+      const dup = (Array.isArray(courseDurations) ? courseDurations : []).some(d =>
+        String(d.name || '').trim().toLowerCase() === name.toLowerCase() &&
+        String(d.id) !== String(editId || '')
+      );
+      if (dup) {
+        showCourseDurationNotice('This Course Duration already exists. Duplicate duration is not allowed.', true);
+        return;
+      }
+      if (editId) {
+        courseDurations = courseDurations.map(d =>
+          String(d.id) === String(editId)
+            ? { ...d, name, point, registrationFees }
+            : d
+        );
+        saveCourseDurationsToStorage();
+        closeCourseDurationForm();
+        showCourseDurationNotice('Course Duration Updated Successfully!', false);
+      } else {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        courseDurations.push({
+          id: Date.now(),
+          name,
+          point,
+          registrationFees,
+          status: 'Active',
+          createDate: todayStr
+        });
+        saveCourseDurationsToStorage();
+        closeCourseDurationForm();
+        showCourseDurationNotice('Course Duration Added Successfully!', false);
+      }
+    }
+
+    function toggleCourseDurationStatus(durId) {
+      courseDurations = courseDurations.map(d => {
+        if (String(d.id) !== String(durId)) return d;
+        const nextStatus = (d.status === 'Active') ? 'Inactive' : 'Active';
+        return { ...d, status: nextStatus };
+      });
+      saveCourseDurationsToStorage();
+    }
+
+    function editCourseDuration(durId) {
+      const item = courseDurations.find(d => String(d.id) === String(durId));
+      if (!item) return;
+      document.getElementById('courseDurationFormBox').classList.remove('hidden');
+      document.getElementById('cdEditIdInput').value = String(item.id);
+      document.getElementById('courseDurationFormTitle').textContent = 'Edit Course Duration';
+      document.getElementById('cdSubmitBtn').textContent = 'Update';
+      document.getElementById('cdNameInput').value = item.name || '';
+      document.getElementById('cdPointInput').value = item.point ?? 0;
+      document.getElementById('cdFeesInput').value = item.registrationFees ?? item.regFees ?? item.fees ?? 0;
+      document.getElementById('cdNameInput')?.focus();
+    }
+
+    function deleteCourseDuration(durId) {
+      askAdminConfirm('Are you sure you want to delete this course duration?', () => {
+        courseDurations = courseDurations.filter(d => String(d.id) !== String(durId));
+        saveCourseDurationsToStorage();
+      });
+    }
+
+    function renderCourseDurationTable() {
+      populateAddCourseDurationDropdown();
+      const tbody = document.getElementById('courseDurationTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = courseDurations.length ? courseDurations.map((d, idx) => {
+        const isActive = (d.status || 'Active') === 'Active';
+        const statusBtnClass = isActive
+          ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300'
+          : 'bg-red-100 hover:bg-red-200 text-red-800 border border-red-300';
+        const ptsVal = Number(d.point ?? 0);
+        const feeVal = Number(d.registrationFees ?? d.regFees ?? d.fees ?? 0);
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-700">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-brand-950">${d.name}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${ptsVal}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${formatInrAmount(feeVal)}</td>
+            <td class="py-2.5 px-3">
+              <button type="button" onclick="toggleCourseDurationStatus('${d.id}')" title="Click to toggle Active / Inactive" class="text-xs font-bold px-3 py-1 rounded-full cursor-pointer transition ${statusBtnClass}">
+                ${isActive ? 'Active' : 'Inactive'}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${d.createDate || '-'}</td>
+            <td class="py-2.5 px-3 no-print whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="editCourseDuration('${d.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+              </button>
+              <button type="button" onclick="deleteCourseDuration('${d.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded font-semibold cursor-pointer">
+                <i class="fa-solid fa-trash mr-1"></i>Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="7" class="py-5 px-3 text-slate-500 text-xs text-center">No course durations found. Click "Add Duration" to create one.</td></tr>';
     }
 
     renderCourseCategoryTable();
+    renderCourseDurationTable();
+
+    // Prevent accidental mouse-wheel changes on numeric amount/point fields
+    document.addEventListener('wheel', function(e) {
+      const t = e.target;
+      if (t && t.tagName === 'INPUT' && t.type === 'number' && (
+        t.classList.contains('no-scroll-num') ||
+        /fee|point|amount|price|salary|balance|classes/i.test(t.id || t.name || '')
+      )) {
+        t.blur();
+      }
+    }, { passive: true });
+
 
     (async () => {
       const { data } = await db.from('notices').select('*').order('id', { ascending: false }).limit(1);
@@ -18805,6 +19743,16 @@ Head Office Solution: ${t.replyText}`;
         print-color-adjust: exact !important;
       }
     }
+    /* Disable number input spinners on financial/points fields */
+    input.no-scroll-num::-webkit-outer-spin-button,
+    input.no-scroll-num::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input.no-scroll-num[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
   </style>
           </head>
           <body>${target.innerHTML}</body>
@@ -19107,6 +20055,195 @@ Head Office Solution: ${t.replyText}`;
       localStorage.setItem('nbce_admin_subjects_catalog', JSON.stringify(adminSubjectsCatalog));
     }
 
+    let currentSubPdfs = [];
+    let currentSubPdfReplaceIdx = -1;
+    let currentSubQuestionExcels = [];
+    let currentSubExcelReplaceIdx = -1;
+    let currentSubVideos = [];
+
+    function generateAutoSubjectCode(subjectName, level) {
+      const levelCodeMap = { 'Beginner': 'A', 'Expert': 'B', 'Pro': 'C' };
+      const suffix = levelCodeMap[level] || '';
+      const words = String(subjectName || '').trim().replace(/[^a-zA-Z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+      if (!words.length || !suffix) return '';
+      // e.g. "MS Word" -> WORD, "MS Excel" -> EXCE, "Computer Basic" -> COMP
+      let baseWord = words[0];
+      if (words.length > 1 && baseWord.length <= 2) {
+        baseWord = words[1];
+      }
+      const prefix = baseWord.toUpperCase().slice(0, 4);
+      return `${prefix}-${suffix}`;
+    }
+
+    function updateAutoSubjectCode() {
+      const nameVal = (document.getElementById('subNameInput')?.value || '').trim();
+      const levelVal = (document.getElementById('subLevelSelect')?.value || '').trim();
+      const code = generateAutoSubjectCode(nameVal, levelVal);
+      const hiddenEl = document.getElementById('subCodeInput');
+      const dispEl = document.getElementById('subCodeDisplayInput');
+      const badgeEl = document.getElementById('subAutoCodePreviewBadge');
+      if (hiddenEl) hiddenEl.value = code;
+      if (dispEl) dispEl.value = code;
+      if (badgeEl) badgeEl.textContent = code || '—';
+    }
+
+    function triggerSubPdfUpload(replaceIdx = -1) {
+      currentSubPdfReplaceIdx = replaceIdx;
+      const inp = document.getElementById('subPdfHiddenInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.multiple = (replaceIdx === -1);
+      inp.click();
+    }
+
+    function handleSubPdfFilePicked(inputEl) {
+      const files = Array.from(inputEl?.files || []);
+      if (!files.length) return;
+      files.forEach((file, fIdx) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const item = {
+            name: file.name,
+            sizeKb: Math.max(1, Math.round(file.size / 1024)),
+            dataUrl: ev.target?.result || ''
+          };
+          if (currentSubPdfReplaceIdx >= 0 && fIdx === 0 && currentSubPdfs[currentSubPdfReplaceIdx]) {
+            currentSubPdfs[currentSubPdfReplaceIdx] = item;
+            currentSubPdfReplaceIdx = -1;
+          } else {
+            currentSubPdfs.push(item);
+          }
+          renderSubPdfList();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeSubPdfAt(idx) {
+      currentSubPdfs.splice(idx, 1);
+      renderSubPdfList();
+    }
+
+    function renderSubPdfList() {
+      const box = document.getElementById('subPdfListContainer');
+      if (!box) return;
+      if (!currentSubPdfs.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 italic">No PDF files uploaded yet.</p>';
+        return;
+      }
+      box.innerHTML = currentSubPdfs.map((pdf, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-file-pdf text-rose-600 text-sm shrink-0"></i>
+            <span class="font-semibold text-slate-900 truncate">${escapeProfileAttr(pdf.name)}</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">(${pdf.sizeKb || 0} KB)</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="triggerSubPdfUpload(${idx})" class="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px] cursor-pointer">Replace</button>
+            <button type="button" onclick="removeSubPdfAt(${idx})" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px] cursor-pointer">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function triggerSubQuestionExcelUpload(replaceIdx = -1) {
+      currentSubExcelReplaceIdx = replaceIdx;
+      const inp = document.getElementById('subQuestionExcelHiddenInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.multiple = (replaceIdx === -1);
+      inp.click();
+    }
+
+    function handleSubQuestionExcelPicked(inputEl) {
+      const files = Array.from(inputEl?.files || []);
+      if (!files.length) return;
+      files.forEach((file, fIdx) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const item = {
+            name: file.name,
+            sizeKb: Math.max(1, Math.round(file.size / 1024)),
+            dataUrl: ev.target?.result || ''
+          };
+          if (currentSubExcelReplaceIdx >= 0 && fIdx === 0 && currentSubQuestionExcels[currentSubExcelReplaceIdx]) {
+            currentSubQuestionExcels[currentSubExcelReplaceIdx] = item;
+            currentSubExcelReplaceIdx = -1;
+          } else {
+            currentSubQuestionExcels.push(item);
+          }
+          renderSubQuestionExcelList();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeSubQuestionExcelAt(idx) {
+      currentSubQuestionExcels.splice(idx, 1);
+      renderSubQuestionExcelList();
+    }
+
+    function renderSubQuestionExcelList() {
+      const box = document.getElementById('subQuestionExcelListContainer');
+      if (!box) return;
+      if (!currentSubQuestionExcels.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 italic">No Question Excel files uploaded yet.</p>';
+        return;
+      }
+      box.innerHTML = currentSubQuestionExcels.map((xl, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-file-excel text-emerald-600 text-sm shrink-0"></i>
+            <span class="font-semibold text-slate-900 truncate">${escapeProfileAttr(xl.name)}</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">(${xl.sizeKb || 0} KB)</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="triggerSubQuestionExcelUpload(${idx})" class="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px] cursor-pointer">Replace</button>
+            <button type="button" onclick="removeSubQuestionExcelAt(${idx})" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px] cursor-pointer">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSubVideoRow(title = '', url = '') {
+      currentSubVideos.push({ title, url });
+      renderSubVideoList();
+    }
+
+    function updateSubVideoField(idx, field, val) {
+      if (!currentSubVideos[idx]) return;
+      currentSubVideos[idx][field] = val;
+    }
+
+    function removeSubVideoAt(idx) {
+      currentSubVideos.splice(idx, 1);
+      renderSubVideoList();
+    }
+
+    function renderSubVideoList() {
+      const box = document.getElementById('subVideoListContainer');
+      if (!box) return;
+      if (!currentSubVideos.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 italic">No video links added yet. Click <strong>+ Add Video</strong> to add one.</p>';
+        return;
+      }
+      box.innerHTML = currentSubVideos.map((vid, idx) => `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+          <div class="md:col-span-4">
+            <input type="text" value="${escapeProfileAttr(vid.title || '')}" oninput="updateSubVideoField(${idx}, 'title', this.value)" placeholder="Video Title (e.g. Intro Class)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-orange-400">
+          </div>
+          <div class="md:col-span-7">
+            <input type="url" value="${escapeProfileAttr(vid.url || '')}" oninput="updateSubVideoField(${idx}, 'url', this.value)" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono outline-none focus:ring-2 focus:ring-orange-400">
+          </div>
+          <div class="md:col-span-1 flex justify-end">
+            <button type="button" onclick="removeSubVideoAt(${idx})" title="Remove Video" class="px-2.5 py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs cursor-pointer">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderAdminSubjectsTable() {
       const tbody = document.getElementById('adminSubjectsTableBody');
       if (!tbody) return;
@@ -19116,13 +20253,13 @@ Head Office Solution: ${t.replyText}`;
 
       const filtered = adminSubjectsCatalog.filter(item => {
         const matchStatus = statusQ === 'All' || (item.status || 'Active') === statusQ;
-        const blob = `${item.code || ''} ${item.name || ''} ${item.details || ''} ${item.created || ''}`.toLowerCase();
+        const blob = `${item.code || ''} ${item.name || ''} ${item.level || ''} ${item.created || ''}`.toLowerCase();
         const matchSearch = !searchQ || blob.includes(searchQ);
         return matchStatus && matchSearch;
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-5 px-3 text-center text-slate-500 text-xs">No subjects found. Click <strong>+ Add subject</strong> to create one.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-5 px-3 text-center text-slate-500 text-xs">No subjects found. Click <strong>+ Add subject</strong> to create one.</td></tr>`;
         return;
       }
 
@@ -19132,14 +20269,36 @@ Head Office Solution: ${t.replyText}`;
           ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Active</span>`
           : `<span class="bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Inactive</span>`;
 
+        const pdfCnt = Array.isArray(item.pdfs) ? item.pdfs.length : 0;
+        const xlCnt = Array.isArray(item.questionExcels) ? item.questionExcels.length : 0;
+        const vidCnt = Array.isArray(item.videos) ? item.videos.length : 0;
+        const levelText = item.level || '—';
+
+        const levelBadgeCls = levelText === 'Pro'
+          ? 'bg-purple-50 text-purple-700 border-purple-200'
+          : levelText === 'Expert'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : levelText === 'Beginner'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-slate-50 text-slate-500 border-slate-200';
+
+        const resHtml = `
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold">${pdfCnt} PDF</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">${xlCnt} Excel</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${vidCnt} Video</span>
+          </div>
+        `;
+
         return `
           <tr class="text-xs hover:bg-slate-50/70">
             <td class="py-3.5 px-3 font-mono text-slate-600">${idx + 1}</td>
             <td class="py-3.5 px-3 font-mono font-bold text-orange-600">${escapeProfileAttr(item.code)}</td>
             <td class="py-3.5 px-3 font-semibold text-slate-900">${escapeProfileAttr(item.name)}</td>
-            <td class="py-3.5 px-3 text-slate-500 max-w-xs truncate" title="${escapeProfileAttr(item.details || '—')}">${escapeProfileAttr(item.details || '—')}</td>
+            <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${levelBadgeCls}">${escapeProfileAttr(levelText)}</span></td>
+            <td class="py-3.5 px-3">${resHtml}</td>
             <td class="py-3.5 px-3">${statusBadge}</td>
-            <td class="py-3.5 px-3 text-slate-600 whitespace-nowrap">${escapeProfileAttr(item.created || '22 Oct 2026')}</td>
+            <td class="py-3.5 px-3 text-slate-600 whitespace-nowrap">${escapeProfileAttr(item.created || '—')}</td>
             <td class="py-3.5 px-3 text-center no-print whitespace-nowrap">
               <button type="button" onclick="editSubjectById('${escapeProfileAttr(item.id)}')" title="Edit" class="text-slate-600 hover:text-brand-900 p-1 cursor-pointer">
                 <i class="fa-regular fa-pen-to-square"></i>
@@ -19156,10 +20315,17 @@ Head Office Solution: ${t.replyText}`;
     function openSubAddForm() {
       document.getElementById('subListViewBox')?.classList.add('hidden');
       document.getElementById('subFormViewBox')?.classList.remove('hidden');
-      document.getElementById('subFormHeadingTitle').textContent = 'Add subject';
-      document.getElementById('subFormSubmitBtn').textContent = 'Create subject';
+      document.getElementById('subFormHeadingTitle').textContent = 'Create Subject';
+      document.getElementById('subFormSubmitBtn').innerHTML = '<i class="fa-solid fa-circle-check"></i> Create Subject';
       document.getElementById('subEditIdInput').value = '';
       document.getElementById('subCatalogForm')?.reset();
+      currentSubPdfs = [];
+      currentSubQuestionExcels = [];
+      currentSubVideos = [];
+      updateAutoSubjectCode();
+      renderSubPdfList();
+      renderSubQuestionExcelList();
+      renderSubVideoList();
     }
 
     function closeSubFormView() {
@@ -19172,15 +20338,36 @@ Head Office Solution: ${t.replyText}`;
       e.preventDefault();
       const editId = (document.getElementById('subEditIdInput')?.value || '').trim();
       const name = (document.getElementById('subNameInput')?.value || '').trim();
-      const code = (document.getElementById('subCodeInput')?.value || '').trim().toUpperCase();
-      const detailsRaw = (document.getElementById('subDetailsInput')?.value || '').trim();
-      const details = detailsRaw || '—';
-      if (!name || !code) return;
+      const level = (document.getElementById('subLevelSelect')?.value || '').trim();
+      const code = generateAutoSubjectCode(name, level);
+
+      if (!name) {
+        alert('Please enter Subject Name.');
+        document.getElementById('subNameInput')?.focus();
+        return;
+      }
+      if (!level || !code) {
+        alert('Please select a Level (Beginner / Expert / Pro).');
+        document.getElementById('subLevelSelect')?.focus();
+        return;
+      }
+
+      const cleanVideos = currentSubVideos
+        .map(v => ({ title: String(v.title || '').trim(), url: String(v.url || '').trim() }))
+        .filter(v => v.url);
 
       if (editId) {
         const idx = adminSubjectsCatalog.findIndex(x => String(x.id) === editId);
         if (idx !== -1) {
-          adminSubjectsCatalog[idx] = { ...adminSubjectsCatalog[idx], name, code, details };
+          adminSubjectsCatalog[idx] = {
+            ...adminSubjectsCatalog[idx],
+            name,
+            level,
+            code,
+            pdfs: [...currentSubPdfs],
+            questionExcels: [...currentSubQuestionExcels],
+            videos: cleanVideos
+          };
         }
       } else {
         const nowStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -19188,7 +20375,10 @@ Head Office Solution: ${t.replyText}`;
           id: 'SUB-' + Date.now(),
           code,
           name,
-          details,
+          level,
+          pdfs: [...currentSubPdfs],
+          questionExcels: [...currentSubQuestionExcels],
+          videos: cleanVideos,
           status: 'Active',
           created: nowStr
         });
@@ -19196,18 +20386,29 @@ Head Office Solution: ${t.replyText}`;
 
       persistSubjectsCatalog();
       closeSubFormView();
+      alert(editId ? `Subject Successfully Updated!
+Code: ${code}` : `Subject Successfully Created!
+Name: ${name}
+Level: ${level}
+Code: ${code}`);
     }
 
     function editSubjectById(subId) {
       const found = adminSubjectsCatalog.find(x => String(x.id) === String(subId));
       if (!found) return;
       openSubAddForm();
-      document.getElementById('subFormHeadingTitle').textContent = 'Edit subject';
-      document.getElementById('subFormSubmitBtn').textContent = 'Update subject';
+      document.getElementById('subFormHeadingTitle').textContent = 'Edit Subject';
+      document.getElementById('subFormSubmitBtn').innerHTML = '<i class="fa-solid fa-circle-check"></i> Update Subject';
       document.getElementById('subEditIdInput').value = found.id;
       document.getElementById('subNameInput').value = found.name || '';
-      document.getElementById('subCodeInput').value = found.code || '';
-      document.getElementById('subDetailsInput').value = found.details === '—' ? '' : (found.details || '');
+      document.getElementById('subLevelSelect').value = found.level || '';
+      currentSubPdfs = Array.isArray(found.pdfs) ? found.pdfs.map(x => ({ ...x })) : [];
+      currentSubQuestionExcels = Array.isArray(found.questionExcels) ? found.questionExcels.map(x => ({ ...x })) : [];
+      currentSubVideos = Array.isArray(found.videos) ? found.videos.map(x => ({ ...x })) : [];
+      updateAutoSubjectCode();
+      renderSubPdfList();
+      renderSubQuestionExcelList();
+      renderSubVideoList();
     }
 
     async function deleteSubjectById(subId) {
@@ -20211,9 +21412,21 @@ Head Office Solution: ${t.replyText}`;
           String(cat.name || '').trim().toLowerCase() === String(catNameTarget || '').trim().toLowerCase()
         ) || null;
 
+        const dursArr = (typeof courseDurations !== 'undefined' && Array.isArray(courseDurations))
+          ? courseDurations
+          : safeReadJson('nbce_course_durations', []);
+        const durationTarget = String(matchedCourseObj?.duration || studentObj?.course_duration || studentObj?.duration || '').trim().toLowerCase();
+        const matchedDurationObj = durationTarget ? (Array.isArray(dursArr) ? dursArr : []).find(dur =>
+          String(dur.name || '').trim().toLowerCase() === durationTarget &&
+          (dur.status || 'Active') === 'Active'
+        ) : null;
+        const durationFee = Number(matchedDurationObj?.registrationFees ?? matchedDurationObj?.regFees ?? matchedDurationObj?.fees ?? 0);
+
         let feeAmount = 0;
         if (matchedFeeItem && Number(matchedFeeItem.fees) > 0) {
           feeAmount = Number(matchedFeeItem.fees);
+        } else if (durationFee > 0) {
+          feeAmount = durationFee;
         } else if (matchedCourseObj && Number(matchedCourseObj.fees || matchedCourseObj.regnFees || matchedCourseObj.registration_fees) > 0) {
           feeAmount = Number(matchedCourseObj.fees || matchedCourseObj.regnFees || matchedCourseObj.registration_fees);
         } else if (Number(studentObj?.registration_fee) > 0) {
@@ -20225,6 +21438,8 @@ Head Office Solution: ${t.replyText}`;
         let pointToAdd = 0;
         if (matchedFeeItem && Number(matchedFeeItem.point) > 0) {
           pointToAdd = Number(matchedFeeItem.point);
+        } else if (matchedDurationObj && Number(matchedDurationObj.point) > 0) {
+          pointToAdd = Number(matchedDurationObj.point);
         } else if (matchedCourseObj && Number(matchedCourseObj.points) > 0) {
           pointToAdd = Number(matchedCourseObj.points);
         } else if (matchedCatObj && Number(matchedCatObj.point) > 0) {
@@ -21407,10 +22622,7 @@ Head Office Solution: ${t.replyText}`;
         }
       }, true);
 
-      const observer = new MutationObserver(() => {
-        enhanceCentrePaymentRequestFormUi();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
+      // Performance fix: run once on load instead of watching every DOM mutation
       document.addEventListener('DOMContentLoaded', enhanceCentrePaymentRequestFormUi);
       window.populateWsAdminUpiDistricts = function() {
         const stVal = document.getElementById('wsUpiStateSelect')?.value || 'West Bengal';
@@ -21588,5 +22800,6 @@ Head Office Solution: ${t.replyText}`;
     })();
 
   </script>
+  <script src="assets/js/mysql_bridge.js"></script>
 </body>
 </html>
